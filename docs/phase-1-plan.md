@@ -1,4 +1,4 @@
-# Phase 1 plan (awaiting approval)
+# Phase 1 plan (approved and done, 2026-12-13)
 
 **Done when:** on this PC, asking the Worker for a Lviv address returns its subqueue and today's
 schedule, and asking for places returns the merged list. No UI and no deploy in this phase.

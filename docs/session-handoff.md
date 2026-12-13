@@ -1,34 +1,44 @@
 # Session handoff
 
-Resumed on 2026-12-13; the PDF check is finished and the Worker probe passed.
+**Phase 1 is built and checked locally (2026-12-13). Phase 2 is not planned or approved.**
+Phase 1 is committed on branch `phase-1`, not merged into `main`, not pushed (no remote).
 
-Phase 0 (risk tests) was approved. Phase 1 is **not** approved.
+## Phase 2 grilling (in progress, 2026-12-13)
+User's answers so far; no plan is approved.
+- Phone testing through a temporary Cloudflare tunnel; public deploy only after a small beta.
+- A super-small beta may use LOE data; write to LOE if testers report it works well.
+- "Powered": over 30 minutes of power left by schedule, or a submitted generator. Under 30 minutes is
+  yellow; green, red and grey (unknown) otherwise. Phase 2 supports the generator flag, submitting
+  comes in Phase 3.
+- A place takes its building's subqueue, else the nearest matched building within 30 m.
+- Nearest list: hide places known closed, keep unknown hours; red and yellow stay below, with return time.
+- Measure from phone location, a searched address or a map tap; straight line, link to a maps app.
+- Full-screen map, button opens the nearest list as a bottom sheet.
+- Saved lines on the phone only, named; manual subqueue choice for omitted addresses.
+- Offline: app, last schedule, places, all outlines; only viewed background tiles (OpenFreeMap,
+  caching terms to check). Show the update time and the source.
+- Drop sweet shops and delis from the import.
+- Open: whether the beta waits for Phases 3 and 4.
 
-## Done
-- git initialised (no commits yet), docs written.
-- LOE schedule, address match, places and building size checked: [data-sources.md](data-sources.md).
-- Worker probe written. Locally it reads the schedule and builds a push message.
-- LOE's live address lookup blocks bulk use with a bot check. Do not work around it.
-- Found the alternative: LOE's published PDF address list, and an existing map (svitlolviv.org).
+## State
+- Imports, Worker and shared rules: see [running.md](running.md). 96 Vitest and 43 Python tests
+  pass, type check clean. Nothing from Phase 1 is deployed.
+- Results: [data-sources.md](data-sources.md). Phase 0 probe passed and was deleted.
+- An Opus review ran; its parser, stale-data, schedule-overwrite, street-id and PDF-order
+  findings are fixed.
 
-## PDF address list: parsed and checked
-Results in [data-sources.md](data-sources.md). Rows are in `data/gpv_rows.json` (gitignored),
-`pdfplumber` is in `.venv`. To repeat, from the project root:
+## Carry into Phase 2
+- D1 free reads: each street search scans 1,257 rows. Cache the street list or search on the
+  client; add cache headers and rate limits.
+- No CORS headers. `/api/places` caps at 500 without saying so; a city box has about 1,900.
+- An outage may end at "24:00".
+- Manual subqueue choice for addresses LOE's PDF omits.
+- Overture sweet shops and delis show as cafes: the user has not decided whether to drop them.
 
-    ./.venv/Scripts/python -I spikes/gpv-pdf/parse.py data/gpv.pdf data/gpv_rows.json
-    ./.venv/Scripts/python -I spikes/gpv-pdf/check.py data/gpv_rows.json data/buildings.json data/loe-saved
-
-Nothing is committed yet.
-
-## Worker probe: all checks passed
-Ran as `svitlomap-probe.nburov06.workers.dev` on the user's existing Cloudflare account (the one
-with sparme.win). Confirmed 2026-12-13: LOE reachable, 3 ms CPU for the check, push shown in
-Firefox (2 ms CPU to send), 14:30 scheduled run got 200 from both LOE endpoints.
-Deleted on 2026-12-13 at the user's request; the code stays in `spikes/worker-probe`.
-
-## Open with the user
-Both Phase 0 questions are answered: see [decisions.md](decisions.md).
-[phase-1-plan.md](phase-1-plan.md) is drafted and awaits approval. Do not build before that.
+## Rules learned
+- LOE's live address lookup blocks bulk use with a bot check. Never call or work around it.
+- svitlolviv.org already maps power, so charging places lead ([decisions.md](decisions.md)).
 
 ## Not verified
-- LOE's permission for any reuse, including the PDF.
+- LOE's permission for any reuse, including the PDF. Ask before going public.
+- Several outage intervals on one line, and a published tomorrow schedule, never seen live.

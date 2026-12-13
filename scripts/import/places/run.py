@@ -1,0 +1,44 @@
+"""Build data/seed/places.sql. Run from the project root:
+
+./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py
+"""
+import sys
+from collections import Counter
+from pathlib import Path
+
+IMPORT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(IMPORT_ROOT))  # -I leaves it off the path
+
+from places import files, merge, osm, overture  # noqa: E402
+
+DATA = IMPORT_ROOT.parents[1] / "data"
+
+
+def main():
+    elements = files.read_osm(DATA / "osm_places.json")
+    osm_places, skipped = osm.parse(elements)
+    overture_places, junk = overture.parse(files.read_overture(DATA / "overture.parquet"))
+    merged, duplicates = merge.merge(osm_places, overture_places)
+    files.write_seed(DATA / "seed" / "places.sql", merged)
+
+    closed = [p["name"] for p in osm_places if p["closed"]]
+    print(f"OSM elements: {len(elements)}; skipped: {skipped}; closed: {closed}")
+    print(f"Overture kept after filters: {len(overture_places)}; "
+          f"junk: {len(junk)}; duplicates: {duplicates}")
+    print("\nFiltered as junk (review):")
+    for reason, name, place_id in sorted(junk):
+        print(f"  [{reason}] {name}  ({place_id})")
+    print(f"\nWritten: {len(merged)} places")
+    by_pair = Counter((p["source"], p["category"]) for p in merged)
+    for source in ("osm", "overture"):
+        total = sum(n for (s, _), n in by_pair.items() if s == source)
+        parts = ", ".join(f"{c} {n}" for (s, c), n in sorted(by_pair.items()) if s == source)
+        print(f"  {source}: {total} ({parts})")
+    by_category = Counter(p["category"] for p in merged)
+    print("  by category:", dict(sorted(by_category.items())))
+    with_hours = sum(1 for p in merged if p["opening_hours"])
+    print(f"  with opening hours: {with_hours}")
+
+
+if __name__ == "__main__":
+    main()

@@ -67,3 +67,13 @@ file).
 
 ## SvitloBot
 Map data closed to third parties since 2026-12-01: https://svitlobot.in.ua/api
+
+## Phase 1 import results (2026-12-13)
+- 1,257 Lviv streets, 25,030 houses.
+- OSM addressed buildings in Lviv (26,437): 76.5% one subqueue, 2.0% several, 21.5% none.
+  Nearby towns (3,742 buildings) are excluded: the spike gave many of them Lviv subqueues.
+- Agreement with saved live lookups: 95.3%; differences are on Брюховицька and Беринди П.
+- 200 sampled live addresses through the local API: 162 same, 6 different (those two streets),
+  32 not in LOE's PDF at all (mostly Бойківська). The app needs a manual subqueue choice.
+- Places: 1,921 (1,432 OSM, 489 Overture), 599 with opening hours, 51 junk entries filtered.
+  Overture gives no operating status, so closures are unfiltered.

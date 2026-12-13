@@ -1,0 +1,8 @@
+{
+  "name": "@svitlomap/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "wrangler dev --test-scheduled" },
+  "dependencies": { "@svitlomap/shared": "0.0.0" }
+}
