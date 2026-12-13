@@ -12,7 +12,7 @@ def parse(rows):
     """
     places, junk = [], []
     for row in sorted(rows, key=lambda r: (-(r["confidence"] or 0), r["id"])):
-        category = from_overture(row["category"], row.get("leaf"))
+        category = from_overture(row["category"], row.get("leaf"), row["name"])
         if (category is None or (row["confidence"] or 0) < MIN_CONFIDENCE
                 or (row["operating_status"] or "open") != "open"):
             continue

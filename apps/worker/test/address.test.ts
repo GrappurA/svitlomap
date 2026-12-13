@@ -1,20 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { NOW, setup } from "./setup-api.ts";
+import { setup, setupSchedule } from "./setup-api.ts";
 
 vi.spyOn(console, "error").mockImplementation(() => {});
 
 const address = (street: number, house: string) =>
   `/api/address?street=${street}&house=${encodeURIComponent(house)}`;
-
-function setupSchedule() {
-  const api = setup();
-  const addSchedule = (date: string, json: string) =>
-    api.sqlite.prepare("INSERT INTO schedules VALUES (?, ?, ?, ?)")
-      .run(date, `${date} 14:01`, NOW.toISOString(), json);
-  const succeededAt = (at: string) =>
-    api.sqlite.prepare("INSERT INTO fetch_state VALUES (1, ?, ?, NULL)").run(at, at);
-  return { ...api, addSchedule, succeededAt };
-}
 
 describe("GET /api/address", () => {
   it("returns all subqueues with today's outages", async () => {
@@ -27,6 +17,8 @@ describe("GET /api/address", () => {
       body: {
         street: { id: 1, name: "Городоцька", type: "вулиця" },
         house: "39-Б",
+        lat: 49.83,
+        lon: 24.0,
         date: "2026-12-13",
         subqueues: [
           { subqueue: "1.1", outages: [] },
@@ -42,7 +34,9 @@ describe("GET /api/address", () => {
   it("is unknown and stale without a schedule", async () => {
     const { body } = await setup().call(address(2, "7"));
     expect(body.subqueues).toEqual([{ subqueue: "6.1", outages: null }]);
-    expect(body).toMatchObject({ sourceUpdatedAt: null, lastSuccessAt: null, stale: true });
+    expect(body).toMatchObject({
+      lat: null, lon: null, sourceUpdatedAt: null, lastSuccessAt: null, stale: true,
+    });
   });
 
   it("does not use another day's schedule, by the Kyiv date", async () => {

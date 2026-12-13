@@ -4,17 +4,10 @@ import {
 import { loadLastSuccess } from "../db/fetch-state.ts";
 import { loadSchedule } from "../db/schedules.ts";
 import { findHouse, findStreet } from "../db/streets.ts";
+import { tryLoad } from "../db/try-load.ts";
 import type { Env } from "../env.ts";
 import { positiveInteger } from "../http/params.ts";
-import { error, json } from "../http/responses.ts";
-
-/** A schedule that cannot be loaded is unknown, not an error: the subqueue is still useful. */
-function orNull<T>(load: Promise<T | null>): Promise<T | null> {
-  return load.catch((cause) => {
-    console.error("schedule load failed", cause);
-    return null;
-  });
-}
+import { cacheFor, error, json, MAX_AGE, NO_STORE } from "../http/responses.ts";
 
 export async function getAddress(
   params: URLSearchParams,
@@ -32,20 +25,23 @@ export async function getAddress(
   if (!street || !house) return error(404, "address not listed");
 
   const date = kyivDate(now);
-  const [schedule, lastSuccessAt] = await Promise.all([
-    orNull(loadSchedule(env.DB, date)),
-    orNull(loadLastSuccess(env.DB)),
-  ]);
+  const [{ value: schedule, failed }, { value: lastSuccessAt, failed: stateFailed }] =
+    await Promise.all([
+      tryLoad(loadSchedule(env.DB, date)),
+      tryLoad(loadLastSuccess(env.DB)),
+    ]);
   // An old copy is not the current schedule, so it is reported as unknown.
   const stale = isStale(schedule?.fetchedAt ?? null, now);
   const answer: AddressAnswer = {
     street,
     house: house.house,
+    lat: house.lat,
+    lon: house.lon,
     date,
     subqueues: subqueueSchedules(house.subqueues, stale ? null : (schedule?.groups ?? null)),
     sourceUpdatedAt: schedule?.sourceUpdatedAt ?? null,
     lastSuccessAt,
     stale,
   };
-  return json(answer);
+  return json(answer, 200, failed || stateFailed ? NO_STORE : cacheFor(MAX_AGE.address));
 }

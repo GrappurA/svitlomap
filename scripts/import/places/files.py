@@ -1,4 +1,4 @@
-"""Read the two source files and write the seed."""
+"""Read the source files; write the seed and places.json."""
 import json
 
 from common.sql import insert_statements
@@ -23,6 +23,20 @@ def read_overture(path):
     )
     names = [column[0] for column in cursor.description]
     return [dict(zip(names, row)) for row in cursor.fetchall()]
+
+
+def read_buildings(path):
+    """Features of data/out/buildings.geojson, written by the address import."""
+    if not path.exists():
+        raise SystemExit(f"{path} is missing: run scripts/import/addresses/run.py first")
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)["features"]
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as file:
+        json.dump(value, file, ensure_ascii=False, separators=(",", ":"))
 
 
 def write_seed(path, places):

@@ -1,4 +1,5 @@
 // Pure status rules. When in doubt the answer is unknown (null), never "power on".
+import { KYIV_ZONE } from "./kyiv.ts";
 import type { ScheduleGroups } from "./schedule-parse.ts";
 import { SUBQUEUES } from "./subqueues.ts";
 import type { Outage, Subqueue, SubqueueSchedule } from "./types.ts";
@@ -6,7 +7,7 @@ import type { Outage, Subqueue, SubqueueSchedule } from "./types.ts";
 export const STALE_AFTER_MS = 60 * 60 * 1000;
 
 const KYIV_DATE = new Intl.DateTimeFormat("en-US", {
-  timeZone: "Europe/Kyiv",
+  timeZone: KYIV_ZONE,
   year: "numeric",
   month: "2-digit",
   day: "2-digit",

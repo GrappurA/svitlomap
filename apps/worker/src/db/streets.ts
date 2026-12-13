@@ -24,13 +24,24 @@ export async function findHouse(
   db: D1Database,
   streetId: number,
   houseKey: string,
-): Promise<{ house: string; subqueues: Subqueue[] } | null> {
+): Promise<
+  { house: string; lat: number | null; lon: number | null; subqueues: Subqueue[] } | null
+> {
   const { results } = await db
     .prepare(
-      "SELECT house, subqueue FROM houses WHERE street_id = ? AND house_key = ? ORDER BY subqueue",
+      `SELECT house, subqueue, lat, lon FROM houses
+       WHERE street_id = ? AND house_key = ? ORDER BY subqueue`,
     )
     .bind(streetId, houseKey)
-    .all<{ house: string; subqueue: Subqueue }>();
+    .all<{ house: string; subqueue: Subqueue; lat: number | null; lon: number | null }>();
   const first = results[0];
-  return first ? { house: first.house, subqueues: results.map((row) => row.subqueue) } : null;
+  if (!first) return null;
+  // One address has a row per subqueue; any of them may carry the coordinates.
+  const located = results.find((row) => row.lat !== null && row.lon !== null);
+  return {
+    house: first.house,
+    lat: located?.lat ?? null,
+    lon: located?.lon ?? null,
+    subqueues: results.map((row) => row.subqueue),
+  };
 }

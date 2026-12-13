@@ -1,6 +1,7 @@
 import type { Env } from "../env.ts";
 import { getAddress } from "../routes/address.ts";
 import { getPlaces } from "../routes/places.ts";
+import { getSchedule } from "../routes/schedule.ts";
 import { getStreets } from "../routes/streets.ts";
 import { error } from "./responses.ts";
 
@@ -10,6 +11,7 @@ const ROUTES = new Map<string, Route>([
   ["/api/streets", getStreets],
   ["/api/address", getAddress],
   ["/api/places", getPlaces],
+  ["/api/schedule", getSchedule],
 ]);
 
 export async function handleRequest(request: Request, env: Env, now: Date): Promise<Response> {

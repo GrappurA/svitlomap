@@ -33,9 +33,9 @@ class CatalogTest(unittest.TestCase):
         self.assertIn((street_id(("вулиця", ["шевченка"])), "Шевченка Т.", "вулиця", "тараса шевченка"), rows)
         houses = house_rows(streets)
         sid = street_id(("вулиця", ["шевченка"]))
-        self.assertIn((sid, "1", "1", "1.1"), houses)
-        self.assertIn((sid, "1", "1", "2.1"), houses)
-        self.assertIn((sid, "3-А", "3А", "1.1"), houses)
+        self.assertIn((sid, "1", "1", "1.1", None, None), houses)
+        self.assertIn((sid, "1", "1", "2.1", None, None), houses)
+        self.assertIn((sid, "3-А", "3А", "1.1", None, None), houses)
         self.assertEqual(len(houses), 6)
         self.assertIn("INSERT INTO houses", seed_sql(streets))
 

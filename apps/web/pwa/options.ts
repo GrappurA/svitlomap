@@ -1,0 +1,42 @@
+// The installable app: manifest, and what the service worker keeps for offline use.
+import type { VitePWAOptions } from "vite-plugin-pwa";
+import { basemapCaching } from "./basemap-cache.ts";
+
+export const pwaOptions: Partial<VitePWAOptions> = {
+  // A new version waits until the app is closed, so it never reloads over what someone is doing.
+  registerType: "prompt",
+  includeManifestIcons: false, // the icons are already matched by globPatterns
+  manifest: {
+    id: "/",
+    name: "SvitloMap",
+    short_name: "SvitloMap",
+    description: "Де у Львові є світло і де зарядитись",
+    lang: "uk",
+    dir: "ltr",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    theme_color: "#111827",
+    background_color: "#111827",
+    icons: [
+      { src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  },
+  workbox: {
+    clientsClaim: true, // the first visit is controlled at once, so the basemap gets cached
+    // Every entry gets a revision (or a hashed name), so a new build or import replaces it.
+    // /api/* is not cached: the app keeps the last schedule itself.
+    globPatterns: [
+      "**/*.{html,js,mjs,css,svg,png}",
+      "data/{buildings.geojson,places.json,streets.json}",
+    ],
+    // buildings.geojson is about 15 MB.
+    maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
+    navigateFallback: "index.html",
+    navigateFallbackDenylist: [/^\/api\//, /^\/__scheduled/, /^\/data\//],
+    runtimeCaching: basemapCaching,
+  },
+};

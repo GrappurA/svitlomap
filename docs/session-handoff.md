@@ -1,39 +1,19 @@
 # Session handoff
 
-**Phase 1 is built and checked locally (2026-12-13). Phase 2 is not planned or approved.**
-Phase 1 is committed on branch `phase-1`, not merged into `main`, not pushed (no remote).
-
-## Phase 2 grilling (in progress, 2026-12-13)
-User's answers so far; no plan is approved.
-- Phone testing through a temporary Cloudflare tunnel; public deploy only after a small beta.
-- A super-small beta may use LOE data; write to LOE if testers report it works well.
-- "Powered": over 30 minutes of power left by schedule, or a submitted generator. Under 30 minutes is
-  yellow; green, red and grey (unknown) otherwise. Phase 2 supports the generator flag, submitting
-  comes in Phase 3.
-- A place takes its building's subqueue, else the nearest matched building within 30 m.
-- Nearest list: hide places known closed, keep unknown hours; red and yellow stay below, with return time.
-- Measure from phone location, a searched address or a map tap; straight line, link to a maps app.
-- Full-screen map, button opens the nearest list as a bottom sheet.
-- Saved lines on the phone only, named; manual subqueue choice for omitted addresses.
-- Offline: app, last schedule, places, all outlines; only viewed background tiles (OpenFreeMap,
-  caching terms to check). Show the update time and the source.
-- Drop sweet shops and delis from the import.
-- Open: whether the beta waits for Phases 3 and 4.
+**Phase 1 is committed; Phase 2 is built on top and uncommitted (2026-12-13).**
+Both are on branch `phase-1`, not merged into `main`, not pushed (no remote). See the last section.
 
 ## State
-- Imports, Worker and shared rules: see [running.md](running.md). 96 Vitest and 43 Python tests
-  pass, type check clean. Nothing from Phase 1 is deployed.
+- Imports, Worker and shared rules: see [running.md](running.md). 190 Vitest and 56 Python tests
+  pass, type check clean. Nothing is deployed.
 - Results: [data-sources.md](data-sources.md). Phase 0 probe passed and was deleted.
 - An Opus review ran; its parser, stale-data, schedule-overwrite, street-id and PDF-order
   findings are fixed.
 
-## Carry into Phase 2
-- D1 free reads: each street search scans 1,257 rows. Cache the street list or search on the
-  client; add cache headers and rate limits.
-- No CORS headers. `/api/places` caps at 500 without saying so; a city box has about 1,900.
-- An outage may end at "24:00".
-- Manual subqueue choice for addresses LOE's PDF omits.
-- Overture sweet shops and delis show as cafes: the user has not decided whether to drop them.
+## Carried forward
+- D1 free reads and rate limits: rate limits are still to do before the beta.
+- `buildings.geojson` (15 MB) is downloaded twice on first visit and again after each import.
+  Check that Cloudflare compresses it; vector tiles would be the longer-term answer.
 
 ## Rules learned
 - LOE's live address lookup blocks bulk use with a bot check. Never call or work around it.
@@ -42,3 +22,22 @@ User's answers so far; no plan is approved.
 ## Not verified
 - LOE's permission for any reuse, including the PDF. Ask before going public.
 - Several outage intervals on one line, and a published tomorrow schedule, never seen live.
+- Phase 2: the update-on-next-start behaviour and the location retry.
+
+## Phase 2 (plan approved 2026-12-13)
+Rules and steps are in [phase-2-plan.md](phase-2-plan.md). User's decisions beyond the plan:
+- A super-small beta may use LOE data; write to LOE if testers report it works well.
+- The plan assumes the beta waits for Phases 3 and 4 (not explicitly confirmed).
+
+All steps are done, uncommitted unless `git log` says otherwise. Checked in the browser at phone size: map, popups,
+address search, nearest list, saved lines, opening with the server stopped.
+- The web app must be built (`npm run build -w @svitlomap/web`) before the Worker will start.
+- Open with the user: sweet shops with possible seating were dropped ("Пампулі", "Майстерня
+  Пончиків Львів", "Лігумінка"). Bring any back?
+
+## Phone test (step 7): passed 2026-12-13
+The user reports everything worked on their phone. Tunnel, filter and local server are stopped.
+Phase 2 is done; Phase 3 is not planned or approved.
+- For another test: never tunnel `wrangler dev` directly, `/cdn-cgi/explorer` exposes the
+  database; put a GET-only path allowlist in front of it.
+- `cloudflared` also runs as the user's own Windows service; leave that alone.

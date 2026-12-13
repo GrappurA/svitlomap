@@ -8,7 +8,14 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "types": ["@cloudflare/workers-types"]
+    "types": [
+      "@cloudflare/workers-types"
+    ]
   },
-  "include": ["apps/*/src", "apps/*/test", "packages/*/src", "packages/*/test"]
+  "include": [
+    "apps/worker/src",
+    "apps/worker/test",
+    "packages/*/src",
+    "packages/*/test"
+  ]
 }

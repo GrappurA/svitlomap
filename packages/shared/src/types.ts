@@ -19,6 +19,8 @@ export interface SubqueueSchedule { subqueue: Subqueue; outages: Outage[] | null
 export interface AddressAnswer {
   street: Street;
   house: string;
+  lat: number | null;              // null: no OSM building for this address
+  lon: number | null;
   date: string;                    // today in Kyiv, YYYY-MM-DD
   subqueues: SubqueueSchedule[];   // all of them when an address has several
   sourceUpdatedAt: string | null;
@@ -35,4 +37,21 @@ export interface Place {
   lon: number;
   openingHours: string | null;
   source: "osm" | "overture";
+}
+
+/** Entry of the static /data/places.json. */
+export interface MapPlace extends Place {
+  subqueues: Subqueue[];  // empty means unknown
+  generator: boolean;     // false until users can submit one (Phase 3)
+}
+
+/** Entry of the static /data/streets.json, ordered by name. */
+export interface SearchStreet extends Street { search: string }
+
+/** GET /api/schedule: today's schedule in Kyiv, however old; fetchedAt says how old. */
+export interface ScheduleAnswer {
+  date: string;  // YYYY-MM-DD
+  groups: Record<Subqueue, Outage[] | null> | null;  // null: no schedule for today
+  sourceUpdatedAt: string | null;  // "YYYY-MM-DD HH:MM" Kyiv
+  fetchedAt: string | null;        // ISO 8601 UTC
 }

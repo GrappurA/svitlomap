@@ -1,6 +1,6 @@
 # Architecture
 
-Stack: React, TypeScript, Vite, MapLibre; Cloudflare Workers, D1 and Pages; web push; Telegram bot.
+Stack: React, TypeScript, Vite, MapLibre; Cloudflare Workers (which also serve the web app) and D1; web push; Telegram bot.
 
 ## Planned layout
 - `apps/web`: PWA, features `map`, `places`, `reports`, `alerts`

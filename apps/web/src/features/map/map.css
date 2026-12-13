@@ -1,0 +1,21 @@
+.map-view { position: absolute; inset: 0; z-index: 1; background: #eef0f2; }
+
+/* App buttons cover the bottom ~90px: keep the credits readable above them. */
+.map-view .maplibregl-ctrl-bottom-right {
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+}
+.map-view .maplibregl-ctrl-attrib { font-size: 11px; background: rgb(255 255 255 / 85%); }
+
+.origin-marker {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgb(37 99 235 / 35%);
+}
+
+.place-popup { display: flex; flex-direction: column; gap: 2px; font-size: 14px; padding-right: 12px; }
+.place-popup-name { font-size: 15px; }
+.place-popup-category, .place-popup-hours { color: #4b5563; font-size: 13px; }
+.place-popup-status { display: flex; align-items: center; }
+.place-popup-route {
+  margin-top: 6px; align-self: flex-start; padding: 6px 12px; border-radius: 10px;
+  background: #111827; color: #fff; text-decoration: none; font-weight: 600;
+}

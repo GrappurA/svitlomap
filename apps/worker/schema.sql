@@ -13,6 +13,8 @@ CREATE TABLE houses (
   house TEXT NOT NULL,      -- display form
   house_key TEXT NOT NULL,  -- houseKey(house)
   subqueue TEXT NOT NULL,   -- "1.1" to "6.2"
+  lat REAL,                 -- centroid of a matched OSM building; NULL if none
+  lon REAL,
   PRIMARY KEY (street_id, house_key, subqueue)
 );
 

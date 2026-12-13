@@ -1,4 +1,5 @@
-"""Build data/seed/places.sql. Run from the project root:
+"""Build data/seed/places.sql and data/out/places.json. Run from the project root,
+after the address import (it writes the buildings used for subqueues):
 
 ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py
 """
@@ -10,6 +11,7 @@ IMPORT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(IMPORT_ROOT))  # -I leaves it off the path
 
 from places import files, merge, osm, overture  # noqa: E402
+from places.locate import BuildingIndex, map_places  # noqa: E402
 
 DATA = IMPORT_ROOT.parents[1] / "data"
 
@@ -20,6 +22,9 @@ def main():
     overture_places, junk = overture.parse(files.read_overture(DATA / "overture.parquet"))
     merged, duplicates = merge.merge(osm_places, overture_places)
     files.write_seed(DATA / "seed" / "places.sql", merged)
+    index = BuildingIndex(files.read_buildings(DATA / "out" / "buildings.geojson"))
+    entries = map_places(merged, index)
+    files.write_json(DATA / "out" / "places.json", entries)
 
     closed = [p["name"] for p in osm_places if p["closed"]]
     print(f"OSM elements: {len(elements)}; skipped: {skipped}; closed: {closed}")
@@ -38,6 +43,8 @@ def main():
     print("  by category:", dict(sorted(by_category.items())))
     with_hours = sum(1 for p in merged if p["opening_hours"])
     print(f"  with opening hours: {with_hours}")
+    located = sum(1 for e in entries if e["subqueues"])
+    print(f"  with subqueues: {located} ({located / max(len(entries), 1):.1%})")
 
 
 if __name__ == "__main__":

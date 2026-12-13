@@ -37,6 +37,11 @@ class OvertureTest(unittest.TestCase):
         self.assertEqual(from_overture("lounge", "lounge"), "bar")
         self.assertIsNone(from_overture("hotel", "hotel"))
 
+    def test_sweet_shops_and_delis_are_dropped(self):
+        for leaf in ("candy_store", "dessert_shop", "chocolatier", "ice_cream_shop", "delicatessen"):
+            self.assertIsNone(from_overture("casual_eatery", leaf, "Ласощі"), leaf)
+        self.assertEqual(from_overture("casual_eatery", "candy_store", "Кондитерська-пекарня"), "cafe")
+
     def test_filters_and_order(self):
         places, junk = overture.parse([
             row(id="low", confidence=0.4),

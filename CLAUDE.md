@@ -14,4 +14,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/data-sources.md](docs/data-sources.md): LOE, places, buildings
 - [docs/phase-1-plan.md](docs/phase-1-plan.md): Phase 1 steps and subagent split
 - [docs/running.md](docs/running.md): setup, import and local run commands
+- [docs/phase-2-plan.md](docs/phase-2-plan.md): Phase 2 rules, screens and steps
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps
