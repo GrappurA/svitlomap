@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env*
+data/
+.venv/
+__pycache__/
+*.pyc

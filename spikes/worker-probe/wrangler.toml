@@ -1,0 +1,11 @@
+name = "svitlomap-probe"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Lets us read CPU time per request in the dashboard or `wrangler tail`.
+[observability]
+enabled = true
+
+# Proves a scheduled run can reach LOE too.
+[triggers]
+crons = ["*/30 * * * *"]

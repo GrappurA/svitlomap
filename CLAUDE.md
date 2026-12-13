@@ -1,0 +1,16 @@
+# SvitloMap
+
+Ukrainian-language PWA for Lviv: which buildings have power, and where to charge nearby.
+
+## Rules
+- Plan first; build only what the user approved. Read [docs/session-handoff.md](docs/session-handoff.md) before anything else.
+- Modular code: small single-purpose files, split anything near 300 lines.
+- UI, data access and pure logic stay in separate modules.
+- Keep details out of this file; link to docs instead.
+
+## Docs
+- [docs/architecture.md](docs/architecture.md): stack, layout, phases
+- [docs/decisions.md](docs/decisions.md): product decisions and why
+- [docs/data-sources.md](docs/data-sources.md): LOE, places, buildings
+- [docs/phase-1-plan.md](docs/phase-1-plan.md): Phase 1 steps and subagent split
+- [docs/session-handoff.md](docs/session-handoff.md): current state and next steps
