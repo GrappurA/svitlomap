@@ -5,6 +5,6 @@ import { fileURLToPath } from "node:url";
 const from = fileURLToPath(new URL("../../../data/out/", import.meta.url));
 const to = fileURLToPath(new URL("../public/data/", import.meta.url));
 mkdirSync(to, { recursive: true });
-for (const name of ["buildings.geojson", "places.json", "streets.json"]) {
+for (const name of ["buildings.geojson", "places.json", "streets.json", "zones.geojson"]) {
   copyFileSync(from + name, to + name);
 }

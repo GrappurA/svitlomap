@@ -1,12 +1,13 @@
 .place-locate { width: 100%; }
-.place-note, .place-meta { color: #4b5563; font-size: 14px; }
+.place-note, .place-meta { color: var(--muted); font-size: 14px; }
 .place-list { list-style: none; margin: 0; padding: 0; }
-.place-item { padding: 10px 0; border-top: 1px solid #e5e7eb; }
+.place-item { padding: 10px 0; border-top: 1px solid var(--line); }
 .place-title { display: flex; justify-content: space-between; gap: 8px; }
 .place-title strong { overflow-wrap: anywhere; min-width: 0; }
 .place-title span { white-space: nowrap; }
 .place-buttons { display: flex; gap: 8px; margin-top: 6px; }
 .place-buttons a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px;
-  border: 1px solid #d1d5db; border-radius: 12px; color: inherit; text-decoration: none;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  color: inherit; font-weight: 700; text-decoration: none;
 }

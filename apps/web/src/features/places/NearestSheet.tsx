@@ -20,14 +20,14 @@ export function NearestSheet(props: NearestSheetProps) {
         <button onClick={onClose}>Закрити</button>
       </header>
       <div className="sheet-body">
-        <button className="place-locate" onClick={request} disabled={busy}>
+        <button className="primary place-locate" onClick={request} disabled={busy}>
           {busy ? "Визначаємо…" : "Моє місцезнаходження"}
         </button>
         {problem && <p role="alert">{LOCATION_MESSAGES[problem]}</p>}
         {!origin && (
           <p>
             Щоб побачити найближчі місця, дозвольте визначити місцезнаходження, знайдіть свою
-            адресу (кнопка «Адреса») або закрийте це вікно й торкніться потрібного місця на карті.
+            адресу (кнопка «Вулиця і номер будинку») або закрийте це вікно й торкніться потрібного місця на карті.
           </p>
         )}
         {origin && !places.length && <p>Список місць ще завантажується або недоступний.</p>}

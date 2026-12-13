@@ -16,8 +16,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    theme_color: "#111827",
-    background_color: "#111827",
+    theme_color: "#232f63",
+    background_color: "#232f63",
     icons: [
       { src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -30,8 +30,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     // Every entry gets a revision (or a hashed name), so a new build or import replaces it.
     // /api/* is not cached: the app keeps the last schedule itself.
     globPatterns: [
-      "**/*.{html,js,mjs,css,svg,png}",
-      "data/{buildings.geojson,places.json,streets.json}",
+      "**/*.{html,js,mjs,css,svg,png,woff2}",
+      "data/{buildings.geojson,places.json,streets.json,zones.geojson}",
     ],
     // buildings.geojson is about 15 MB.
     maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,

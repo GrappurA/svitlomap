@@ -5,6 +5,7 @@ import { STATUS_COLORS } from "../../app/status-style.ts";
 import {
   type SubqueueStatuses, colorExpression, patternExpression, stripeImages,
 } from "./building-paint.ts";
+import { FADE_START, fadeIn } from "./map-zoom.ts";
 import { stripePixels } from "./stripe-image.ts";
 
 const SOURCE = "buildings";
@@ -26,15 +27,16 @@ export function addBuildingLayers(
     maxzoom: 16,
     tolerance: 0.5,
   });
+  // Fade in over the zones between FADE_START and FADE_END.
   map.addLayer({
-    id: FILL, type: "fill", source: SOURCE, minzoom: 12,
-    paint: { "fill-color": colorExpression(statuses), "fill-opacity": OPACITY },
+    id: FILL, type: "fill", source: SOURCE, minzoom: FADE_START,
+    paint: { "fill-color": colorExpression(statuses), "fill-opacity": fadeIn(OPACITY) },
   }, beforeId);
   map.addLayer({
-    id: STRIPES, type: "fill", source: SOURCE, minzoom: 12,
+    id: STRIPES, type: "fill", source: SOURCE, minzoom: FADE_START,
     // Only buildings with several subqueues can be striped: q then holds a comma.
     filter: ["in", ",", ["to-string", ["get", "q"]]],
-    paint: { "fill-pattern": patternExpression(statuses), "fill-opacity": OPACITY },
+    paint: { "fill-pattern": patternExpression(statuses), "fill-opacity": fadeIn(OPACITY) },
   }, beforeId);
 }
 

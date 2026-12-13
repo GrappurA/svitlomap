@@ -1,7 +1,7 @@
 import type { PowerState, Status } from "@svitlomap/shared";
 
 export const STATUS_COLORS: Record<Status, string> = {
-  green: "#16a34a", yellow: "#eab308", red: "#dc2626", grey: "#9ca3af",
+  green: "#2fae68", yellow: "#f08a24", red: "#e5484d", grey: "#9a9db0",
 };
 
 export function statusLabel({ status, until }: PowerState): string {

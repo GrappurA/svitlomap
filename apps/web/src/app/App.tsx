@@ -8,6 +8,7 @@ import { useNow } from "../state/use-now.ts";
 import { useSchedule } from "../state/use-schedule.ts";
 import { useStaticJson } from "../state/use-static-json.ts";
 import type { LineDraft, Point } from "./contracts.ts";
+import { HomeTop } from "./HomeTop.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 
 type Panel = "none" | "nearby" | "search" | "lines";
@@ -21,6 +22,8 @@ export function App() {
   const [focus, setFocus] = useState<Point | null>(null);
   const [draft, setDraft] = useState<LineDraft | null>(null);
   const close = () => setPanel("none");
+  // The top buttons also work while a panel is open, so a half-saved line is dropped.
+  const open = (next: Panel) => { setDraft(null); setPanel(next); };
 
   const moveOrigin = (point: Point) => {
     setOrigin(point);
@@ -29,7 +32,9 @@ export function App() {
 
   return (
     <main className="app">
-      <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
+      <HomeTop onSearch={() => open("search")} onSaved={() => open("lines")}>
+        <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
+      </HomeTop>
       <MapView
         places={places} groups={groups} now={now} origin={origin} focus={focus}
         onPickPoint={setOrigin}
@@ -57,11 +62,9 @@ export function App() {
         />
       )}
       {panel === "none" && (
-        <nav className="actions">
-          <button onClick={() => setPanel("search")}>Адреса</button>
+        <div className="cta">
           <button className="primary" onClick={() => setPanel("nearby")}>Де зарядитись</button>
-          <button onClick={() => setPanel("lines")}>Мої лінії</button>
-        </nav>
+        </div>
       )}
     </main>
   );

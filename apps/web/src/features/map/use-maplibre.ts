@@ -1,12 +1,15 @@
 // Owns the MapLibre instance: created once per mount, layers added once, removed on unmount.
 import type { Map as MapLibre } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import { applyUkrainianLabels } from "./basemap-labels.ts";
 import { addBuildingLayers } from "./building-layer.ts";
 import type { SubqueueStatuses } from "./building-paint.ts";
 import { createMap, buildingsBeforeId, loadBaseStyle } from "./map-setup.ts";
 import { addPlaceLayer } from "./place-layer.ts";
+import { addZoneLayers } from "./zone-layer.ts";
 
 const BUILDINGS_URL = "/data/buildings.geojson";
+const ZONES_URL = "/data/zones.geojson";
 
 /** The map once its layers exist; null before that. */
 export function useMaplibre(initialStatuses: SubqueueStatuses) {
@@ -24,9 +27,13 @@ export function useMaplibre(initialStatuses: SubqueueStatuses) {
       instance = created;
       created.on("load", () => {
         if (cancelled) return;
-        // Absolute URL: MapLibre fetches it from its worker.
-        const url = new URL(BUILDINGS_URL, window.location.href).href;
-        addBuildingLayers(created, url, statusesRef.current, buildingsBeforeId(created));
+        // Absolute URLs: MapLibre fetches them from its worker.
+        const absolute = (path: string) => new URL(path, window.location.href).href;
+        applyUkrainianLabels(created);
+        // Zones first, so the buildings fading in are drawn over them; both under the labels.
+        const beforeId = buildingsBeforeId(created);
+        addZoneLayers(created, absolute(ZONES_URL), statusesRef.current, beforeId);
+        addBuildingLayers(created, absolute(BUILDINGS_URL), statusesRef.current, beforeId);
         addPlaceLayer(created);
         setMap(created);
       });

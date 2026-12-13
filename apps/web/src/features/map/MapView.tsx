@@ -8,6 +8,7 @@ import { subqueueStatuses } from "./building-paint.ts";
 import { placeFeatures, statusKey } from "./place-info.ts";
 import { placeAt, setPlaceData } from "./place-layer.ts";
 import { useMaplibre } from "./use-maplibre.ts";
+import { updateZonePaint } from "./zone-layer.ts";
 import { usePlacePopup } from "./use-place-popup.ts";
 
 const FOCUS_ZOOM = 16;
@@ -20,7 +21,9 @@ export function MapView({ places, groups, now, origin, focus, onPickPoint }: Map
   const { containerRef, map } = useMaplibre(stable);
 
   useEffect(() => {
-    if (map) updateBuildingPaint(map, stable);
+    if (!map) return;
+    updateZonePaint(map, stable);
+    updateBuildingPaint(map, stable);
   }, [map, stable]);
 
   const features = placeFeatures(places, groups, now);

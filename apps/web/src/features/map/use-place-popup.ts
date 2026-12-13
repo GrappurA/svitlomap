@@ -6,6 +6,12 @@ import type { Groups } from "../../app/contracts.ts";
 import { stateOf } from "./place-info.ts";
 import { placePopupContent } from "./popup-content.ts";
 
+/** Edges hidden under the app's own controls, so the popup flips away from them. */
+function coveredEdges() {
+  const top = document.querySelector(".home-top")?.getBoundingClientRect().bottom ?? 0;
+  return { top: top + 8, bottom: 90, left: 0, right: 0 };
+}
+
 export function usePlacePopup(
   map: MapLibre | null, place: MapPlace | null, groups: Groups, now: Date, onClose: () => void,
 ): void {
@@ -15,7 +21,9 @@ export function usePlacePopup(
 
   useEffect(() => {
     if (!map || !place) return;
-    const popup = new Popup({ closeButton: true, closeOnClick: false, maxWidth: "260px", offset: 10 })
+    const popup = new Popup({
+      closeButton: true, closeOnClick: false, maxWidth: "260px", offset: 10, padding: coveredEdges(),
+    })
       .setLngLat([place.lon, place.lat])
       .addTo(map);
     popup.on("close", () => {

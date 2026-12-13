@@ -13,11 +13,24 @@ From the project root. Inputs live in `data/` (gitignored).
     ./.venv/Scripts/python -m unittest discover -s scripts/import -p "test_*.py" -t scripts/import
 
 ## Import data
-Run in this order: places take their subqueues from the buildings the address import writes.
-Outputs: `data/seed/*.sql` and `data/out/` (`buildings.geojson`, `streets.json`, `places.json`).
+Run in this order: places and zones take their subqueues from the buildings the address
+import writes. Outputs: `data/seed/*.sql` and `data/out/` (`buildings.geojson`, `streets.json`,
+`places.json`, `zones.geojson`).
 
     ./.venv/Scripts/python -I -X utf8 scripts/import/addresses/run.py    # --reparse re-reads the PDF
     ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py
+    ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py
+
+The zones step needs `data/roads.json`: roads and railways for Lviv from Overpass. POST this
+query to `https://overpass-api.de/api/interpreter` (form field `data`) and save the response:
+
+    [out:json][timeout:180];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"](49.765,23.89,49.905,24.13);way["railway"="rail"](49.765,23.89,49.905,24.13););out geom;
+
+`zones.geojson` holds blocks between those lines. A block takes the subqueue holding at least
+60% of its matched building area, else it is left out. Polygons `{"z": subqueue}` are dissolved
+areas; LineStrings `{"a", "b"}` are borders where the sides differ, with `a` on the right of the
+line's direction and `b` on the left (absent when that side is uncoloured). Small or thin blocks
+with no matched buildings take their neighbour's subqueue (`zones/absorb.py`).
 
 ## Load the local database (in `apps/worker`)
     npx wrangler d1 execute svitlomap --local --file=schema.sql

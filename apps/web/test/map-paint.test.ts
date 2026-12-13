@@ -7,7 +7,7 @@ import {
   stripeImages, subqueueStatuses,
 } from "../src/features/map/building-paint.ts";
 import { placeFeatures, routeUrl, statusKey } from "../src/features/map/place-info.ts";
-import { BAND, stripePixels } from "../src/features/map/stripe-image.ts";
+import { BAND, hexToRgb, stripePixels } from "../src/features/map/stripe-image.ts";
 
 const at = (time: string) => new Date(`2026-12-13T${time}:00+02:00`);
 
@@ -93,9 +93,9 @@ describe("stripe image", () => {
     const image = stripePixels([STATUS_COLORS.green, STATUS_COLORS.red]);
     expect(image.width).toBe(2 * BAND);
     const px = (x: number, y: number) => Array.from(image.data.slice((y * image.width + x) * 4, (y * image.width + x) * 4 + 3));
-    expect(px(0, 0)).toEqual([0x16, 0xa3, 0x4a]);
-    expect(px(BAND, 0)).toEqual([0xdc, 0x26, 0x26]);
-    expect(px(BAND - 1, 1)).toEqual([0xdc, 0x26, 0x26]);
+    expect(px(0, 0)).toEqual(hexToRgb(STATUS_COLORS.green));
+    expect(px(BAND, 0)).toEqual(hexToRgb(STATUS_COLORS.red));
+    expect(px(BAND - 1, 1)).toEqual(hexToRgb(STATUS_COLORS.red));
   });
 
   it("is a transparent pixel without colours", () => {

@@ -20,7 +20,7 @@ export function PlaceItem({ item, onShow }: { item: NearPlace; onShow(point: Poi
         {place.generator && " · генератор"}
       </div>
       <div className="place-buttons">
-        <a href={routeUrl(place)} target="_blank" rel="noreferrer">Маршрут</a>
+        <a className="press" href={routeUrl(place)} target="_blank" rel="noreferrer">Маршрут</a>
         <button onClick={() => onShow({ lat: place.lat, lon: place.lon })}>На карті</button>
       </div>
     </li>

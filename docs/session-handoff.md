@@ -3,6 +3,20 @@
 **Phase 1 is committed; Phase 2 is built on top and uncommitted (2026-12-13).**
 Both are on branch `phase-1`, not merged into `main`, not pushed (no remote). See the last section.
 
+## Redesign (done, on branch `redesign`, not merged)
+Plan approved 2026-12-13: [redesign-plan.md](redesign-plan.md). Phase 2 is committed on `phase-1`
+(the "uncommitted" notes below are old).
+- Step 1 passed: 2659 blocks, 1029 with matched buildings; at 60%, 7% of those stay uncoloured.
+- `data/roads.json` downloaded (Overpass); `shapely` installed in `.venv`.
+- Steps 2 to 4 done. Added after the first browser look: small or thin blocks with no matched
+  buildings take their neighbour's colour (`zones/absorb.py`), else islands clutter the map.
+- Tests pass (208 Vitest, 71 Python), build works. Checked in headless Edge at 390px and 320px
+  with a made-up schedule: zones, buildings, panels, offline start. The app's Browser pane drew
+  no frames while the session had no window.
+- Not checked: the user's own phone, the zone-to-building fade mid-way.
+- Step 5 review (Opus) done; its two findings (popup under the top controls, no OSM credit offline
+  at zone zoom) are fixed. Redesign is complete and committed on `redesign`.
+
 ## State
 - Imports, Worker and shared rules: see [running.md](running.md). 190 Vitest and 56 Python tests
   pass, type check clean. Nothing is deployed.

@@ -14,8 +14,8 @@ export function ScheduleBar(props: {
     ? `Оновлено о ${time.format(new Date(answer.fetchedAt))}`
     : "Графік на сьогодні невідомий";
   return (
-    <header className="schedule-bar" role="status">
+    <div className="schedule-bar" role="status">
       {updated} · Джерело: ЛОЕ{offline && " · офлайн"}{old && <strong> · дані можуть бути застарілими</strong>}
-    </header>
+    </div>
   );
 }
