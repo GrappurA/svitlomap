@@ -3,6 +3,7 @@
 Polygon features carry {"z": subqueue}; LineString features {"a": right, "b": left}.
 """
 import shapely
+from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 
 DECIMALS = 5
@@ -18,11 +19,23 @@ def _lonlat(coords, projection):
     return out
 
 
-def _ring(coords, projection):
-    ring = _lonlat(coords, projection)
-    if ring[0] != ring[-1]:
-        ring.append(ring[0])
-    return ring if len(ring) >= 4 else None
+def _to_lonlat_grid(polygon, projection):
+    """The polygon in lon/lat snapped to the output precision, as valid polygons.
+
+    Plain rounding can fold a narrow piece over itself; snapping the whole geometry cannot.
+    """
+    def transform(coords):
+        return [projection.inverse(x, y) for x, y in coords]
+
+    lonlat = Polygon(transform(polygon.exterior.coords),
+                     [transform(hole.coords) for hole in polygon.interiors])
+    snapped = shapely.set_precision(lonlat, 10 ** -DECIMALS)
+    return [part for part in shapely.get_parts(snapped)
+            if part.geom_type == "Polygon" and not part.is_empty]
+
+
+def _rounded(coords):
+    return [[round(lon, DECIMALS), round(lat, DECIMALS)] for lon, lat in coords]
 
 
 def area_features(blocks, labels, projection):
@@ -34,12 +47,10 @@ def area_features(blocks, labels, projection):
     features = []
     for label in sorted(by_label):
         for part in shapely.get_parts(shapely.unary_union(by_label[label])):
-            part = orient(part, 1.0)
-            exterior = _ring(part.exterior.coords, projection)
-            if not exterior:
-                continue
-            holes = [_ring(h.coords, projection) for h in part.interiors]
-            features.append(_feature("Polygon", [exterior] + [h for h in holes if h], {"z": label}))
+            for piece in _to_lonlat_grid(part, projection):
+                piece = orient(piece, 1.0)
+                rings = [_rounded(r.coords) for r in [piece.exterior, *piece.interiors]]
+                features.append(_feature("Polygon", rings, {"z": label}))
     return features
 
 

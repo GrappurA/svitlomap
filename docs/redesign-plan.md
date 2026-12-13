@@ -11,6 +11,8 @@ out and buildings when zoomed in, and still opens offline.
 - A block takes the subqueue holding at least 60% of its matched building area, else uncoloured.
 - Added while building: a block with no matched buildings that is under 1 ha or narrower than
   20 m takes its neighbour's colour (traffic islands, medians).
+- Added 2026-12-13: a mixed block of 5 ha or more (a park with houses at its streets) colours
+  only the ground within 40 m of each house, by that house's subqueue.
 - Place dots stay as now, hidden on the far zone view, shown from the transition zoom.
 - Street labels in Ukrainian only.
 - The "Дім" button next to search opens saved lines.

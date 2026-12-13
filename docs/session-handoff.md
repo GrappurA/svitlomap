@@ -22,6 +22,12 @@ Plan approved 2026-12-13: [redesign-plan.md](redesign-plan.md). Phase 2 is commi
 (`features/map/use-highlight-marker.ts`). Type check, 208 Vitest tests and build pass; checked
 in the browser pane at 375px. The pulse was off there (reduced motion), so it is unseen.
 
+## Empty zones in large mixed blocks (2026-12-13, fixed and committed)
+A 295 ha block around the Znesinnia park was blank: no subqueue had 60%. `zones/split.py` now
+colours the ground around houses in the 27 such blocks of 5 ha or more; `zones/output.py` snaps
+polygons to the grid so narrow pieces stay valid. `data/out/zones.geojson` is regenerated (about
+300 to 720 KiB). 74 Python and 208 Vitest tests and the build pass.
+
 ## State
 - Imports, Worker and shared rules: see [running.md](running.md). 190 Vitest and 56 Python tests
   pass, type check clean. Nothing is deployed.
