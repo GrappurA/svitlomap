@@ -20,6 +20,7 @@ export function App() {
   const [panel, setPanel] = useState<Panel>("none");
   const [origin, setOrigin] = useState<Point | null>(null);
   const [focus, setFocus] = useState<Point | null>(null);
+  const [highlight, setHighlight] = useState<Point | null>(null);
   const [draft, setDraft] = useState<LineDraft | null>(null);
   const close = () => setPanel("none");
   // The top buttons also work while a panel is open, so a half-saved line is dropped.
@@ -28,6 +29,13 @@ export function App() {
   const moveOrigin = (point: Point) => {
     setOrigin(point);
     setFocus(point);
+    setHighlight(null);
+  };
+
+  const showPlace = (point: Point) => {
+    setFocus(point);
+    setHighlight(point);
+    close();
   };
 
   return (
@@ -37,12 +45,12 @@ export function App() {
       </HomeTop>
       <MapView
         places={places} groups={groups} now={now} origin={origin} focus={focus}
-        onPickPoint={setOrigin}
+        highlight={highlight} onClearHighlight={() => setHighlight(null)} onPickPoint={setOrigin}
       />
       {panel === "nearby" && (
         <NearestSheet
           places={places} groups={groups} now={now} origin={origin}
-          onOrigin={moveOrigin} onShow={(point) => { setFocus(point); close(); }} onClose={close}
+          onOrigin={moveOrigin} onShow={showPlace} onClose={close}
         />
       )}
       {panel === "search" && (

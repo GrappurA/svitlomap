@@ -4,6 +4,7 @@ import { type Map as MapLibre, Marker } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MapViewProps } from "../../app/contracts.ts";
 import { updateBuildingPaint } from "./building-layer.ts";
+import { useHighlightMarker } from "./use-highlight-marker.ts";
 import { subqueueStatuses } from "./building-paint.ts";
 import { placeFeatures, statusKey } from "./place-info.ts";
 import { placeAt, setPlaceData } from "./place-layer.ts";
@@ -13,7 +14,8 @@ import { usePlacePopup } from "./use-place-popup.ts";
 
 const FOCUS_ZOOM = 16;
 
-export function MapView({ places, groups, now, origin, focus, onPickPoint }: MapViewProps) {
+export function MapView(props: MapViewProps) {
+  const { places, groups, now, origin, focus, highlight, onClearHighlight, onPickPoint } = props;
   // Recomputed every tick, but the key only changes when some subqueue changes colour.
   const statuses = subqueueStatuses(groups, now);
   const statusesKey = JSON.stringify(statuses);
@@ -40,8 +42,9 @@ export function MapView({ places, groups, now, origin, focus, onPickPoint }: Map
   );
   usePlacePopup(map, selected, groups, now, () => setSelectedId(null));
 
-  useMapTap(map, selectedId !== null, setSelectedId, onPickPoint);
+  useMapTap(map, selectedId !== null, setSelectedId, onPickPoint, onClearHighlight);
   useOriginMarker(map, origin);
+  useHighlightMarker(map, highlight);
   useEffect(() => {
     if (map && focus) {
       map.flyTo({ center: [focus.lon, focus.lat], zoom: Math.max(map.getZoom(), FOCUS_ZOOM) });
@@ -55,14 +58,16 @@ export function MapView({ places, groups, now, origin, focus, onPickPoint }: Map
 function useMapTap(
   map: MapLibre | null, popupOpen: boolean,
   select: (id: string | null) => void, onPickPoint: MapViewProps["onPickPoint"],
+  onTap: () => void,
 ) {
-  const latest = useRef({ popupOpen, select, onPickPoint });
-  latest.current = { popupOpen, select, onPickPoint };
+  const latest = useRef({ popupOpen, select, onPickPoint, onTap });
+  latest.current = { popupOpen, select, onPickPoint, onTap };
   useEffect(() => {
     if (!map) return;
     const onClick = (event: { point: { x: number; y: number }; lngLat: { lat: number; lng: number } }) => {
       const id = placeAt(map, event.point.x, event.point.y);
-      const { popupOpen: open, select: choose, onPickPoint: pick } = latest.current;
+      const { popupOpen: open, select: choose, onPickPoint: pick, onTap: tapped } = latest.current;
+      tapped();
       if (id) choose(id);
       else if (open) choose(null);
       else pick({ lat: event.lngLat.lat, lon: event.lngLat.lng });

@@ -17,6 +17,11 @@ Plan approved 2026-12-13: [redesign-plan.md](redesign-plan.md). Phase 2 is commi
 - Step 5 review (Opus) done; its two findings (popup under the top controls, no OSM credit offline
   at zone zoom) are fixed. Redesign is complete and committed on `redesign`.
 
+## Picked-place ring (2026-12-13, committed on `redesign`)
+«На карті» in «Де зарядитись» now draws a ring around the point until the next map tap
+(`features/map/use-highlight-marker.ts`). Type check, 208 Vitest tests and build pass; checked
+in the browser pane at 375px. The pulse was off there (reduced motion), so it is unseen.
+
 ## State
 - Imports, Worker and shared rules: see [running.md](running.md). 190 Vitest and 56 Python tests
   pass, type check clean. Nothing is deployed.
@@ -48,6 +53,10 @@ address search, nearest list, saved lines, opening with the server stopped.
 - The web app must be built (`npm run build -w @svitlomap/web`) before the Worker will start.
 - Open with the user: sweet shops with possible seating were dropped ("Пампулі", "Майстерня
   Пончиків Львів", "Лігумінка"). Bring any back?
+
+## Redesign phone test (running since 2026-12-13, result pending)
+`wrangler dev` (preview "worker") → GET-only filter `gate.mjs` on 8788 (session scratchpad) →
+quick `cloudflared` tunnel. Stop all three after the test.
 
 ## Phone test (step 7): passed 2026-12-13
 The user reports everything worked on their phone. Tunnel, filter and local server are stopped.

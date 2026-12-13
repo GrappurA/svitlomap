@@ -13,6 +13,8 @@ export interface MapViewProps {
   now: Date;
   origin: Point | null;            // where "nearest" is measured from, shown as a marker
   focus: Point | null;             // fly here when it changes
+  highlight: Point | null;         // the place picked in the nearest list, shown with a ring
+  onClearHighlight(): void;        // any tap on the map
   onPickPoint(point: Point): void; // tap on the map away from a place
 }
 
