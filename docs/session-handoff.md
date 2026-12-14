@@ -4,6 +4,45 @@
 `425f865a`), including the zone fixes.** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## Tomorrow's schedule (draft plan, 2026-12-14, not approved)
+[tomorrow-plan.md](tomorrow-plan.md): show LOE's next-day schedule on saved lines («Сьогодні |
+Завтра») and push it to devices with alerts on. The cron already stores tomorrow; nothing reads it.
+Waiting on the user's answers to the open questions in the plan. Nothing built.
+
+## Round 6 (plan approved 2026-12-14, in progress)
+[round-6-plan.md](round-6-plan.md): A more houses from the city address register (found on the
+portal, CC BY, CSV with points), B road strips (cause found in `zones/absorb.py`: long thin
+slivers are filled), C read limits (per-IP binding and edge cache).
+- B done (uncommitted): `absorb.py` fills a block only if its longest side is at most 250 m.
+  Filled blocks 893 -> 564; no filled chain over 849 m. Zones rebuilt (4.1 MB, 1320 areas),
+  copied to `apps/web/public/data/`. Checked in the Browser pane: the long road and rail lines
+  are gone, the centre has no new gaps. Short dashes left along suburban roads are ground
+  around real houses. 80 Python tests pass. Needs a redeploy to go live.
+- C built (uncommitted): `GET /api/streets` and `GET /api/places` removed (unused; user's
+  choice). Per-IP cap of 120 calls a minute on all routed `/api/*` (`src/http/read-limit.ts`,
+  `[[ratelimits]]` binding `READ_LIMIT` in `wrangler.toml`), 429 with `retry-after: 60`.
+  Public 200 GET answers kept in the edge cache (`src/http/edge-cache.ts`); a cached answer
+  skips the cap; `cache-control: no-cache` (the app's fresh feed after a report) skips the cache
+  and stores the new answer. Address search shows «Забагато запитів, спробуйте за хвилину.»
+  on 429; POSTs refused by the cap show the general "try again" text. 531 Vitest tests, type
+  check, build pass. Checked on the local Worker: 120 x 200 then 429; cached URLs still 200.
+  Not checked live: whether the Cache API and the cap work on `workers.dev` (after deploy: a
+  burst should get 429; a repeated GET should show `cf-cache-status: HIT` or be fast).
+- Opus review of C done; fixed: cache key holds only the route's parameters (junk params and
+  `no-cache` no longer reach D1); an accepted report or place forgets the cached feed; refused
+  POSTs answer `rate_limited` with `retry-after`; `/api/alerts/off` is never capped; cached
+  answers carry only the max-age left. 534 Vitest tests and type check pass. Remaining risk:
+  `/api/address` with made-up house numbers misses the cache, about 4 rows a call, about
+  0.7 million rows a day from one IP at the cap: accepted for the beta.
+- A built (uncommitted): `scripts/import/addresses/register.py`, `register_match.py`, wired
+  into `run.py`; 86 Python tests. Address, places and zone imports rerun; outputs copied to
+  `apps/web/public/data/`; local D1 reloaded with both seeds. Coloured outlines 20,744 ->
+  22,428; agreement with OSM where both exist 99.7%. Credit in About and building layer.
+  Checked in the Browser pane (map draws, About text). Details: data-sources.md.
+- To go live (user's OK needed): commit; load `data/seed/addresses.sql` and `places.sql` into
+  the remote D1 (about 84k row writes of the 100k free daily: not on a day that already had a load); build and `wrangler deploy`;
+  then check the cap (burst -> 429) and the edge cache live.
+
 ## Deployed from the user's PC (2026-12-14)
 - Zone build crashed on real data (GEOS "unable to assign free hole" snapping Voronoi cells).
   Fixed in `zones/split.py`: cells are snapped with `mode="pointwise"`, then `make_valid`.

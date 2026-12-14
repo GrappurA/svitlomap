@@ -5,6 +5,7 @@ export type Lookup =
   | { kind: "found"; answer: AddressAnswer }
   | { kind: "missing" }   // the address is not listed
   | { kind: "invalid" }   // the house number was not accepted
+  | { kind: "busy" }      // too many requests from this network; try in a minute
   | { kind: "offline" }
   | { kind: "failed" };
 
@@ -20,6 +21,7 @@ export async function lookUpAddress(
   }
   if (response.status === 404) return { kind: "missing" };
   if (response.status === 400) return { kind: "invalid" };
+  if (response.status === 429) return { kind: "busy" };
   if (!response.ok) return { kind: "failed" };
   try {
     const answer = (await response.json()) as AddressAnswer;

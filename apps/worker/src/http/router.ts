@@ -2,38 +2,47 @@ import type { Env } from "../env.ts";
 import { getPushKey, postAlert, postAlertOff } from "../routes/alerts.ts";
 import { postFeedback } from "../routes/feedback.ts";
 import { getAddress } from "../routes/address.ts";
-import { getPlaces, postPlace } from "../routes/places.ts";
+import { postPlace } from "../routes/places.ts";
 import { getReports, postReport } from "../routes/reports.ts";
 import { getSchedule } from "../routes/schedule.ts";
 import { getHouses } from "../routes/houses.ts";
-import { getStreets } from "../routes/streets.ts";
 import type { Background } from "./background.ts";
+import { cachedAnswer, cacheKey, forget, keep } from "./edge-cache.ts";
+import { overLimit } from "./read-limit.ts";
 import { error } from "./responses.ts";
 
 type GetRoute = (params: URLSearchParams, env: Env, now: Date) => Promise<Response>;
 type PostRoute = (
   request: Request, env: Env, now: Date, background?: Background,
 ) => Promise<Response>;
-interface Route { GET?: GetRoute; POST?: PostRoute }
+/**
+ * `params`: the query parameters the GET reads, the only ones in its cache key.
+ * `uncapped`: never refused by the per-IP cap. `drops`: a 201 POST forgets this GET's cached answer.
+ */
+interface Route {
+  GET?: GetRoute; POST?: PostRoute; params?: readonly string[]; uncapped?: boolean; drops?: string;
+}
 
 const ROUTES = new Map<string, Route>([
   ["/api/feedback", { POST: postFeedback }],
-  ["/api/streets", { GET: getStreets }],
-  ["/api/address", { GET: getAddress }],
-  ["/api/houses", { GET: getHouses }],
-  ["/api/places", { GET: getPlaces, POST: postPlace }],
+  ["/api/address", { GET: getAddress, params: ["street", "house"] }],
+  ["/api/houses", { GET: getHouses, params: ["street"] }],
+  ["/api/places", { POST: postPlace, drops: "/api/reports" }],
   ["/api/schedule", { GET: getSchedule }],
-  ["/api/reports", { GET: getReports, POST: postReport }],
+  ["/api/reports", { GET: getReports, POST: postReport, drops: "/api/reports" }],
   ["/api/push-key", { GET: getPushKey }],
   ["/api/alerts", { POST: postAlert }],
-  ["/api/alerts/off", { POST: postAlertOff }],
+  ["/api/alerts/off", { POST: postAlertOff, uncapped: true }],
 ]);
 
 function allowed(route: Route): string {
-  return Object.keys(route).join(", ");
+  return (["GET", "POST"] as const).filter((method) => route[method]).join(", ");
 }
 
-/** Without `background` (as in most tests) nothing runs after the answer. */
+/**
+ * Without `background` (as in most tests) nothing runs after the answer and nothing is cached.
+ * Cached GET answers skip the per-IP cap: they cost no D1 reads.
+ */
 export async function handleRequest(
   request: Request, env: Env, now: Date, background?: Background,
 ): Promise<Response> {
@@ -42,9 +51,23 @@ export async function handleRequest(
   if (!route) return error(404, "not found");
   try {
     // Only the path is ever logged: query strings and bodies may hold positions.
-    if (request.method === "GET" && route.GET) return await route.GET(url.searchParams, env, now);
+    if (request.method === "GET" && route.GET) {
+      const key = cacheKey(url, route.params ?? []);
+      const kept = await cachedAnswer(background?.cache, key, now);
+      if (kept) return kept;
+      const refused = await overLimit(env.READ_LIMIT, request, "get");
+      if (refused) return refused;
+      const answer = await route.GET(url.searchParams, env, now);
+      return keep(background?.cache, key, answer, now, background?.waitUntil);
+    }
     if (request.method === "POST" && route.POST) {
-      return await route.POST(request, env, now, background);
+      const refused = route.uncapped ? null : await overLimit(env.READ_LIMIT, request, "post");
+      if (refused) return refused;
+      const answer = await route.POST(request, env, now, background);
+      if (answer.status === 201 && route.drops) {
+        forget(background?.cache, cacheKey(new URL(route.drops, url), []), background?.waitUntil);
+      }
+      return answer;
     }
     return error(405, "method not allowed", { allow: allowed(route) });
   } catch (cause) {

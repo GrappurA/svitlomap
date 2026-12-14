@@ -21,6 +21,12 @@ import writes. Outputs: `data/seed/*.sql` and `data/out/` (`buildings.geojson`, 
     ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py
     ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py
 
+The address import also reads `data/register.csv`, the city address register, if it is there.
+Download it by hand in a browser (the portal shows scripts a bot check) from
+<https://opendata.city-adm.lviv.ua/dataset/adreslviv> («register», «Завантажити»). Updated
+weekly. If the portal renames its columns, the import stops and names the missing ones.
+After an import, copy `data/out/*` to `apps/web/public/data/` and load the seeds into D1.
+
 The zones step needs `data/roads.json`: roads and railways for Lviv from Overpass. POST this
 query to `https://overpass-api.de/api/interpreter` (form field `data`) and save the response:
 
@@ -62,8 +68,11 @@ The Worker serves the built web app, so build it first (and again after an impor
     npm run build -w @svitlomap/web
     npm run dev -w @svitlomap/worker
 
-Fetch the schedule once: `/__scheduled?cron=*/10+*+*+*+*`. Then `/api/streets?q=`,
-`/api/address?street=<id>&house=<n>`, `/api/houses?street=<id>` (house numbers for suggestions), `/api/places?bbox=minLon,minLat,maxLon,maxLat`.
+Fetch the schedule once: `/__scheduled?cron=*/10+*+*+*+*`. Then
+`/api/address?street=<id>&house=<n>` and `/api/houses?street=<id>` (house numbers for
+suggestions). Street search and places come from the static `/data/streets.json` and
+`/data/places.json`. Every `/api/*` call counts toward a cap of 120 a minute per IP (429 after);
+public GET answers are kept in the edge cache, keyed by the route's own parameters.
 
 ## Read feedback
 Messages from the form in «Про застосунок», newest first; kept 90 days. Uses the local database

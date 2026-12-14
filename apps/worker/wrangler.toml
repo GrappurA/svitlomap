@@ -14,5 +14,11 @@ binding = "DB"
 database_name = "svitlomap"
 database_id = "aa4f8d78-32b7-41b9-aef1-12ba4d7f1580"
 
+# Per-IP cap on /api/* (src/http/read-limit.ts), counted per Cloudflare location.
+[[ratelimits]]
+name = "READ_LIMIT"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
 [triggers]
 crons = ["*/10 * * * *"]

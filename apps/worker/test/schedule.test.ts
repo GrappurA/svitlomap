@@ -51,8 +51,7 @@ describe("cache headers", () => {
   it.each([
     ["/api/schedule", "public, max-age=60"],
     ["/api/address?street=2&house=7", "public, max-age=300"],
-    ["/api/streets?q=a", "public, max-age=3600"],
-    ["/api/places?bbox=23,49,25,51", "public, max-age=3600"],
+    ["/api/houses?street=1", "public, max-age=3600"],
     ["/api/address?street=1&house=40", "no-store"],
     ["/api/places", "no-store"],
     ["/api/nope", "no-store"],

@@ -1,5 +1,5 @@
-"""Address and building import: PDF rows + OSM buildings -> D1 seed, building GeoJSON,
-streets.json, report.
+"""Address and building import: PDF rows + OSM buildings (+ the city address register, if saved
+as data/register.csv) -> D1 seed, building GeoJSON, streets.json, report.
 
 Run from the project root:
     ./.venv/Scripts/python -I -X utf8 scripts/import/addresses/run.py [--reparse]
@@ -16,6 +16,8 @@ from addresses.buildings import address_of, feature, match_building, ring_of  # 
 from addresses.catalog import build_catalog  # noqa: E402
 from addresses.coords import house_points  # noqa: E402
 from addresses.pdf_rows import load_rows  # noqa: E402
+from addresses.register import read_register  # noqa: E402
+from addresses.register_match import place_points  # noqa: E402
 from addresses.report import (  # noqa: E402
     building_agreement, coverage, format_report, live_by_street, pdf_agreement,
 )
@@ -46,6 +48,23 @@ def read_saved(folder):
     return read_json(folder / "streets.json"), records
 
 
+def register_matches(register, elements, outside, addresses, street_of, catalog):
+    """{building id: [BuildingMatch with subqueues]} from register points on Lviv outlines."""
+    if not register:
+        return {}
+    outlines = [(e["id"], ring) for e in elements
+                if e["id"] not in outside and (ring := ring_of(e))]
+    addressed = {i for i, a in addresses.items() if a}
+    placed = place_points([(lon, lat) for _, _, lon, lat in register], outlines, addressed)
+    result = {}
+    for building_id, numbers in placed.items():
+        found = [match_building(register[n][:2], street_of, catalog) for n in numbers]
+        found = [m for m in found if m.reason == "ok" and m.subqueues]
+        if found:
+            result[building_id] = found
+    return result
+
+
 def main(argv):
     rows, source = load_rows(DATA / "gpv.pdf", DATA / "gpv_rows.json", "--reparse" in argv)
     print(f"rows: {len(rows)} (from {source})")
@@ -54,27 +73,38 @@ def main(argv):
 
     outside = outside_lviv(elements)
     addresses = {e["id"]: None if e["id"] in outside else address_of(e) for e in elements}
-    osm_streets = sorted({a[0] for a in addresses.values() if a})
+    register = read_register(DATA / "register.csv")
+    osm_streets = sorted({a[0] for a in addresses.values() if a} | {r[0] for r in register})
     loe_names = [name for s in catalog.streets.values() for name in s.names]
     street_of = StreetMatcher(loe_names).match_all(osm_streets)
     for osm_name, key in street_of.items():
         if key:
             catalog.streets[key].osm_words.update(key_of(osm_name)[1])
 
-    matches, features, matched = [], [], []
+    from_register = register_matches(register, elements, outside, addresses, street_of, catalog)
+
+    matches, features, matched, register_matched = [], [], [], []
+    gained = 0
     for element in elements:
         address = addresses[element["id"]]
         match = match_building(address, street_of, catalog) if address else None
         if match:
             matches.append(match)
             matched.append((match, element["id"], ring_of(element)))
-        item = feature(element, match.subqueues if match else [])
+        subqueues = match.subqueues if match else []
+        if not subqueues and element["id"] in from_register:
+            extra = from_register[element["id"]]
+            register_matched.extend((m, element["id"], ring_of(element)) for m in extra)
+            subqueues = sorted({q for m in extra for q in m.subqueues})
+            gained += 1
+        item = feature(element, subqueues)
         if item:
             features.append(item)
 
     seed_path = DATA / "seed" / "addresses.sql"
     seed_path.parent.mkdir(parents=True, exist_ok=True)
-    points = house_points(matched)
+    points = house_points(register_matched)  # OSM-tagged buildings win where both place a house
+    points.update(house_points(matched))
     seed_path.write_text(seed_sql(catalog.ordered(), points), encoding="utf-8")
     geojson_path = DATA / "out" / "buildings.geojson"
     write_json(geojson_path, {"type": "FeatureCollection", "features": features})
@@ -91,6 +121,7 @@ def main(argv):
     print(format_report(catalog, coverage(matches), pdf_agreement(catalog, live), agree,
                         differing, extra))
     print(f"houses with coordinates: {len(points)} of {catalog.house_count()}")
+    print(f"register: {len(register)} addresses; outlines coloured from it: {gained}")
     written = (seed_path, geojson_path, streets_path)
     print("wrote " + ", ".join(str(p.relative_to(ROOT)) for p in written))
 

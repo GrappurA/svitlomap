@@ -9,7 +9,7 @@ export type PlaceCategory = "cafe" | "restaurant" | "fast_food" | "bar" | "libra
 /** Kyiv wall-clock times, "HH:MM". An outage ending at midnight has to: "24:00". */
 export interface Outage { from: string; to: string }
 
-/** GET /api/streets?q=  (at most 20) */
+/** A street, as in AddressAnswer. */
 export interface Street { id: number; name: string; type: StreetType }
 
 /** null outages means unknown: never show it as "power on". */
@@ -28,7 +28,7 @@ export interface AddressAnswer {
   stale: boolean;                  // no copy of today's schedule under 60 minutes old; outages are null
 }
 
-/** GET /api/places?bbox=minLon,minLat,maxLon,maxLat */
+/** An imported or user-added place. */
 export interface Place {
   id: string;
   name: string;

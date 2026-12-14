@@ -1,14 +1,24 @@
 """Give small or thin blocks with no matched buildings their neighbour's subqueue. Pure logic.
 
 Traffic islands, medians and strips between tracks would otherwise show as holes with
-their own outlines.
+their own outlines. Long slivers between parallel roads or tracks stay blank: filled, they ran
+out of the city as coloured strips.
 """
+import shapely
+
 SMALL_M2 = 10_000
 THIN_M = 20  # mean width, 2 * area / perimeter
+LONG_M = 250  # longest side of the smallest enclosing rectangle
+
+
+def _longest_side(polygon):
+    corners = list(shapely.oriented_envelope(polygon).exterior.coords)
+    return max(((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2) ** 0.5
+               for p, q in zip(corners, corners[1:]))
 
 
 def is_filler(polygon, totals):
-    if totals:
+    if totals or _longest_side(polygon) > LONG_M:
         return False
     return polygon.area < SMALL_M2 or 2 * polygon.area / polygon.length < THIN_M
 

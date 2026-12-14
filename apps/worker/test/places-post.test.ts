@@ -128,6 +128,6 @@ describe("POST /api/places", () => {
 
   it("names POST among the allowed methods", async () => {
     const response = await setupPlaces().send("/api/places", { method: "PUT", body: "{}" });
-    expect(response.headers.get("allow")).toBe("GET, POST");
+    expect(response.headers.get("allow")).toBe("POST");
   });
 });

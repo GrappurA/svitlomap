@@ -53,6 +53,22 @@ street. Candidate third source; endpoint not examined.
 - The live-lookup sample above is superseded by the full PDF figures. Better house-number
   matching and filling from neighbours may raise coverage (untested).
 
+## City address register (added 2026-12-14)
+- «Адресний реєстр» on the Lviv open data portal (`/dataset/adreslviv`), run by the city's
+  state registration office. Licence: Creative Commons Attribution (credited in the About
+  panel and the building layer). Updated weekly. One row per assigned address, with street
+  type, short name, number, «корпус» and a WGS-84 point (`x` lon, `y` lat).
+- Scripts get a Cloudflare bot check on the portal; the CSV is saved by hand as
+  `data/register.csv` (8.1 MB, 29,973 Lviv rows on 2026-12-14). The portal says field names
+  will change.
+- 73% of its addresses match an LOE house. Where an OSM building has both, the subqueues
+  agree for 99.7% (18,641 of 18,699).
+- Import: a point inside an outline gives that outline its address; a point inside none goes
+  to the nearest unaddressed outline within 10 m. Used only where OSM gives no LOE match.
+  Coloured outlines 20,744 -> 22,428 (+1,684); places with a subqueue 1,170 -> 1,220.
+- The rest of the uncoloured outlines are mostly sheds and garages (median 98 m2), which no
+  register lists.
+
 ## Places
 - OSM: 1,530 cafes, restaurants, fast food, bars, libraries; 605 with opening hours.
 - Overture 2026-11-18: new food, drink and library places on top of OSM, by confidence:

@@ -8,7 +8,7 @@ const reply = (status: number, body: string): typeof fetch =>
 
 describe("lookUpAddress", () => {
   it.each([
-    [404, "{}", "missing"], [400, "{}", "invalid"], [500, "{}", "failed"],
+    [404, "{}", "missing"], [400, "{}", "invalid"], [429, "{}", "busy"], [500, "{}", "failed"],
     [200, "<html>", "failed"], [200, "{}", "failed"],
     [200, '{"street":{"id":1},"subqueues":[]}', "found"],
   ])("reads %i %s as %s", async (status, body, kind) => {
