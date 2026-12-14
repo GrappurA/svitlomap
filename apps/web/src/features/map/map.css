@@ -2,9 +2,9 @@
 /* MapLibre sets its own font on the container, popups and credits included. */
 .map-view.maplibregl-map { font-family: var(--font); }
 
-/* The main button covers the bottom ~82px: keep the credits readable above them. */
+/* The main button and the «Де я» button cover the bottom ~150px: credits go above them. */
 .map-view .maplibregl-ctrl-bottom-right {
-  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(150px + env(safe-area-inset-bottom, 0px));
 }
 .map-view .maplibregl-ctrl-attrib { font-size: 11px; background: rgb(255 255 255 / 90%); }
 .map-view .maplibregl-ctrl-attrib, .map-view .maplibregl-ctrl-attrib a { color: var(--text); }

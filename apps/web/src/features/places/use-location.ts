@@ -11,8 +11,10 @@ export const LOCATION_MESSAGES: Record<LocationProblem, string> = {
   failed: "Не вдалося визначити місцезнаходження. Спробуйте ще раз.",
 };
 
-/** Asks once on opening if there is no origin yet; request() asks again. */
-export function useLocation(origin: Point | null, onOrigin: (point: Point) => void) {
+/** Asks once on opening if there is no origin yet (unless `askOnOpen` is false); request() asks again. */
+export function useLocation(
+  origin: Point | null, onOrigin: (point: Point) => void, askOnOpen = true,
+) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<LocationProblem | null>(null);
   const mounted = useRef(true);
@@ -52,14 +54,14 @@ export function useLocation(origin: Point | null, onOrigin: (point: Point) => vo
 
   useEffect(() => {
     mounted.current = true;
-    if (!asked.current && !latest.current.origin) {
+    if (askOnOpen && !asked.current && !latest.current.origin) {
       asked.current = true;
       locate(true);
     }
     return () => {
       mounted.current = false;
     };
-  }, [locate]);
+  }, [locate, askOnOpen]);
 
   return { busy, problem, request: () => locate(false) };
 }

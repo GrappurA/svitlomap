@@ -16,6 +16,7 @@ import { usePlaces } from "../state/use-places.ts";
 import { useSendReport } from "../state/use-send-report.ts";
 import type { LineDraft, Point } from "./contracts.ts";
 import { HomeTop } from "./HomeTop.tsx";
+import { MapButtons } from "./MapButtons.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 
 type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about";
@@ -77,7 +78,7 @@ export function App() {
 
   return (
     <main className="app">
-      <HomeTop onSearch={() => open("search")} onSaved={openLines} onAbout={() => open("about")}>
+      <HomeTop onSearch={() => open("search")} onSaved={openLines}>
         <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
       </HomeTop>
       <MapView
@@ -117,6 +118,9 @@ export function App() {
         />
       )}
       {panel === "about" && <AboutSheet onClose={close} />}
+      {panel === "none" && (
+        <MapButtons origin={origin} onAbout={() => open("about")} onLocated={moveOrigin} />
+      )}
       {panel === "none" && (
         <div className="cta">
           <button className="primary" onClick={() => setPanel("nearby")}>Де зарядитись</button>

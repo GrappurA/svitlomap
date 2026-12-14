@@ -5,6 +5,7 @@ import { getAddress } from "../routes/address.ts";
 import { getPlaces, postPlace } from "../routes/places.ts";
 import { getReports, postReport } from "../routes/reports.ts";
 import { getSchedule } from "../routes/schedule.ts";
+import { getHouses } from "../routes/houses.ts";
 import { getStreets } from "../routes/streets.ts";
 import type { Background } from "./background.ts";
 import { error } from "./responses.ts";
@@ -19,6 +20,7 @@ const ROUTES = new Map<string, Route>([
   ["/api/feedback", { POST: postFeedback }],
   ["/api/streets", { GET: getStreets }],
   ["/api/address", { GET: getAddress }],
+  ["/api/houses", { GET: getHouses }],
   ["/api/places", { GET: getPlaces, POST: postPlace }],
   ["/api/schedule", { GET: getSchedule }],
   ["/api/reports", { GET: getReports, POST: postReport }],

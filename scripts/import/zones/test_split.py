@@ -1,10 +1,10 @@
 import unittest
 
-from shapely.geometry import Point, box
+from shapely.geometry import Point, Polygon, box
 from shapely.geometry.polygon import orient
 
 from zones.borders import border_lines
-from zones.split import split_blocks
+from zones.split import MIXED, split_blocks
 
 
 def square(x0, y0, x1, y1):
@@ -64,6 +64,25 @@ class SplitTest(unittest.TestCase):
         shared = [line for line, _, _ in border_lines(blocks, labels)
                   if line.distance(Point(500, 105)) < 1]
         self.assertEqual(shared, [])
+
+    def test_every_house_outline_is_wholly_its_own_colour(self):
+        # Close neighbours of other subqueues, one rotated so outline samples miss its corners.
+        hall = (square(0, 0, 80, 80), ["1.1"])
+        near = (orient(Polygon([(84, 40), (100, 30), (110, 46), (94, 56)]), 1.0), ["2.1"])
+        top = (square(30, 83, 50, 100), ["3.1"])
+        houses = [hall, near, top]
+        blocks, labels, _ = split_blocks(
+            [square(-50, -50, 160, 150)], [{"1.1": 1.0}], [None], houses)
+        for polygon, (label,) in houses:
+            own = sum(b.intersection(polygon).area for b, l in zip(blocks, labels) if l == label)
+            self.assertAlmostEqual(own, polygon.area, delta=0.5)
+
+    def test_house_on_two_subqueues_gets_mixed_ground(self):
+        houses = [(square(0, 0, 20, 20), ["1.1"]), (square(60, 0, 80, 20), ["1.1", "2.1"])]
+        blocks, labels, _ = split_blocks(
+            [square(-40, -40, 120, 60)], [{"1.1": 1.0}], ["1.1"], houses)
+        self.assertEqual(label_at(blocks, labels, 70, 10), MIXED)
+        self.assertEqual(label_at(blocks, labels, 10, 10), "1.1")
 
 
 if __name__ == "__main__":

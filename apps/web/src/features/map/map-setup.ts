@@ -50,7 +50,8 @@ export function createMap(container: HTMLElement, style: StyleSpecification): Ma
   if (firstVisit) map.once("remove", firstVisit.attach(map));
   // Credits come from the sources: the basemap TileJSON (OpenFreeMap, OpenMapTiles,
   // OpenStreetMap) and our own buildings and places, so they stay when offline.
-  map.addControl(new AttributionControl({ compact: false }), "bottom-right");
+  // Compact: an ⓘ button, open at first and folded on the first drag (enough for OSM's terms).
+  map.addControl(new AttributionControl({ compact: true }), "bottom-right");
   return map;
 }
 

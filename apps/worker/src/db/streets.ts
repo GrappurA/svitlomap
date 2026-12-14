@@ -20,6 +20,15 @@ export function findStreet(db: D1Database, id: number): Promise<Street | null> {
   return db.prepare("SELECT id, name, type FROM streets WHERE id = ?").bind(id).first<Street>();
 }
 
+/** Every listed house number on a street, display form, without repeats. */
+export async function listHouses(db: D1Database, streetId: number): Promise<string[]> {
+  const { results } = await db
+    .prepare("SELECT DISTINCT house FROM houses WHERE street_id = ? ORDER BY house")
+    .bind(streetId)
+    .all<{ house: string }>();
+  return results.map((row) => row.house);
+}
+
 export async function findHouse(
   db: D1Database,
   streetId: number,

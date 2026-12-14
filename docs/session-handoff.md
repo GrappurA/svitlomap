@@ -13,6 +13,14 @@ Not pushed (no remote), not deployed. Older sections below that say
 - More houses: Overture 2026-11-18 has 0 addresses in Lviv. City open data portal not checked
   (host blocked in the cloud session). Neighbour inference not built (needs approval).
 - Address: free subdomain rename or custom domain; user to choose before the beta.
+- Second round (same branch): house number field with number keyboard, «абв» toggle and
+  suggestions from new `GET /api/houses?street=<id>`; round «Де я» button bottom right;
+  credits folded into MapLibre's compact ⓘ; «Відгук» button bottom left (opens the About panel);
+  a tap outside «Де зарядитись» closes it; houses on several subqueues get "mixed" ground.
+  544 Vitest and 78 Python tests, type check and build pass; checked in headless Chromium at
+  375px against a local Worker with made-up data (no basemap: tiles blocked in the cloud).
+  Not checked: a real phone, the real zones. Needs a Worker redeploy for `/api/houses`.
+- Zones not following user reports: left out (would need live recolouring of zone pieces).
 
 ## Phase 5 (plan approved 2026-12-14, branch `phase-5`, uncommitted)
 Plan: [phase-5-plan.md](phase-5-plan.md). The user added the in-app feedback form at approval.

@@ -63,7 +63,7 @@ The Worker serves the built web app, so build it first (and again after an impor
     npm run dev -w @svitlomap/worker
 
 Fetch the schedule once: `/__scheduled?cron=*/10+*+*+*+*`. Then `/api/streets?q=`,
-`/api/address?street=<id>&house=<n>`, `/api/places?bbox=minLon,minLat,maxLon,maxLat`.
+`/api/address?street=<id>&house=<n>`, `/api/houses?street=<id>` (house numbers for suggestions), `/api/places?bbox=minLon,minLat,maxLon,maxLat`.
 
 ## Read feedback
 Messages from the form in «Про застосунок», newest first; kept 90 days. Uses the local database

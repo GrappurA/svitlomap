@@ -15,7 +15,8 @@ out and buildings when zoomed in, and still opens offline.
   only the ground within 40 m of each house, by that house's subqueue.
 - Changed 2026-12-14: every block with houses colours only the ground within 30 m of each house,
   by that house's subqueue (nearest house wins); enclosed holes under 0.3 ha are filled. Parks and
-  lakes stay blank; a house on another subqueue at a block's edge gets its own colour.
+  lakes stay blank; a house on another subqueue at a block's edge gets its own colour. Houses on
+  several subqueues get ground labelled "mixed", drawn uncoloured.
 - Place dots stay as now, hidden on the far zone view, shown from the transition zoom.
 - Street labels in Ukrainian only.
 - The "Дім" button next to search opens saved lines.

@@ -5,6 +5,7 @@ import { useStaticJson } from "../../state/use-static-json.ts";
 import { type Lookup, lookUpAddress } from "./address-api.ts";
 import { addressLabel, streetTitle } from "./address-text.ts";
 import { AddressResult } from "./AddressResult.tsx";
+import { HouseField } from "./HouseField.tsx";
 import { ManualSubqueue } from "./ManualSubqueue.tsx";
 import { StreetPicker } from "./StreetPicker.tsx";
 import "./search.css";
@@ -31,16 +32,25 @@ export function AddressSearch(props: AddressSearchProps) {
     setBusy(false);
   };
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!street || !house.trim()) return;
+  const lookUp = async (text: string) => {
+    if (!street || !text.trim()) return;
     reset();
     const id = request.current;
     setBusy(true);
-    const next = await lookUpAddress(street.id, house.trim());
+    const next = await lookUpAddress(street.id, text.trim());
     if (id !== request.current) return;
     setResult(next);
     setBusy(false);
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void lookUp(house);
+  };
+
+  const pick = (picked: string) => {
+    setHouse(picked);
+    void lookUp(picked);
   };
 
   const typed = street && house.trim() ? addressLabel(street, house.trim()) : null;
@@ -64,13 +74,10 @@ export function AddressSearch(props: AddressSearchProps) {
                 Інша вулиця
               </button>
             </div>
-            <label className="search-field">
-              Номер будинку
-              <input
-                value={house} maxLength={30} autoComplete="off" enterKeyHint="search"
-                onChange={(event) => { setHouse(event.target.value); reset(); }}
-              />
-            </label>
+            <HouseField
+              streetId={street.id} value={house} onPick={pick}
+              onChange={(value) => { setHouse(value); reset(); }}
+            />
             <button type="submit" disabled={busy || !house.trim()}>
               {busy ? "Шукаємо…" : "Знайти"}
             </button>

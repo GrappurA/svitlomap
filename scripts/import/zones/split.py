@@ -3,6 +3,9 @@
 Each house gets the ground within REACH_M of it, the nearer house winning where two meet, so a
 house on another subqueue at a block's edge shows its own colour. Ground farther from every house
 (parks, lakes, yards) stays blank; enclosed blank holes under HOLE_M2 are filled.
+Every point of a house is nearer its own wall than any other house, so no house ever sits
+inside another colour. Houses fed by several subqueues get the label MIXED, which the map leaves
+uncoloured.
 """
 import shapely
 from shapely.geometry import MultiPoint, Polygon
@@ -10,6 +13,7 @@ from shapely.geometry.polygon import orient
 
 REACH_M = 30
 HOLE_M2 = 3_000  # enclosed courtyards smaller than this are filled
+MIXED = "mixed"
 SPACING_M = 5  # distance between sample points on a house outline
 MIN_PIECE_M2 = 1
 GRID_M = 0.01
@@ -76,10 +80,9 @@ def split_blocks(blocks, totals, labels, buildings):
     """(blocks, labels, split count) with every block holding houses replaced by their areas.
 
     `buildings` is a list of (projected polygon, subqueues). Houses fed by several subqueues
-    are striped on the map and take no ground of their own; a block with only such houses keeps
-    its whole-block label. Blocks without houses (fillers, parks) are kept as they are.
+    get MIXED ground. Blocks without houses (fillers, parks) are kept as they are.
     """
-    single = [(polygon, q[0]) for polygon, q in buildings if len(set(q)) == 1]
+    single = [(polygon, q[0] if len(set(q)) == 1 else MIXED) for polygon, q in buildings if q]
     if not single:
         return list(blocks), list(labels), 0
     tree = shapely.STRtree(shapely.point_on_surface([polygon for polygon, _ in single]))

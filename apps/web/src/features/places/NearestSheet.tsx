@@ -14,6 +14,9 @@ export function NearestSheet(props: NearestSheetProps) {
   );
 
   return (
+    <>
+    {/* Covers the map, so a tap outside the panel only closes it. */}
+    <div className="sheet-backdrop" onClick={onClose} aria-hidden="true" />
     <section className="sheet" aria-label="Де зарядитись">
       <header className="sheet-header">
         <h2>Де зарядитись</h2>
@@ -47,5 +50,6 @@ export function NearestSheet(props: NearestSheetProps) {
         )}
       </div>
     </section>
+    </>
   );
 }
