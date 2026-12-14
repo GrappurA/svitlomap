@@ -31,7 +31,7 @@ query to `https://overpass-api.de/api/interpreter` (form field `data`) and save 
 areas; LineStrings `{"a", "b"}` are borders where the sides differ, with `a` on the right of the
 line's direction and `b` on the left (absent when that side is uncoloured). Small or thin blocks
 with no matched buildings take their neighbour's subqueue (`zones/absorb.py`). A mixed block of
-5 ha or more is not left out: the ground within 40 m of each house takes that house's subqueue,
+5 ha or more is not left out: the ground within 30 m of each house takes that house's subqueue,
 the nearer house winning (`zones/split.py`).
 
 ## Load the local database (in `apps/worker`)

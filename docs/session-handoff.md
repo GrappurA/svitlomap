@@ -1,31 +1,38 @@
 # Session handoff
 
-**Everything is on `main` and pushed to GitHub (`GrappurA/svitlomap`, 2026-12-14), including
-the zone fixes below.** The live site does not have the zone fixes yet. Older sections that say
-"uncommitted", "not merged" or "not pushed" are history.
+**Everything is on `main` (GitHub `GrappurA/svitlomap`) and live (2026-12-14, Worker version
+`425f865a`), including the zone fixes.** Older sections that say "uncommitted", "not merged"
+or "not pushed" are history.
 
-## Undone (2026-12-14)
-Needs the user's PC (import data, Cloudflare login; the cloud session cannot reach either):
-1. Rebuild zones: `./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py`. Check the
-   printed `zones.geojson` size (was 0.3 to 0.7 MB; 30 m house ground may grow it) and the look.
-2. Build and deploy: `npm run build -w @svitlomap/web`, then `npx wrangler deploy` in
-   `apps/worker`. House suggestions need the new `/api/houses` route live.
-3. Push contact: `npx wrangler secret put VAPID_SUBJECT` = `mailto:nburov06@gmail.com`.
+## Deployed from the user's PC (2026-12-14)
+- Zone build crashed on real data (GEOS "unable to assign free hole" snapping Voronoi cells).
+  Fixed in `zones/split.py`: cells are snapped with `mode="pointwise"`, then `make_valid`.
+- New `zones.geojson`: 4.2 MB raw (was 0.72), 1275 areas + 3999 borders, 193k vertices;
+  served compressed at 0.88 MB (was about 0.2). Copied by hand to `apps/web/public/data/`.
+  Tiling it (geojson-vt, desktop) takes 86 ms vs 198 ms for buildings; runs in MapLibre's
+  worker, off the main thread. A slow phone may take a few hundred ms more on first draw.
+- Live: `/api/houses`, schedule, reports, streets answer in about 0.35 s. `VAPID_SUBJECT`
+  secret set to the user's mailto.
+- Local D1: `wrangler dev` now uses a fresh store (the database id changed at deploy);
+  schema, addresses and places were loaded again, and the cron fetched today's schedule.
+- Checked locally at 375px in the Browser pane: zones draw with today's real schedule. Headless
+  Edge draws no map here (live site too), so it is no use for map checks on this PC.
+- Seen at city zoom: long coloured strips along roads into the suburbs. Not looked into.
 
 Not checked:
-4. Phase 5 step 7: the user's phone test of the live site, then the invite text.
-5. The new buttons, house suggestions and zones on a real phone and real data.
-6. Live: sending reports, adding places, alerts, CPU time; offline start; slow first visit.
+1. Phase 5 step 7: the user's phone test of the live site, then the invite text.
+2. The new buttons, house suggestions and zones on a real phone and real data.
+3. Live: sending reports, adding places, alerts, CPU time; offline start; slow first visit.
 
 Decisions for the user:
-7. Address: rename the Cloudflare account subdomain (free) or a custom domain. Do it before
+4. Address: rename the Cloudflare account subdomain (free) or a custom domain. Do it before
    inviting testers: saved lines, alerts and the offline cache are tied to the address.
-8. More houses: Overture has no Lviv addresses; the city open data portal
+5. More houses: Overture has no Lviv addresses; the city open data portal
    (opendata.city-adm.lviv.ua) is not checked. Option: give unaddressed buildings their
    neighbours' shared subqueue, shown as an estimate. Not built.
-9. Zones do not follow user reports (only buildings do). Left out.
-10. False returns: one person with two device IDs can alert subscribers within 300 m (Phase 4).
-11. LOE's permission for reuse: ask before going public.
+6. Zones do not follow user reports (only buildings do). Left out.
+7. False returns: one person with two device IDs can alert subscribers within 300 m (Phase 4).
+8. LOE's permission for reuse: ask before going public.
 
 Known gap: a midnight switch shown only in yesterday's schedule does not drop older reports.
 

@@ -56,7 +56,8 @@ def house_areas(block, houses, reach=REACH_M):
     points = [shapely.Point(xy) for xy in seeds]
     labels = list(seeds.values())
     cells = shapely.get_parts(shapely.voronoi_polygons(MultiPoint(points), extend_to=block))
-    cells = shapely.make_valid(shapely.set_precision(cells, GRID_M))
+    # Cells are convex: round their points, then repair. GEOS's default snapping can fail here.
+    cells = shapely.make_valid(shapely.set_precision(cells, GRID_M, mode="pointwise"))
     found_points, found_cells = shapely.STRtree(cells).query(points, predicate="intersects")
     by_label = {}
     for point, cell in zip(found_points.tolist(), found_cells.tolist()):
