@@ -1,10 +1,10 @@
 # Session handoff
 
-**Phases 1 and 2 and the redesign are committed and merged into `main` (2026-12-13).**
-Not pushed (no remote). Phase 3 is committed on `phase-3`. Older sections below that say
+**Phases 1 to 3 and the redesign are committed and merged into `main` (2026-12-14).**
+Not pushed (no remote), not deployed. Older sections below that say
 "uncommitted" or "not merged" are history.
 
-## Phase 3 (plan approved 2026-12-13, built, committed on `phase-3`, not merged)
+## Phase 3 (plan approved 2026-12-13, built, merged into `main`)
 Plan: [phase-3-plan.md](phase-3-plan.md); product rules: [decisions.md](decisions.md).
 - Step 0 done: contracts, settings and pure rules in `packages/shared/src/report-*.ts` and
   `geo.ts`; `PlaceCategory` has "other", `Place.source` has "user". 227 tests, type check pass.
@@ -32,7 +32,7 @@ Plan: [phase-3-plan.md](phase-3-plan.md); product rules: [decisions.md](decision
   A saved-line report publishes the house nearest the reporter: the user kept this (2026-12-14).
 - Step 7 passed (user, 2026-12-14): phone test over a temporary tunnel; ports 8787 and 8788
   are no longer listening. Left in the local D1: one "power off" row in `reports` (id 1), no
-  user places. Next: merge `phase-3` into `main`.
+  user places. Next: before the beta, see "Carried forward" (rate limits, map file size).
 - The other session's old tunnel and servers were stopped.
 - Known gap: a switch at midnight that only yesterday's schedule shows does not drop older reports.
 
