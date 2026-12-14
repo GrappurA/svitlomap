@@ -9,7 +9,7 @@ or "not pushed" are history.
 Завтра») and push it to devices with alerts on. The cron already stores tomorrow; nothing reads it.
 Waiting on the user's answers to the open questions in the plan. Nothing built.
 
-## Round 6 (plan approved 2026-12-14, in progress)
+## Round 6 (approved 2026-12-14; committed on branch `round-6`, deployed; seeds pending)
 [round-6-plan.md](round-6-plan.md): A more houses from the city address register (found on the
 portal, CC BY, CSV with points), B road strips (cause found in `zones/absorb.py`: long thin
 slivers are filled), C read limits (per-IP binding and edge cache).
@@ -39,9 +39,16 @@ slivers are filled), C read limits (per-IP binding and edge cache).
   `apps/web/public/data/`; local D1 reloaded with both seeds. Coloured outlines 20,744 ->
   22,428; agreement with OSM where both exist 99.7%. Credit in About and building layer.
   Checked in the Browser pane (map draws, About text). Details: data-sources.md.
-- To go live (user's OK needed): commit; load `data/seed/addresses.sql` and `places.sql` into
-  the remote D1 (about 84k row writes of the 100k free daily: not on a day that already had a load); build and `wrangler deploy`;
-  then check the cap (burst -> 429) and the edge cache live.
+- Committed `f89129a` on branch `round-6` (not merged into `main`, not pushed). Deployed
+  2026-12-14 22:00 UTC, Worker version `e0d983b1`: code, buildings, zones, places and streets
+  files are live. Live checks: `/api/schedule` repeat answers `CF-Cache-Status: HIT`; the cap
+  started a few minutes after deploy (a parallel burst of 200: 165 x 404, 35 x 429).
+- NOT DONE: the new seeds are not in the live D1. `wrangler d1 info` showed 83,841 rows written
+  in 24 h (the first deploy's load), and one load writes about 84k of the 100k free daily rows.
+  After 00:00 UTC, from `apps/worker`, addresses first:
+  `npx wrangler d1 execute svitlomap --remote --file=../../data/seed/addresses.sql`, then
+  `--file=../../data/seed/places.sql`. Until then the live D1 lacks map points for some newly
+  located houses and new place subqueues; nothing breaks.
 
 ## Deployed from the user's PC (2026-12-14)
 - Zone build crashed on real data (GEOS "unable to assign free hole" snapping Voronoi cells).
