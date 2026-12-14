@@ -21,7 +21,7 @@ from zones.network import city_blocks, road_lines  # noqa: E402
 from zones.output import area_features, border_features  # noqa: E402
 from zones.projection import Projection  # noqa: E402
 from zones.shares import THRESHOLD, winner  # noqa: E402
-from zones.split import split_large  # noqa: E402
+from zones.split import REACH_M, split_blocks  # noqa: E402
 
 DATA = ROOT / "data"
 
@@ -57,7 +57,7 @@ def main():
     won = [winner(t) for t in totals]
     labels = absorb(blocks, totals, won)
 
-    pieces, piece_labels, split = split_large(blocks, totals, labels, buildings)
+    pieces, piece_labels, split = split_blocks(blocks, totals, labels, buildings)
 
     areas = area_features(pieces, piece_labels, projection)
     borders = border_features(border_lines(pieces, piece_labels), projection)
@@ -72,7 +72,7 @@ def main():
           f"coloured: {coloured}, uncoloured: {uncoloured} "
           f"({uncoloured / max(with_buildings, 1):.1%} at {THRESHOLD:.0%})")
     print(f"small or thin empty blocks filled: {sum(a != b for a, b in zip(won, labels))}")
-    print(f"large mixed blocks split around houses: {split}")
+    print(f"blocks split into ground within {REACH_M} m of houses: {split}")
     print(f"matched buildings: {len(buildings)}, outside every block: {outside}")
     print(f"features: {len(areas)} areas, {len(borders)} borders")
     print(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size / 1024:.0f} KiB)")

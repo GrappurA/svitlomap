@@ -1,6 +1,6 @@
 // Pure: adds missing push keys to the text of apps/worker/.dev.vars, never replacing one.
 
-export const DEFAULT_SUBJECT = "mailto:admin@example.com";
+export const DEFAULT_SUBJECT = "mailto:nburov06@gmail.com";
 
 export interface VapidPair { publicKey: string; privateKey: string }
 

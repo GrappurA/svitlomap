@@ -42,7 +42,8 @@ the nearer house winning (`zones/split.py`).
 ## Push keys for return alerts (Phase 4)
 Writes `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` into `apps/worker/.dev.vars`
 (gitignored), which `wrangler dev` reads. Keys already there are never replaced; it prints names
-only. The subject defaults to `mailto:admin@example.com`. Without all three, `/api/push-key`
+only. The subject defaults to `mailto:nburov06@gmail.com`; on the live Worker set it with
+`npx wrangler secret put VAPID_SUBJECT` (from `apps/worker`). Without all three, `/api/push-key`
 answers `{"key": null}` and `POST /api/alerts` answers 503.
 
     npm run push-keys

@@ -1,15 +1,15 @@
-"""Split large mixed blocks into the ground around their houses. Pure geometry, in metres.
+"""Split blocks into the ground around their houses. Pure geometry, in metres.
 
-A large block (a park with houses along its streets) rarely has one subqueue with 60% of the
-area, and would stay blank. Instead each house gets the ground within REACH_M of it, the nearer
-house winning where two meet. The rest of the block stays blank.
+Each house gets the ground within REACH_M of it, the nearer house winning where two meet, so a
+house on another subqueue at a block's edge shows its own colour. Ground farther from every house
+(parks, lakes, yards) stays blank; enclosed blank holes under HOLE_M2 are filled.
 """
 import shapely
-from shapely.geometry import MultiPoint
+from shapely.geometry import MultiPoint, Polygon
 from shapely.geometry.polygon import orient
 
-LARGE_M2 = 50_000
-REACH_M = 40
+REACH_M = 30
+HOLE_M2 = 3_000  # enclosed courtyards smaller than this are filled
 SPACING_M = 5  # distance between sample points on a house outline
 MIN_PIECE_M2 = 1
 GRID_M = 0.01
@@ -28,6 +28,17 @@ def _seeds(houses):
 def _faces(lines):
     noded = shapely.get_parts(shapely.unary_union(lines, grid_size=GRID_M))
     return shapely.get_parts(shapely.polygonize(noded))
+
+
+def _fill_holes(area, hole=HOLE_M2):
+    """The area with its enclosed holes under `hole` m2 filled."""
+    parts = []
+    for part in shapely.get_parts(area):
+        if part.geom_type != "Polygon":
+            continue
+        kept = [ring for ring in part.interiors if Polygon(ring).area >= hole]
+        parts.append(Polygon(part.exterior, kept))
+    return shapely.unary_union(parts, grid_size=GRID_M) if parts else Polygon()
 
 
 def house_areas(block, houses, reach=REACH_M):
@@ -49,7 +60,7 @@ def house_areas(block, houses, reach=REACH_M):
     regions = {label: shapely.unary_union(group, grid_size=GRID_M) for label, group in sorted(by_label.items())}
 
     near = shapely.unary_union([polygon for polygon, _ in houses]).buffer(reach, quad_segs=4)
-    near = near.intersection(block)
+    near = _fill_holes(near.intersection(block))
     out = []
     for face in _faces([near.boundary] + [region.boundary for region in regions.values()]):
         inside = face.point_on_surface()
@@ -61,31 +72,33 @@ def house_areas(block, houses, reach=REACH_M):
     return out
 
 
-def split_large(blocks, totals, labels, buildings):
-    """(blocks, labels, split count) with large mixed blocks replaced by their house areas.
+def split_blocks(blocks, totals, labels, buildings):
+    """(blocks, labels, split count) with every block holding houses replaced by their areas.
 
     `buildings` is a list of (projected polygon, subqueues). Houses fed by several subqueues
-    are striped on the map and take no ground of their own.
+    are striped on the map and take no ground of their own; a block with only such houses keeps
+    its whole-block label. Blocks without houses (fillers, parks) are kept as they are.
     """
-    targets = [i for i, block in enumerate(blocks)
-               if labels[i] is None and totals[i] and block.area >= LARGE_M2]
-    if not targets:
-        return list(blocks), list(labels), 0
     single = [(polygon, q[0]) for polygon, q in buildings if len(set(q)) == 1]
     if not single:
         return list(blocks), list(labels), 0
     tree = shapely.STRtree(shapely.point_on_surface([polygon for polygon, _ in single]))
 
     replaced = {}
-    for index in targets:
-        inside = tree.query(blocks[index], predicate="intersects")
-        replaced[index] = house_areas(blocks[index], [single[i] for i in sorted(inside.tolist())])
+    for index, block in enumerate(blocks):
+        if not totals[index]:
+            continue
+        inside = tree.query(block, predicate="intersects")
+        if len(inside):
+            replaced[index] = house_areas(block, [single[i] for i in sorted(inside.tolist())])
+    if not replaced:
+        return list(blocks), list(labels), 0
 
     pieces = []
     for index, (block, label) in enumerate(zip(blocks, labels)):
         pieces.extend(replaced[index] if index in replaced else [(block, label)])
     out_blocks, out_labels = _renode(pieces)
-    return out_blocks, out_labels, len(targets)
+    return out_blocks, out_labels, len(replaced)
 
 
 def _renode(pieces):

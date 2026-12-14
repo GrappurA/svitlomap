@@ -4,6 +4,16 @@
 Not pushed (no remote), not deployed. Older sections below that say
 "uncommitted" or "not merged" are history.
 
+## Zone fixes (2026-12-14, branch `zone-fixes`, committed locally, not pushed)
+- Push subject default is `mailto:nburov06@gmail.com`; the live secret still needs
+  `npx wrangler secret put VAPID_SUBJECT` (user).
+- `zones/split.py` `split_blocks`: ground within 30 m of each house, holes under 0.3 ha filled.
+  76 Python tests pass. Not run on real data: `data/` is on the user's PC. Rerun
+  `scripts/import/zones/run.py` there and check zones size and the look.
+- More houses: Overture 2026-11-18 has 0 addresses in Lviv. City open data portal not checked
+  (host blocked in the cloud session). Neighbour inference not built (needs approval).
+- Address: free subdomain rename or custom domain; user to choose before the beta.
+
 ## Phase 5 (plan approved 2026-12-14, branch `phase-5`, uncommitted)
 Plan: [phase-5-plan.md](phase-5-plan.md). The user added the in-app feedback form at approval.
 - Steps 1 to 4 done: `POST /api/feedback`, `npm run feedback`, «Про застосунок» panel, noindex

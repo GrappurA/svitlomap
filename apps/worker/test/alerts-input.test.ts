@@ -72,7 +72,7 @@ describe("mergeVapidVars", () => {
   it("adds all three to an empty or unrelated file", () => {
     expect(mergeVapidVars("", PAIR)).toEqual({
       ok: true, added: ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"],
-      text: 'VAPID_PUBLIC_KEY="PUB"\nVAPID_PRIVATE_KEY="PRIV"\nVAPID_SUBJECT="mailto:admin@example.com"\n',
+      text: 'VAPID_PUBLIC_KEY="PUB"\nVAPID_PRIVATE_KEY="PRIV"\nVAPID_SUBJECT="mailto:nburov06@gmail.com"\n',
     });
     const merged = mergeVapidVars("OTHER=1", PAIR);
     expect(merged.ok && merged.text.startsWith("OTHER=1\nVAPID_PUBLIC_KEY=")).toBe(true);
@@ -82,7 +82,7 @@ describe("mergeVapidVars", () => {
     const text = 'VAPID_PUBLIC_KEY="old"\nVAPID_PRIVATE_KEY="old"\n';
     expect(mergeVapidVars(text, PAIR)).toEqual({
       ok: true, added: ["VAPID_SUBJECT"],
-      text: `${text}VAPID_SUBJECT="mailto:admin@example.com"\n`,
+      text: `${text}VAPID_SUBJECT="mailto:nburov06@gmail.com"\n`,
     });
     const full = `${text}VAPID_SUBJECT="mailto:x@example.com"\n`;
     expect(mergeVapidVars(full, PAIR)).toEqual({ ok: true, added: [], text: full });
