@@ -64,6 +64,24 @@ The Worker serves the built web app, so build it first (and again after an impor
 Fetch the schedule once: `/__scheduled?cron=*/10+*+*+*+*`. Then `/api/streets?q=`,
 `/api/address?street=<id>&house=<n>`, `/api/places?bbox=minLon,minLat,maxLon,maxLat`.
 
+## Read feedback
+Messages from the form in «Про застосунок», newest first; kept 90 days. Uses the local database
+unless `--remote` is given. To add the table to a database that already has imported data, run
+only its CREATE statements (from "Phase 5" in `schema.sql`).
+
+    npm run feedback -- list [count] [--remote]
+    npm run feedback -- delete <id> [--remote]
+
+## Deploy (Cloudflare)
+Live at <https://svitlomap.<account>.workers.dev>. Build first, then publish from `apps/worker`:
+
+    npm run build -w @svitlomap/web
+    npx wrangler deploy
+
+To re-import data, run the two seed files with `d1 execute svitlomap --remote --file=...`. One
+load writes about 84,000 of the 100,000 free daily rows. Never run all of `schema.sql` remotely
+without the seeds after it: it drops the imported tables. Push keys are Worker secrets.
+
 ## Delete an added place
 Lists or deletes user places and their reports, without asking for confirmation. Uses the local
 database unless `--remote` is given.

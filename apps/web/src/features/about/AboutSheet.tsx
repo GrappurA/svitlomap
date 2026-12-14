@@ -1,0 +1,21 @@
+import { ABOUT, PRIVACY } from "./about-text.ts";
+import { FeedbackForm } from "./FeedbackForm.tsx";
+import "./about.css";
+
+export function AboutSheet({ onClose }: { onClose(): void }) {
+  return (
+    <section className="sheet" aria-label="Про застосунок">
+      <header className="sheet-header">
+        <h2>Про застосунок</h2>
+        <button onClick={onClose}>Закрити</button>
+      </header>
+      <div className="sheet-body about">
+        {ABOUT.map((line) => <p key={line}>{line}</p>)}
+        <h3>Відгук</h3>
+        <FeedbackForm />
+        <h3>Ваші дані</h3>
+        <ul>{PRIVACY.map((line) => <li key={line}>{line}</li>)}</ul>
+      </div>
+    </section>
+  );
+}

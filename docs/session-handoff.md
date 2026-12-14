@@ -4,6 +4,24 @@
 Not pushed (no remote), not deployed. Older sections below that say
 "uncommitted" or "not merged" are history.
 
+## Phase 5 (plan approved 2026-12-14, branch `phase-5`, uncommitted)
+Plan: [phase-5-plan.md](phase-5-plan.md). The user added the in-app feedback form at approval.
+- Steps 1 to 4 done: `POST /api/feedback`, `npm run feedback`, «Про застосунок» panel, noindex
+  (`apps/web/public/_headers`), one buildings download on first visit (`precached-url.ts`).
+  539 tests, type check and build pass; checked in the Browser pane at 375px against the local
+  Worker. The local D1 has the `feedback` table, emptied after the test.
+- Not checked: offline start after this change, a slow first visit, a real phone.
+- Step 5 done (2026-12-14): live at <https://svitlomap.<account>.workers.dev>. D1 `svitlomap`
+  (EEUR) seeded with streets, houses and places only; new push keys are Worker secrets, subject
+  is the placeholder `admin@example.com`.
+- Step 6: compression (brotli, buildings 2.3 MB), API answers, feedback write and read, service
+  worker install and offline reload pass (headless Edge). The built-in Browser pane fails to
+  register the service worker on the live site; Edge does not.
+  First cron run fetched today's schedule at 13:40 UTC. Not checked live: sending reports,
+  adding places, alerts, CPU time.
+- Next: step 7, the user's phone test; then the invite text. Open: the address shows the
+  account's subdomain, which the user may want to change before inviting. Nothing committed.
+
 ## Phase 4 (plan approved 2026-12-14, done on `phase-4`, 2026-12-14)
 Plan: [phase-4-plan.md](phase-4-plan.md). Merged into `main` (not pushed).
 - Built: countdown timers, «Сповіщати» switch on saved lines, push handler, Worker routes,

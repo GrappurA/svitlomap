@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { Legend } from "./Legend.tsx";
 
 /** The controls over the top of the map; children go under the legend. */
-export function HomeTop(props: { onSearch(): void; onSaved(): void; children: ReactNode }) {
+export function HomeTop(props: {
+  onSearch(): void; onSaved(): void; onAbout(): void; children: ReactNode;
+}) {
   return (
     <div className="home-top">
       <div className="home-row">
@@ -13,6 +15,7 @@ export function HomeTop(props: { onSearch(): void; onSaved(): void; children: Re
       </div>
       <Legend />
       {props.children}
+      <button className="home-about" onClick={props.onAbout}>Про застосунок і відгук</button>
     </div>
   );
 }

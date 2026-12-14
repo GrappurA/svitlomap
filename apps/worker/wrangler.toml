@@ -12,7 +12,7 @@ run_worker_first = ["/api/*", "/__scheduled"]
 [[d1_databases]]
 binding = "DB"
 database_name = "svitlomap"
-database_id = "00000000-0000-0000-0000-000000000000" # replaced at first deploy
+database_id = "aa4f8d78-32b7-41b9-aef1-12ba4d7f1580"
 
 [triggers]
 crons = ["*/10 * * * *"]

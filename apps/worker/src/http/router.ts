@@ -1,5 +1,6 @@
 import type { Env } from "../env.ts";
 import { getPushKey, postAlert, postAlertOff } from "../routes/alerts.ts";
+import { postFeedback } from "../routes/feedback.ts";
 import { getAddress } from "../routes/address.ts";
 import { getPlaces, postPlace } from "../routes/places.ts";
 import { getReports, postReport } from "../routes/reports.ts";
@@ -15,6 +16,7 @@ type PostRoute = (
 interface Route { GET?: GetRoute; POST?: PostRoute }
 
 const ROUTES = new Map<string, Route>([
+  ["/api/feedback", { POST: postFeedback }],
   ["/api/streets", { GET: getStreets }],
   ["/api/address", { GET: getAddress }],
   ["/api/places", { GET: getPlaces, POST: postPlace }],

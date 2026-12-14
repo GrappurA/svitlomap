@@ -1,23 +1,6 @@
 // Lists and deletes places added by users, through wrangler (its config is in apps/worker).
-import { spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { query } from "./d1.ts";
 import { type Command, deleteSql, findSql, listSql, parseCommand, USAGE } from "./user-places-sql.ts";
-
-const WORKER = fileURLToPath(new URL("../../apps/worker", import.meta.url));
-const wranglerPackage = createRequire(import.meta.url).resolve("wrangler/package.json");
-const WRANGLER = join(dirname(wranglerPackage), "bin", "wrangler.js");
-
-/** Runs SQL and returns the rows of its first statement. No shell, so nothing is re-parsed. */
-function query(sql: string, remote: boolean): Record<string, unknown>[] {
-  const run = spawnSync(process.execPath, [
-    WRANGLER, "d1", "execute", "svitlomap", remote ? "--remote" : "--local", "--json",
-    "--command", sql,
-  ], { cwd: WORKER, encoding: "utf8" });
-  if (run.status !== 0) throw new Error(run.stderr || run.stdout || "wrangler failed");
-  return JSON.parse(run.stdout)[0]?.results ?? [];
-}
 
 function main(command: Command): void {
   const where = command.remote ? "REMOTE" : "local";

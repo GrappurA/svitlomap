@@ -1,0 +1,12 @@
+.about p { margin: 0 0 8px; }
+.about h3 { margin: 14px 0 8px; font-size: 16px; }
+.about ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+.about li { margin-bottom: 6px; }
+.feedback { display: flex; flex-direction: column; gap: 8px; }
+.feedback textarea, .feedback input { width: 100%; }
+.feedback textarea {
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); font: inherit; color: inherit; resize: vertical;
+}
+.feedback p { margin: 0; font-size: 14px; }
+.feedback-problem { color: var(--danger); }

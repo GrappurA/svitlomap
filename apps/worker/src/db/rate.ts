@@ -1,7 +1,7 @@
 // Write limits: accepted writes per hashed key, and the daily salt for hashing IPs.
 import { randomSalt } from "../reports/hash.ts";
 
-export type RateAction = "report" | "place" | "alert";
+export type RateAction = "report" | "place" | "alert" | "feedback";
 
 export async function countHits(
   db: D1Database, key: string, action: RateAction, since: string,

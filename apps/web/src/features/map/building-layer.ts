@@ -1,12 +1,13 @@
 // Buildings source and layers. The 15 MB file is loaded once by MapLibre's worker;
 // schedule and time changes only replace two paint expressions. Report overrides are feature
 // state plus a small stripes layer (override-layer.ts); with none, nothing else changes.
-import type { Map as MapLibre } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibre } from "maplibre-gl";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import {
   type SubqueueStatuses, colorExpression, patternExpression, stripeImages,
 } from "./building-paint.ts";
 import { FADE_START, fadeIn } from "./map-zoom.ts";
+import { precachedUrl } from "./precached-url.ts";
 import {
   overrideStripeFilter, overrideStripePattern, scheduleStripeOpacity, withOverrideColor,
 } from "./override-paint.ts";
@@ -27,10 +28,14 @@ export function addBuildingLayers(
   }
   map.addSource(BUILDINGS_SOURCE, {
     type: "geojson",
-    data: url,
+    data: { type: "FeatureCollection", features: [] }, // the file follows, below
     attribution: "© OpenStreetMap contributors",
     maxzoom: 16,
     tolerance: 0.5,
+  });
+  precachedUrl(url).then((data) => {
+    // The map may have been removed meanwhile; then it has no sources to fill.
+    if (map.style) map.getSource<GeoJSONSource>(BUILDINGS_SOURCE)?.setData(data);
   });
   // Fade in over the zones between FADE_START and FADE_END.
   map.addLayer({

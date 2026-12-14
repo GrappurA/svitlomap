@@ -18,4 +18,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/redesign-plan.md](docs/redesign-plan.md): round 5 look and block zones
 - [docs/phase-3-plan.md](docs/phase-3-plan.md): reports and added places
 - [docs/phase-4-plan.md](docs/phase-4-plan.md): timers and return alerts
+- [docs/phase-5-plan.md](docs/phase-5-plan.md): deploy and beta
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

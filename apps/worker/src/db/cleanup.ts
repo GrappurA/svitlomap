@@ -1,5 +1,6 @@
-// The cron job's deletion of old reports, rate rows, IP salts, sent-alert rows and expired alerts.
-import { REPORT_LIMITS } from "@svitlomap/shared";
+// The cron job's deletion of old reports, rate rows, IP salts, sent-alert rows, expired alerts
+// and old feedback.
+import { FEEDBACK_LIMITS, REPORT_LIMITS } from "@svitlomap/shared";
 import { ALERT_TIMES } from "../alerts/settings.ts";
 
 const ago = (now: Date, ms: number) => new Date(now.getTime() - ms).toISOString();
@@ -16,6 +17,7 @@ export async function deleteOldData(db: D1Database, now: Date): Promise<void> {
     db.prepare("DELETE FROM alert_sent WHERE sent_at < ?").bind(ago(now, ALERT_TIMES.sentKeepMs)),
     db.prepare("DELETE FROM reports WHERE created_at < ?").bind(cutoff),
     db.prepare("DELETE FROM rate_hits WHERE created_at < ?").bind(cutoff),
+    db.prepare("DELETE FROM feedback WHERE created_at < ?").bind(ago(now, FEEDBACK_LIMITS.keepMs)),
     db.prepare("DELETE FROM ip_salts WHERE created_at < ?").bind(cutoff),
   ]);
 }

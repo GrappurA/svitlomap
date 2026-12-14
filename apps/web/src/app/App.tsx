@@ -1,5 +1,6 @@
 import type { MapPlace } from "@svitlomap/shared";
 import { useState } from "react";
+import { AboutSheet } from "../features/about/AboutSheet.tsx";
 import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
 import { homePoint } from "../features/lines/line-model.ts";
 import { getLines } from "../features/lines/line-store.ts";
@@ -17,7 +18,7 @@ import type { LineDraft, Point } from "./contracts.ts";
 import { HomeTop } from "./HomeTop.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 
-type Panel = "none" | "nearby" | "search" | "lines" | "add";
+type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about";
 
 const NEW_PLACE = { point: null as Point | null, done: false };
 
@@ -76,7 +77,7 @@ export function App() {
 
   return (
     <main className="app">
-      <HomeTop onSearch={() => open("search")} onSaved={openLines}>
+      <HomeTop onSearch={() => open("search")} onSaved={openLines} onAbout={() => open("about")}>
         <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
       </HomeTop>
       <MapView
@@ -115,6 +116,7 @@ export function App() {
           onClose={() => { setDraft(null); close(); }}
         />
       )}
+      {panel === "about" && <AboutSheet onClose={close} />}
       {panel === "none" && (
         <div className="cta">
           <button className="primary" onClick={() => setPanel("nearby")}>Де зарядитись</button>

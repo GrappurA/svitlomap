@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS user_places (
 -- One row per accepted write, per hashed device and per hashed IP.
 CREATE TABLE IF NOT EXISTS rate_hits (
   key TEXT NOT NULL,
-  action TEXT NOT NULL,     -- "report", "place" or "alert"
+  action TEXT NOT NULL,     -- "report", "place", "alert" or "feedback"
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rate_hits_key ON rate_hits (key, action, created_at);
@@ -124,3 +124,13 @@ CREATE TABLE IF NOT EXISTS alert_sent (
   PRIMARY KEY (device_hash, line_id, subqueue)
 );
 CREATE INDEX IF NOT EXISTS alert_sent_time ON alert_sent (sent_at);
+
+-- Phase 5: messages from the in-app form. No device ID or IP is kept with them; the cron deletes
+-- rows after 90 days.
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY,
+  text TEXT NOT NULL,
+  contact TEXT,              -- as typed, only if the sender gave one
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS feedback_time ON feedback (created_at);
