@@ -38,4 +38,5 @@ export const ALERT_LIMITS = {
   ipWritesPerDay: 60,
   totalAlerts: 500,         // protects the free plan
   pushesPerReport: 40,      // a Worker request may make 50 subrequests
+  expiryMs: 30 * 24 * 60 * 60 * 1000,  // an alert the app has not sent again this long is deleted
 } as const;

@@ -2,6 +2,7 @@
 import type { ReportFeed } from "@svitlomap/shared";
 import { useMemo } from "react";
 import type { Groups, Point, SendReport } from "../../app/contracts.ts";
+import { DayList } from "../../app/DayList.tsx";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import { buildingRows } from "./building-status.ts";
@@ -27,17 +28,30 @@ export function BuildingPopup(props: BuildingPopupProps) {
   return (
     <div className="place-popup building-popup">
       <strong className="place-popup-name">Будинок</strong>
-      {rows.map((row) => (
-        <div key={row.subqueue ?? "none"} className="building-popup-row">
-          <div className="place-popup-status">
-            <span className="dot" style={{ background: STATUS_COLORS[row.state.status] }} />
-            <span>{row.subqueue && <>Черга {row.subqueue}: </>}{row.label}</span>
+      {rows.map((row) => {
+        const outages = row.subqueue ? groups?.[row.subqueue] ?? null : null;
+        // The list says the same as a schedule status, so the status line is for the rest.
+        const confirmed = row.state.verdict.kind === "confirmed";
+        return (
+          <div key={row.subqueue ?? "none"} className="building-popup-row">
+            {outages && !confirmed ? (
+              <div>Черга {row.subqueue}</div>
+            ) : (
+              <div className="place-popup-status">
+                <span className="dot" style={{ background: STATUS_COLORS[row.state.status] }} />
+                <span>{row.subqueue && <>Черга {row.subqueue}: </>}{row.label}</span>
+              </div>
+            )}
+            {row.note && <div className="place-popup-reason">{row.note}</div>}
+            {outages && confirmed && <div className="place-popup-reason">За графіком:</div>}
+            {outages && <DayList outages={outages} now={now} />}
+            {row.countdown && <div>{row.countdown}</div>}
           </div>
-          {row.note && <div className="place-popup-reason">{row.note}</div>}
-        </div>
-      ))}
+        );
+      })}
       {!building.subqueues.length && <div className="place-popup-reason">{UNKNOWN_RULE}</div>}
       <ReportButtons
+        spot={`building:${building.id}`}
         question="Що зараз у цьому будинку?" onText="є світло" offText="немає"
         onSend={(value) => onReport(value, buildingTarget(building))}
       />

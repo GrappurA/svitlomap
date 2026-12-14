@@ -11,7 +11,7 @@ export function ManualSubqueue(props: { label: string | null; onSave(draft: Line
       onSubmit={(event) => {
         event.preventDefault();
         if (!subqueue) return;
-        props.onSave({ subqueues: [subqueue], label: props.label ?? `Підчерга ${subqueue}` });
+        props.onSave({ subqueues: [subqueue], label: props.label ?? `Підчерга ${subqueue}`, point: null });
       }}
     >
       <label className="search-field">

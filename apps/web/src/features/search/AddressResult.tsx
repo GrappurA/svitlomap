@@ -33,7 +33,7 @@ export function AddressResult({ answer, groups, feed, now, onNearby, onSave }: P
         <p>За цією адресою кілька підчерг, показано найгірший стан із них.</p>
       )}
       <div className="search-buttons">
-        <button onClick={() => onSave({ subqueues, label })} disabled={!subqueues.length}>
+        <button onClick={() => onSave({ subqueues, label, point })} disabled={!subqueues.length}>
           Зберегти
         </button>
         <button className="primary" onClick={() => onNearby(point, answer)}>

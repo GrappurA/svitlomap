@@ -2,6 +2,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App.tsx";
 import { registerServiceWorker } from "./app/register-sw.ts";
+import { startAlerts } from "./features/lines/alerts/alert-controller.ts";
+import { writeLineNames } from "./features/lines/line-names.ts";
+import { getLines } from "./features/lines/line-store.ts";
 import "@fontsource/onest/cyrillic-500.css";
 import "@fontsource/onest/latin-500.css";
 import "@fontsource/onest/cyrillic-700.css";
@@ -13,6 +16,8 @@ import "./app/home.css";
 import "./app/sheet.css";
 
 registerServiceWorker();
+void writeLineNames(getLines());
+startAlerts();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

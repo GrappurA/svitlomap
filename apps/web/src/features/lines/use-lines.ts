@@ -1,26 +1,7 @@
-import { useState } from "react";
-import { addLine, removeLine, type SavedLine } from "./line-model.ts";
-import { readLines, writeLines } from "./line-storage.ts";
+import { useSyncExternalStore } from "react";
+import { addSavedLine, getLinesSnapshot, subscribeLines } from "./line-store.ts";
 
 export function useLines() {
-  const [lines, setLines] = useState(readLines);
-  const [failed, setFailed] = useState(false);
-
-  const save = (next: SavedLine[]) => {
-    setLines(next);
-    setFailed(!writeLines(next));
-  };
-
-  return {
-    lines,
-    failed,
-    add(line: Omit<SavedLine, "id">) {
-      // Not crypto.randomUUID: it is missing over plain HTTP.
-      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-      save(addLine(lines, line, id));
-    },
-    remove(id: string) {
-      save(removeLine(lines, id));
-    },
-  };
+  const { lines, failed } = useSyncExternalStore(subscribeLines, getLinesSnapshot);
+  return { lines, failed, add: addSavedLine };
 }

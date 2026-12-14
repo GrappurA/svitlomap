@@ -33,6 +33,7 @@ export function PlacePopup(props: {
         Маршрут
       </a>
       <ReportButtons
+        spot={`place:${place.id}`}
         question="Ви тут? Повідомте:" stacked
         onText="розетки працюють" offText="розетки не працюють"
         onSend={(value) => onReport(value, { type: "place", placeId: place.id })}

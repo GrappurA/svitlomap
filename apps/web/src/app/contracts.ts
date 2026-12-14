@@ -33,7 +33,11 @@ export type AddPlaceOutcome =
 export type AddPlace = (place: NewPlace) => Promise<AddPlaceOutcome>;
 
 /** An address or manual choice about to be saved as a line. */
-export interface LineDraft { subqueues: Subqueue[]; label: string }
+export interface LineDraft {
+  subqueues: Subqueue[];
+  label: string;
+  point: Point | null;             // the address's building; null when it is not on the map
+}
 
 export interface MapViewProps {
   places: MapPlace[];

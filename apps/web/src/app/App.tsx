@@ -1,6 +1,8 @@
 import type { MapPlace } from "@svitlomap/shared";
 import { useState } from "react";
 import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
+import { homePoint } from "../features/lines/line-model.ts";
+import { getLines } from "../features/lines/line-store.ts";
 import { SavedLines } from "../features/lines/SavedLines.tsx";
 import { MapView } from "../features/map/MapView.tsx";
 import { NearestSheet } from "../features/places/NearestSheet.tsx";
@@ -47,6 +49,15 @@ export function App() {
     setHighlight(null);
   };
 
+  // «Дім» also takes the map home, with a ring that stays after the panel closes.
+  const openLines = () => {
+    open("lines");
+    const home = homePoint(getLines());
+    if (!home) return;
+    setFocus({ ...home }); // a new object, so it flies there again
+    setHighlight(home);
+  };
+
   const pickNewPlace = (point: Point) => {
     setNewPlace({ point, done: false });
     setFocus(point);
@@ -65,7 +76,7 @@ export function App() {
 
   return (
     <main className="app">
-      <HomeTop onSearch={() => open("search")} onSaved={() => open("lines")}>
+      <HomeTop onSearch={() => open("search")} onSaved={openLines}>
         <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
       </HomeTop>
       <MapView

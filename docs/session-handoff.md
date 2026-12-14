@@ -1,8 +1,24 @@
 # Session handoff
 
-**Phases 1 to 3 and the redesign are committed and merged into `main` (2026-12-14).**
+**Phases 1 to 4 and the redesign are committed and merged into `main` (2026-12-14).**
 Not pushed (no remote), not deployed. Older sections below that say
 "uncommitted" or "not merged" are history.
+
+## Phase 4 (plan approved 2026-12-14, done on `phase-4`, 2026-12-14)
+Plan: [phase-4-plan.md](phase-4-plan.md). Merged into `main` (not pushed).
+- Built: countdown timers, «Сповіщати» switch on saved lines, push handler, Worker routes,
+  tables and web push. Opus review done; fixes: 30-day expiry with a daily re-send, retry after
+  a failed push, at most one push per line and subqueue per hour, no old service worker.
+- Local setup: push keys in `apps/worker/.dev.vars`; new tables applied to the local D1.
+- Open: one person with two device IDs can send a false return to subscribers within 300 m.
+  Requiring two IP addresses would also block two phones on one Wi-Fi. User to decide.
+- Telegram is out of scope; the user means another bot as a data source but has not named it.
+- Step 5 passed: the user's iPhone received a return alert over a temporary tunnel (reports
+  sent from the PC). Whether the first two sends showed up is unknown. Android not tried.
+- Left in the local D1: the user's two test alerts and some test reports.
+- Added at the user's request: tap behind «Мої лінії» closes it, «Дім» moves the map home,
+  vote buttons hide for 5 minutes, house popups and saved lines list today's schedule.
+- Next: Phase 5 (deploy, read limits, beta) after the user approves a plan.
 
 ## Phase 3 (plan approved 2026-12-13, built, merged into `main`)
 Plan: [phase-3-plan.md](phase-3-plan.md); product rules: [decisions.md](decisions.md).

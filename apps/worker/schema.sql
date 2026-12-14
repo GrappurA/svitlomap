@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS user_places (
 -- One row per accepted write, per hashed device and per hashed IP.
 CREATE TABLE IF NOT EXISTS rate_hits (
   key TEXT NOT NULL,
-  action TEXT NOT NULL,     -- "report" or "place"
+  action TEXT NOT NULL,     -- "report", "place" or "alert"
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS rate_hits_key ON rate_hits (key, action, created_at);
@@ -90,3 +90,37 @@ CREATE TABLE IF NOT EXISTS ip_salts (
   salt TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- Phase 4: return alerts. Kept until switched off, until the push service drops the
+-- subscription, or for 30 days after the app last sent the line (confirmed_at); the cron deletes
+-- expired ones with their alert_sent rows.
+CREATE TABLE IF NOT EXISTS alerts (
+  device_hash TEXT NOT NULL,
+  line_id TEXT NOT NULL,    -- the saved line's ID on the phone; its name never leaves the phone
+  lat REAL NOT NULL,        -- the saved address's building
+  lon REAL NOT NULL,
+  subqueues TEXT NOT NULL,  -- JSON array of Subqueue
+  endpoint TEXT NOT NULL,   -- push subscription: https URL of a known push service
+  p256dh TEXT NOT NULL,     -- base64url
+  auth TEXT NOT NULL,       -- base64url
+  created_at TEXT NOT NULL,  -- first sent
+  confirmed_at TEXT NOT NULL,  -- last sent; the app re-sends active lines at most once a day
+  PRIMARY KEY (device_hash, line_id)
+);
+CREATE INDEX IF NOT EXISTS alerts_position ON alerts (lat, lon);
+CREATE INDEX IF NOT EXISTS alerts_endpoint ON alerts (endpoint);
+CREATE INDEX IF NOT EXISTS alerts_confirmed ON alerts (confirmed_at);
+
+-- The last message per line and subqueue; another goes only for an outage that began after it,
+-- and not within an hour. Holds no position, so turning an alert off keeps it (one message per
+-- outage even across off and on); the cron prunes rows after a day.
+CREATE TABLE IF NOT EXISTS alert_sent (
+  device_hash TEXT NOT NULL,
+  line_id TEXT NOT NULL,
+  subqueue TEXT NOT NULL,
+  sent_at TEXT NOT NULL,
+  prev_sent_at TEXT,        -- before the latest claim, restored if that push fails
+  claim TEXT,               -- random ID of the latest claim
+  PRIMARY KEY (device_hash, line_id, subqueue)
+);
+CREATE INDEX IF NOT EXISTS alert_sent_time ON alert_sent (sent_at);

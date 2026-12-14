@@ -1,0 +1,4 @@
+.day-list { list-style: none; margin: 2px 0; padding: 0; }
+.day-list li { display: flex; align-items: baseline; }
+.day-list .dot { flex: none; }
+.day-unknown { color: var(--muted); }

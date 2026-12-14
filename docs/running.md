@@ -39,6 +39,22 @@ the nearer house winning (`zones/split.py`).
     npx wrangler d1 execute svitlomap --local --file=../../data/seed/addresses.sql
     npx wrangler d1 execute svitlomap --local --file=../../data/seed/places.sql
 
+## Push keys for return alerts (Phase 4)
+Writes `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` into `apps/worker/.dev.vars`
+(gitignored), which `wrangler dev` reads. Keys already there are never replaced; it prints names
+only. The subject defaults to `mailto:admin@example.com`. Without all three, `/api/push-key`
+answers `{"key": null}` and `POST /api/alerts` answers 503.
+
+    npm run push-keys
+
+The alert tables are in `schema.sql`. `alerts` holds one row per hashed device and line: the
+building point, subqueues, push subscription and `confirmed_at` (the last time the app sent the
+line). The cron deletes alerts not sent again for 30 days. `alert_sent` holds the last message per
+line and subqueue, with no position. It is kept when an alert is turned off, and the cron deletes
+rows after a day. To add them to a database that already
+has imported data, run only their CREATE statements (from "Phase 4" to the end of `schema.sql`),
+not the whole file: it drops and re-creates the imported tables.
+
 ## Run the Worker
 The Worker serves the built web app, so build it first (and again after an import):
 

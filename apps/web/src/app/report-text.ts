@@ -1,6 +1,7 @@
 // Pure Ukrainian texts about reports, shared by every screen that shows or sends them.
 import type { PowerState, ReportedPlace, ReportValue, Verdict } from "@svitlomap/shared";
 import type { SendOutcome, SendProblem } from "./contracts.ts";
+import { duration } from "./return-countdown.ts";
 import { statusLabel } from "./status-style.ts";
 
 export const SEND_MESSAGES: Record<SendProblem, string> = {
@@ -37,10 +38,7 @@ export function outcomeMessage(outcome: SendOutcome, notFound?: string): string 
 export function ago(at: number, now: Date): string {
   const minutes = Math.max(0, Math.floor((now.getTime() - at) / 60_000));
   if (minutes < 1) return "щойно";
-  if (minutes < 60) return `${minutes} хв тому`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} год ${rest} хв тому` : `${hours} год тому`;
+  return `${duration(minutes)} тому`;
 }
 
 export const valueWords = (value: ReportValue) => (value === "on" ? "є світло" : "немає світла");

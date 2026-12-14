@@ -35,7 +35,7 @@ function parseValue(value: unknown): ReportValue | null {
 }
 
 /** Distinct, known subqueues; `minimum` 1 for a line, 0 for a building. */
-function parseSubqueues(value: unknown, minimum: number): Subqueue[] | null {
+export function parseSubqueues(value: unknown, minimum: number): Subqueue[] | null {
   if (!Array.isArray(value) || value.length < minimum || value.length > SUBQUEUES.length) {
     return null;
   }

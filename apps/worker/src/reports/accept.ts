@@ -38,14 +38,15 @@ async function powerSpots(
   throw new Error("not a power target");
 }
 
-/** Null when the report was stored. */
+/** The power spots stored (none for a socket report), or why the report was refused. */
 export async function acceptReport(
   db: D1Database, request: ReportRequest, keys: Keys, now: Date,
-): Promise<ReportError | null> {
+): Promise<ReportError | PowerSpot[]> {
   if (await overHourlyCaps(db, keys, now)) return "rate_limited";
   const at = now.toISOString();
   const { deviceHash } = keys;
   let rows: D1PreparedStatement[];
+  let stored: PowerSpot[] = [];
 
   if (request.target.type === "place") {
     const place = await findPlacePoint(db, request.target.placeId);
@@ -60,6 +61,7 @@ export async function acceptReport(
       return "rate_limited";
     }
     rows = spots.map((spot) => powerStatement(db, spot, request.value, deviceHash, at));
+    stored = spots;
   }
 
   // One hit per key however many rows: a report on several subqueues counts once.
@@ -68,5 +70,5 @@ export async function acceptReport(
     hitStatement(db, keys.deviceHash, "report", at),
     hitStatement(db, keys.ipHash, "report", at),
   ]);
-  return null;
+  return stored;
 }

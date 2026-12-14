@@ -23,7 +23,8 @@ export function LineForm(props: {
       onSubmit={(event) => {
         event.preventDefault();
         if (!ready) return;
-        props.onAdd({ name, subqueues, label: draft?.label ?? `Підчерга ${chosen}` });
+        const label = draft?.label ?? `Підчерга ${chosen}`;
+        props.onAdd({ name, subqueues, label, point: draft?.point ?? null });
         setName("");
         setChosen("");
       }}

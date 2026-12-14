@@ -1,7 +1,9 @@
 import { REPORT_LIMITS, REPORT_RULES, REPORTS_MAX_AGE_S } from "@svitlomap/shared";
+import { notifyReturns } from "../alerts/notify.ts";
 import { loadFeedRows } from "../db/reports.ts";
 import type { Env } from "../env.ts";
 import { readJson } from "../http/body.ts";
+import type { Background } from "../http/background.ts";
 import { cacheFor, json, NO_STORE, refuse } from "../http/responses.ts";
 import { acceptReport } from "../reports/accept.ts";
 import { buildFeed } from "../reports/feed.ts";
@@ -17,14 +19,21 @@ export async function getReports(_params: URLSearchParams, env: Env, now: Date) 
   return json(buildFeed(rows), 200, cacheFor(REPORTS_MAX_AGE_S));
 }
 
-/** POST /api/reports: 201 {} or {error: ReportError}. */
-export async function postReport(request: Request, env: Env, now: Date) {
+/**
+ * POST /api/reports: 201 {} or {error: ReportError}. A stored «є» power report then sends return
+ * alerts in the background, so the answer never waits for push services.
+ */
+export async function postReport(request: Request, env: Env, now: Date, background?: Background) {
   const body = await readJson(request, REPORT_LIMITS.maxBodyBytes);
   if (!body.ok) return refuse(body.reason);
   const report = parseReportRequest(body.value);
   if (!report) return refuse("bad_request");
 
   const keys = await writerKeys(env.DB, request, report.device, now);
-  const refused = await acceptReport(env.DB, report, keys, now);
-  return refused ? refuse(refused) : json({}, 201, NO_STORE);
+  const stored = await acceptReport(env.DB, report, keys, now);
+  if (typeof stored === "string") return refuse(stored);
+  if (background && report.value === "on" && stored.length) {
+    background.waitUntil(notifyReturns(env.DB, background.fetch, env, stored, now));
+  }
+  return json({}, 201, NO_STORE);
 }

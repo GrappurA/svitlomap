@@ -1,13 +1,13 @@
 // Pure rules for saved lines. Stored text may be damaged, so nothing in it is trusted.
-import {
-  kyivMinutes, type Outage, type ScheduleGroups, type Subqueue, SUBQUEUES,
-} from "@svitlomap/shared";
+import { type Subqueue, SUBQUEUES } from "@svitlomap/shared";
 
 export interface SavedLine {
   id: string;
   name: string;
   label: string;          // address or "Підчерга 3.1"
   subqueues: Subqueue[];
+  /** The address's building, for return alerts. Missing or null: alerts are unavailable. */
+  point?: { lat: number; lon: number } | null;
 }
 
 export const MAX_NAME = 40;
@@ -16,13 +16,22 @@ function isSubqueue(value: unknown): value is Subqueue {
   return SUBQUEUES.includes(value as Subqueue);
 }
 
+/** A damaged point only costs the alerts, never the line. */
+function readPoint(value: unknown): { lat: number; lon: number } | null {
+  const { lat, lon } = (value ?? {}) as Record<string, unknown>;
+  return typeof lat === "number" && typeof lon === "number" &&
+    Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+}
+
 /** A line with any unreadable subqueue is dropped: keeping the rest could show power wrongly. */
 function readLine(value: unknown): SavedLine | null {
   if (typeof value !== "object" || value === null) return null;
-  const { id, name, label, subqueues } = value as Record<string, unknown>;
+  const { id, name, label, subqueues, point: held } = value as Record<string, unknown>;
   if (typeof id !== "string" || !id || typeof name !== "string" || !name.trim()) return null;
   if (!Array.isArray(subqueues) || !subqueues.length || !subqueues.every(isSubqueue)) return null;
+  const point = readPoint(held);
   return {
+    ...(point ? { point } : {}),
     id,
     name: name.slice(0, MAX_NAME),
     label: typeof label === "string" ? label : "",
@@ -56,33 +65,9 @@ export function removeLine(lines: SavedLine[], id: string): SavedLine[] {
   return lines.filter((line) => line.id !== id);
 }
 
-const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-
-/** The next time any of the subqueues starts to be off, after any outage now going on.
- *  "unknown" if any subqueue has no schedule; null if there is no further outage today. */
-export function nextOutage(
-  subqueues: readonly Subqueue[], groups: ScheduleGroups | null, now: Date,
-): Outage | null | "unknown" {
-  if (!subqueues.length) return "unknown";
-  const all: Outage[] = [];
-  for (const subqueue of subqueues) {
-    const outages = groups?.[subqueue];
-    if (!outages) return "unknown";
-    all.push(...outages);
-  }
-  const merged: Outage[] = [];
-  for (const { from, to } of all.sort((a, b) => toMinutes(a.from) - toMinutes(b.from))) {
-    const last = merged.at(-1);
-    if (last && toMinutes(from) <= toMinutes(last.to)) {
-      if (toMinutes(to) > toMinutes(last.to)) last.to = to;
-    } else merged.push({ from, to });
-  }
-  const at = kyivMinutes(now);
-  return merged.find((outage) => toMinutes(outage.from) > at) ?? null;
-}
-
-export function outagesText(outages: Outage[] | null): string {
-  if (outages === null) return "графік невідомий";
-  if (!outages.length) return "без відключень";
-  return outages.map(({ from, to }) => `${from}–${to}`).sort().join(", ");
+/** Where «Дім» takes the map: the line of that name, else the first with an address point. */
+export function homePoint(lines: readonly SavedLine[]): { lat: number; lon: number } | null {
+  const placed = lines.filter((line) => line.point);
+  const home = placed.find((line) => line.name.trim().toLocaleLowerCase("uk") === "дім");
+  return (home ?? placed[0])?.point ?? null;
 }
