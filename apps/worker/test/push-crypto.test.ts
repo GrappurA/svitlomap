@@ -1,5 +1,5 @@
 // Web push encryption against RFC 8291 Appendix A, and the VAPID JWT (RFC 8292).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fromBase64url, toBase64url, utf8 } from "../src/push/base64url.ts";
 import { encryptPayload } from "../src/push/encrypt.ts";
 import { importPrivate, newVapidKeys, validPublicKey } from "../src/push/keys.ts";
@@ -48,6 +48,24 @@ describe("validPublicKey", () => {
 
 describe("VAPID", () => {
   const NOW = new Date("2026-12-13T12:00:00Z");
+
+  it("signs once per push service in a run", async () => {
+    const keys = await newVapidKeys();
+    const vapid = (await loadVapid({
+      VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey,
+      VAPID_SUBJECT: "mailto:admin@example.com",
+    }))!;
+    const sign = vi.spyOn(crypto.subtle, "sign");
+    const [a, b2, other] = await Promise.all([
+      vapidHeader(vapid, "https://fcm.googleapis.com/fcm/send/a", NOW),
+      vapidHeader(vapid, "https://fcm.googleapis.com/fcm/send/b", NOW),
+      vapidHeader(vapid, "https://web.push.apple.com/x", NOW),
+    ]);
+    expect(a).toBe(b2);
+    expect(other).not.toBe(a);
+    expect(sign).toHaveBeenCalledTimes(2);
+    sign.mockRestore();
+  });
 
   it("signs a JWT the public key verifies", async () => {
     const keys = await newVapidKeys();

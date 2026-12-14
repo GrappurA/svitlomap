@@ -4,7 +4,16 @@ import { importPrivate, isRawPublic } from "./keys.ts";
 
 const LIFETIME_S = 12 * 60 * 60; // the RFC allows at most 24 hours
 
-export interface Vapid { publicKey: string; signingKey: CryptoKey; subject: string }
+/**
+ * Loaded once per request or cron run. `headers` holds the signed header per push service
+ * origin, so a run of many pushes signs once per service (CPU on the free plan).
+ */
+export interface Vapid {
+  publicKey: string;
+  signingKey: CryptoKey;
+  subject: string;
+  headers: Map<string, Promise<string>>;
+}
 
 export interface VapidEnv {
   VAPID_PUBLIC_KEY?: string;
@@ -26,7 +35,7 @@ export async function loadVapid(env: VapidEnv): Promise<Vapid | null> {
   try {
     const signingKey = await importPrivate(
       env.VAPID_PRIVATE_KEY!, fromBase64url(publicKey)!, "ECDSA");
-    return { publicKey, signingKey, subject: env.VAPID_SUBJECT! };
+    return { publicKey, signingKey, subject: env.VAPID_SUBJECT!, headers: new Map() };
   } catch {
     return null;
   }
@@ -34,10 +43,22 @@ export async function loadVapid(env: VapidEnv): Promise<Vapid | null> {
 
 const part = (value: unknown) => toBase64url(utf8(JSON.stringify(value)));
 
-/** The Authorization header for a push to this endpoint. */
-export async function vapidHeader(vapid: Vapid, endpoint: string, now: Date): Promise<string> {
+/** The Authorization header for a push to this endpoint; reused for the same service. */
+export function vapidHeader(vapid: Vapid, endpoint: string, now: Date): Promise<string> {
+  const origin = new URL(endpoint).origin;
+  let header = vapid.headers.get(origin);
+  if (!header) {
+    header = signHeader(vapid, origin, now);
+    // A failed signature is not kept, so the next push tries again.
+    header.catch(() => vapid.headers.delete(origin));
+    vapid.headers.set(origin, header);
+  }
+  return header;
+}
+
+async function signHeader(vapid: Vapid, origin: string, now: Date): Promise<string> {
   const claims = {
-    aud: new URL(endpoint).origin,
+    aud: origin,
     exp: Math.floor(now.getTime() / 1000) + LIFETIME_S,
     sub: vapid.subject,
   };

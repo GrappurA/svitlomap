@@ -1,7 +1,8 @@
-import { placeState } from "@svitlomap/shared";
+import { linePeriods, placeState } from "@svitlomap/shared";
 import { useState } from "react";
 import type { Groups, SendReport } from "../../app/contracts.ts";
 import { DayList } from "../../app/DayList.tsx";
+import type { LinesDay } from "../../app/open-link.ts";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
 import { LINE_NOT_FOUND } from "../../app/report-text.ts";
 import { returnCountdown } from "../../app/return-countdown.ts";
@@ -9,32 +10,39 @@ import { AlertSwitch, useAlerts } from "./alerts/AlertSwitch.tsx";
 import type { SavedLine } from "./line-model.ts";
 
 export function LineCard(props: {
-  line: SavedLine; groups: Groups; now: Date; onReport: SendReport; onRemove(): void;
+  line: SavedLine; groups: Groups; tomorrow: Groups; day: LinesDay; now: Date;
+  onReport: SendReport; onRemove(): void;
 }) {
-  const { line, groups, now } = props;
+  const { line, groups, now, day } = props;
   const [confirming, setConfirming] = useState(false);
   const state = placeState(line.subqueues, false, groups, now);
-  const countdown = returnCountdown(state, now);
+  const countdown = returnCountdown(state, now, linePeriods(props.tomorrow, line.subqueues));
   const busy = useAlerts().busy.has(line.id);
+  const today = day === "today";
 
   return (
     <li className="line-card">
       <div><strong>{line.name}</strong></div>
       <div className="line-meta">{line.label}</div>
-      {countdown && <div>{countdown.text}</div>}
+      {today && countdown && <div>{countdown.text}</div>}
       {line.subqueues.map((subqueue) => (
         <div key={subqueue}>
           <div className="line-meta">Підчерга {subqueue}</div>
-          <DayList outages={groups?.[subqueue] ?? null} now={now} />
+          <DayList
+            outages={(today ? groups : props.tomorrow)?.[subqueue] ?? null} now={now}
+            whole={!today}
+          />
         </div>
       ))}
-      <AlertSwitch line={line} />
-      <ReportButtons
-        spot={`line:${line.id}`}
-        question="Ви зараз там? Що зі світлом?" onText="є світло" offText="немає"
-        notFound={LINE_NOT_FOUND}
-        onSend={(value) => props.onReport(value, { type: "line", subqueues: line.subqueues })}
-      />
+      {today && <AlertSwitch line={line} />}
+      {today && (
+        <ReportButtons
+          spot={`line:${line.id}`}
+          question="Ви зараз там? Що зі світлом?" onText="є світло" offText="немає"
+          notFound={LINE_NOT_FOUND}
+          onSend={(value) => props.onReport(value, { type: "line", subqueues: line.subqueues })}
+        />
+      )}
       <div className="line-buttons">
         {confirming ? (
           <>

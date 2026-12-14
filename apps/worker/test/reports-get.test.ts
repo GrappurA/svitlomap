@@ -55,7 +55,7 @@ describe("cron cleanup", () => {
     const { sqlite, db, post, report, table } = await filled(minutes(NOW, -25 * 60));
     await post(report(SOCKET, { device: OTHER }), { now: minutes(NOW, -60) });
     const fetcher = async () => Response.json({ rawHtml: "" });
-    await runCron(db, fetcher, NOW);
+    await runCron({ DB: db }, fetcher, NOW);
     expect(table("reports")).toHaveLength(1);
     expect(table("rate_hits")).toHaveLength(2);
     expect(table("ip_salts")).toHaveLength(1);
@@ -71,7 +71,7 @@ describe("cron cleanup", () => {
         return db.prepare(sql);
       },
     } as D1Database;
-    await expect(runCron(failing, async () => { throw new Error("offline"); }, NOW))
+    await expect(runCron({ DB: failing }, async () => { throw new Error("offline"); }, NOW))
       .rejects.toThrow("db down");
     expect(table("reports")).toEqual([]);
     expect(table("rate_hits")).toEqual([]);

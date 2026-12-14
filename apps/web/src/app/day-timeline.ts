@@ -1,5 +1,5 @@
 // Pure: the rest of today as periods with and without power, from what is true now.
-import { kyivMinutes, type Outage } from "@svitlomap/shared";
+import { joinPeriods, kyivMinutes, type Outage } from "@svitlomap/shared";
 
 export interface DayPeriod { on: boolean; text: string }
 
@@ -36,5 +36,20 @@ export function dayPeriods(outages: readonly Outage[], now: Date): DayPeriod[] {
   }
   if (end === null) return [{ on: true, text: "світло є, до кінця доби без відключень" }];
   if (toMinutes(end) < END_OF_DAY) periods.push({ on: true, text: `світло є з ${end}` });
+  return periods;
+}
+
+/** The whole day, from 00:00 to 24:00, as alternating periods with and without power. */
+export function wholeDayPeriods(outages: readonly Outage[]): DayPeriod[] {
+  const joined = joinPeriods(outages);
+  if (!joined.length) return [{ on: true, text: "світло є, відключень не заплановано" }];
+  const periods: DayPeriod[] = [];
+  let end = "00:00";
+  for (const { from, to } of joined) {
+    if (toMinutes(from) > toMinutes(end)) periods.push({ on: true, text: `світло є ${end}–${from}` });
+    periods.push({ on: false, text: `відключення ${from}–${to}` });
+    end = to;
+  }
+  if (toMinutes(end) < END_OF_DAY) periods.push({ on: true, text: `світло є ${end}–24:00` });
   return periods;
 }

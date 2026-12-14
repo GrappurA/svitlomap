@@ -5,7 +5,7 @@ import { setup, setupSchedule } from "./setup-api.ts";
 vi.spyOn(console, "error").mockImplementation(() => {});
 
 const groups = JSON.stringify(Object.fromEntries(SUBQUEUES.map((g) => [g, []])));
-const none = { groups: null, sourceUpdatedAt: null, fetchedAt: null };
+const none = { groups: null, sourceUpdatedAt: null, fetchedAt: null, tomorrow: null };
 
 describe("GET /api/schedule", () => {
   it("returns today's schedule however old", async () => {
@@ -18,8 +18,24 @@ describe("GET /api/schedule", () => {
         groups: JSON.parse(groups),
         sourceUpdatedAt: "2026-12-13 14:01",
         fetchedAt: "2026-12-13T12:00:00.000Z",
+        tomorrow: null,
       },
     });
+  });
+
+  it("adds tomorrow once it is stored, in the same answer", async () => {
+    const { call, addSchedule } = setupSchedule();
+    const later = JSON.stringify(Object.fromEntries(SUBQUEUES.map((g) => [g, g === "1.1" ? null : []])));
+    addSchedule("2026-12-13", groups);
+    addSchedule("2026-12-14", later);
+    const { body } = await call("/api/schedule", undefined, new Date("2026-12-13T20:00:00Z"));
+    expect(body.groups).toEqual(JSON.parse(groups));
+    expect(body.tomorrow).toEqual({
+      date: "2026-12-14", groups: JSON.parse(later), sourceUpdatedAt: "2026-12-14 14:01",
+    });
+    // Just after midnight in Kyiv, that copy is today and there is no tomorrow yet.
+    const next = await call("/api/schedule", undefined, new Date("2026-12-13T22:30:00Z"));
+    expect(next.body).toMatchObject({ date: "2026-12-14", groups: JSON.parse(later), tomorrow: null });
   });
 
   it("has no groups without today's schedule, by the Kyiv date", async () => {

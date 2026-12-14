@@ -48,7 +48,15 @@ describe("parseAlertRequest", () => {
     ["a long line id", alertBody({ line: { ...LINE, id: "a".repeat(65) } })],
     ["a line name", alertBody({ line: { ...LINE, name: "Дім" } })],
     ["a string latitude", alertBody({ line: { ...LINE, lat: "49.84" } })],
+    ["only one coordinate null", alertBody({ line: { ...LINE, lat: null } })],
   ])("refuses %s", (_name, body) => expect(parseAlertRequest(body)).toBe("bad_request"));
+
+  it("accepts a line without a building (both coordinates null)", () => {
+    const line = { ...LINE, lat: null, lon: null };
+    expect(parseAlertRequest(alertBody({ line }))).toEqual({
+      device: DEVICE, subscription: SUBSCRIPTION, line,
+    });
+  });
 
   it("refuses a building outside the service area", () => {
     expect(parseAlertRequest(alertBody({ line: { ...LINE, lat: 50.45, lon: 30.52 } })))

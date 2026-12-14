@@ -49,9 +49,10 @@ export function withoutRecord(records: AlertRecords, id: string): AlertRecords {
   return next;
 }
 
-/** What is sent to the server; the name and address stay here. Null without a building. */
-export function alertLine({ id, point, subqueues }: SavedLine): AlertLine | null {
-  return point ? { id, lat: point.lat, lon: point.lon, subqueues } : null;
+/** What is sent to the server; the name and address stay here. Without a building the point is
+ *  null: schedule pushes only, no return alerts. */
+export function alertLine({ id, point, subqueues }: SavedLine): AlertLine {
+  return { id, lat: point?.lat ?? null, lon: point?.lon ?? null, subqueues };
 }
 
 export interface AlertEnv {
@@ -63,16 +64,15 @@ export interface AlertEnv {
 }
 
 export type Blocker =
-  | "no_point" | "insecure" | "ios_install" | "unsupported" | "old_worker" | "denied"
+  | "insecure" | "ios_install" | "unsupported" | "old_worker" | "denied"
   | "offline" | "no_key" | "limit";
 
 /** Why alerts cannot be turned on; null when they can. `key` is undefined while not known. */
 export function alertBlocker(input: {
-  hasPoint: boolean; env: AlertEnv; key: string | null | undefined; count: number;
+  env: AlertEnv; key: string | null | undefined; count: number;
   outdated: boolean;
 }): Blocker | null {
-  const { hasPoint, env, key, count, outdated } = input;
-  if (!hasPoint) return "no_point";
+  const { env, key, count, outdated } = input;
   if (!env.secure) return "insecure";
   if (env.iosBrowser) return "ios_install";
   if (!env.supported) return "unsupported";
@@ -102,7 +102,7 @@ export type SyncStep = "expired" | "keep" | "send" | "renew" | "drop" | "unsure"
 export function syncStep(input: {
   record: AlertRecord;
   now: number;
-  sendable: boolean;         // the line still exists and has a building
+  sendable: boolean;         // the line still exists
   permission: Permission;
   endpoint: string | null;   // this phone's subscription now
   serverReached: boolean;    // whether the push key request got an answer

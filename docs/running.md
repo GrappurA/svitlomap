@@ -62,6 +62,20 @@ rows after a day. To add them to a database that already
 has imported data, run only their CREATE statements (from "Phase 4" to the end of `schema.sql`),
 not the whole file: it drops and re-creates the imported tables.
 
+## Database migrations (in `apps/worker`)
+`schema.sql` always describes a fresh database. Changes to tables that already hold data go in
+`apps/worker/migrations/` as numbered files; wrangler records which ones a database has had.
+`0001_schedule_alerts.sql` (schedule alerts) rebuilds `alerts` so `lat`/`lon` may be NULL (a line
+with no mapped building gets schedule pushes only), keeping its rows, and adds `schedule_sent`
+(what each phone was sent from the schedule; the cron deletes rows after 2 days). It is safe on a
+database created from the new `schema.sql`.
+
+    npx wrangler d1 migrations apply svitlomap --local
+
+At deploy, before `wrangler deploy` (the new Worker needs `schedule_sent`), the user runs it once
+on the live database: `npx wrangler d1 migrations apply svitlomap --remote`. It writes about two
+rows per stored alert.
+
 ## Run the Worker
 The Worker serves the built web app, so build it first (and again after an import):
 

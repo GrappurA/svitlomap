@@ -19,7 +19,7 @@ export function AlertSwitch({ line }: { line: SavedLine }) {
 
   const state = alertState(records, line.id);
   const blocker = alertBlocker({
-    hasPoint: Boolean(line.point), env: alertEnv(), key, outdated,
+    env: alertEnv(), key, outdated,
     count: Object.keys(records).length,
   });
   // The limit does not concern a line that is already counted.
@@ -47,7 +47,7 @@ export function AlertSwitch({ line }: { line: SavedLine }) {
   } else if (asking && !reason) {
     body = (
       <>
-        <div className="line-meta">{ALERT_TEXTS.consent}</div>
+        <div className="line-meta">{line.point ? ALERT_TEXTS.consent : ALERT_TEXTS.consentNoPoint}</div>
         <div className="line-buttons">
           <button className="primary" onClick={enable}>{ALERT_TEXTS.confirm}</button>
           <button onClick={() => setAsking(false)}>{ALERT_TEXTS.cancel}</button>
@@ -70,6 +70,11 @@ export function AlertSwitch({ line }: { line: SavedLine }) {
   return (
     <div>
       {body}
+      {!busy.has(line.id) && (
+        <div className="line-meta">
+          {ALERT_TEXTS.hint}{line.point ? "" : ALERT_TEXTS.noPointHint}
+        </div>
+      )}
       {message && message !== reason && <div role="alert">{message}</div>}
     </div>
   );

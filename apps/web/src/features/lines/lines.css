@@ -4,3 +4,10 @@
 .line-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .line-form h3 { margin: 16px 0 4px; font-size: 17px; }
 .line-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.day-switch { display: flex; gap: 0; margin: 4px 0 8px; }
+.day-switch button { flex: 1; border-radius: 0; }
+.day-switch button:first-child { border-radius: 8px 0 0 8px; }
+.day-switch button:last-child { border-radius: 0 8px 8px 0; }
+.day-switch button[aria-pressed="true"] { background: var(--accent, #232f63); color: #fff; }
+.day-switch button:disabled { opacity: 0.5; }
+.day-hint { margin-top: 8px; }

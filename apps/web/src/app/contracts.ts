@@ -85,6 +85,9 @@ export interface AddressSearchProps {
 
 export interface SavedLinesProps {
   groups: Groups;
+  tomorrow: Groups;                // null until LOE has published tomorrow
+  day: "today" | "tomorrow";
+  onDay(day: "today" | "tomorrow"): void;
   now: Date;
   onReport: SendReport;            // «є світло» / «немає» on a line card
   draft: LineDraft | null;         // ask for a name and save it

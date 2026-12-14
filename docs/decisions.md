@@ -45,5 +45,12 @@
 | Connection | Sending needs one; others' reports refresh every minute |
 | Beta | 7 testers across Lviv, on the finished product after Phases 3 and 4 and deploy |
 
+## Schedule alerts (agreed 2026-12-15)
+| Area | Decision |
+|---|---|
+| Push cap | At most 30 schedule pushes per cron run (free plan: about 50 outgoing requests per run, 2 go to LOE); the rest go in later runs, and the sender logs when it hits the cap. Enough for the 7-tester beta; more users need the paid plan or a queue |
+| One switch | «Сповіщати» covers return, tomorrow, warning and change pushes; no per-kind toggles |
+| Quiet hours | 23:00 to 07:00 Kyiv for tomorrow and change pushes (dropped, not delayed); warnings at any hour |
+
 ## Abuse protection for MVP
 Rate limits, expiring reports, no stored location history.

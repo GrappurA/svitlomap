@@ -48,10 +48,18 @@ export interface MapPlace extends Place {
 /** Entry of the static /data/streets.json, ordered by name. */
 export interface SearchStreet extends Street { search: string }
 
+/** Tomorrow as LOE published it; absent until it is. */
+export interface TomorrowSchedule {
+  date: string;  // YYYY-MM-DD
+  groups: Record<Subqueue, Outage[] | null>;
+  sourceUpdatedAt: string | null;
+}
+
 /** GET /api/schedule: today's schedule in Kyiv, however old; fetchedAt says how old. */
 export interface ScheduleAnswer {
   date: string;  // YYYY-MM-DD
   groups: Record<Subqueue, Outage[] | null> | null;  // null: no schedule for today
   sourceUpdatedAt: string | null;  // "YYYY-MM-DD HH:MM" Kyiv
   fetchedAt: string | null;        // ISO 8601 UTC
+  tomorrow?: TomorrowSchedule | null;  // null or missing (older copies): not published yet
 }

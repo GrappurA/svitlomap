@@ -9,6 +9,61 @@ or "not pushed" are history.
 Завтра») and push it to devices with alerts on. The cron already stores tomorrow; nothing reads it.
 Waiting on the user's answers to the open questions in the plan. Nothing built.
 
+## Schedule alerts (plan approved 2026-12-15, building on branch `schedule-alerts`)
+[schedule-alerts-plan.md](schedule-alerts-plan.md): «Сьогодні | Завтра» on saved lines, and
+pushes from LOE's schedule (tomorrow's schedule, a warning 20-30 min before an outage with its
+end time, today's schedule changed). Grilled with the user; the last round's recommendations
+accepted without discussion. Branch `schedule-alerts` cut from `round-6`.
+- Step 0 done: rule 14 and the switch/quiet-hours rules in decisions.md. LOE item 256 seen live
+  (see the plan's "What already exists"): format matches today's.
+- Step 1 done: `ScheduleAnswer.tomorrow`, `TomorrowSchedule`; message kinds in `alert-types.ts`
+  (`AlertLine.lat/lon` nullable); pure rules in `schedule-periods.ts` and
+  `schedule-alert-rules.ts`; 118 shared tests, type check clean. Deviations from the plan: a line
+  with several subqueues uses their union (one period list per line), so warning claims are per
+  line (`date|line|start`), not per subqueue; a warned outage that moved is recognised by overlap
+  with the warned one.
+- Steps 2 (Worker, Opus) and 3+4 (web and service worker, Sonnet) run as parallel subagents.
+- Steps 3+4 done (Sonnet; not looked at in a browser yet): `state/schedule-roll.ts` (rollover,
+  merge), `features/lines/DaySwitch.tsx`, `app/open-link.ts` + `use-open-lines.ts` (`?lines=today|
+  tomorrow`, or a service-worker postMessage when a window is open), whole-day `DayList`, countdown
+  past midnight, «Сповіщати» without a building (lat/lon null), `push-handler.js` new kinds
+  (plan's text split as title: body). 571 Vitest tests, type check, build pass. «Завтра» cards
+  list periods per subqueue, as «Сьогодні» does.
+- Step 2 done (Opus): `migrations/0001_schedule_alerts.sql` (alerts rebuilt with nullable
+  lat/lon, `schedule_sent`), `alerts/schedule-{push,due,baseline,days}.ts`,
+  `db/{schedule-sent,alert-devices}.ts`; cron runs updateSchedules, then schedule pushes, then
+  cleanup. Row kinds tomorrow/today/warning; `tomorrow_changed` lists all the phone's lines;
+  a stale tomorrow sends nothing. 594 Vitest tests, type check pass. DEPLOY ORDER: run
+  `npx wrangler d1 migrations apply svitlomap --remote` before `wrangler deploy` (running.md).
+- Step 5 (local, 2026-12-15 00:20 Kyiv): migration applied to the local D1; made-up today/
+  tomorrow loaded; «Сьогодні | Завтра» checked in the Browser pane (whole-day list, no buttons on
+  «Завтра»). Notifications are blocked in the pane, so a test alert row with a made-up FCM
+  endpoint was used: the cron stored today's baseline silently, claimed and sent the 00:45
+  warning, FCM refused the endpoint and the row was deleted; no tomorrow push (quiet hours).
+  Not checked: a real push arriving on a phone, tomorrow and change pushes outside quiet hours
+  (covered by tests only). Local D1 tip: the edge cache keeps `/api/schedule` answers; check D1
+  directly. Existing quirk: a hand-picked line shows «Підчерга 1.1» twice.
+- Seeds: loaded by the domain session's job. Not ours: `wrangler.toml` routes, custom-domain
+  docs and their handoff sections and CLAUDE.md link; keep them out of schedule-alerts commits.
+  Since 2026-12-15 the site is live on svitlomap.online with `workers_dev = false`: keep the
+  `routes` line and `workers_dev = false` at step 7. `docs/running.md` holds both sessions'
+  edits (our "Database migrations" section): commit only our hunk.
+- Step 6 review (Opus) done. Fixed: no tomorrow push while all lines are unknown, and a line
+  LOE fills in later counts as a change; push refusals other than 429/5xx keep the claim (no
+  retry every run; return alerts too); web merge rolls the held tomorrow over first and ignores
+  answers for an earlier day; `kyivEpoch` uses the real Kyiv offset and warnings are timed in
+  real time (DST nights); a tapped push picks today/tomorrow from its date at the tap.
+  599 Vitest tests, type check pass. Checked fine: claims across overlapping runs, caps, quiet
+  hours, unknown never shown as "no outages", payloads, migration, privacy, file sizes.
+- Decided 2026-12-15 (user): the first tomorrow push may go out until 00:30 (rule 10 in the
+  plan). From 23:00 only a first push; after midnight `lateTomorrowPlan` sends it for the day
+  that is now today, on the same record, once; the phone titles it «Графік на сьогодні» when its
+  date is today. Also fixed a flaky cap test (push order varies). 601 Vitest tests pass.
+- Free-plan CPU (user chose 2026-12-15): the VAPID header is signed once per push service
+  origin per run (`push/vapid.ts`, cached on the per-run `Vapid`). Cap stays 30. Still check
+  CPU time with `wrangler tail` on a busy run after deploy. 602 Vitest tests pass.
+  Nothing committed yet.
+
 ## Round 6 (approved 2026-12-14; committed on branch `round-6`, deployed; seeds pending)
 [round-6-plan.md](round-6-plan.md): A more houses from the city address register (found on the
 portal, CC BY, CSV with points), B road strips (cause found in `zones/absorb.py`: long thin

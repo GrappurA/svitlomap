@@ -1,5 +1,5 @@
 import type { MapPlace } from "@svitlomap/shared";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { AboutSheet } from "../features/about/AboutSheet.tsx";
 import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
 import { homePoint } from "../features/lines/line-model.ts";
@@ -16,6 +16,8 @@ import { usePlaces } from "../state/use-places.ts";
 import { useSendReport } from "../state/use-send-report.ts";
 import type { LineDraft, Point } from "./contracts.ts";
 import { HomeTop } from "./HomeTop.tsx";
+import { type LinesDay } from "./open-link.ts";
+import { startLinesDay, useOpenLinesMessage } from "./use-open-lines.ts";
 import { MapButtons } from "./MapButtons.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 
@@ -25,12 +27,15 @@ const NEW_PLACE = { point: null as Point | null, done: false };
 
 export function App() {
   const now = useNow();
-  const { answer, groups, offline } = useSchedule(now);
+  const { answer, groups, tomorrow, offline } = useSchedule(now);
   const reports = useReportFeed();
   const places = usePlaces(reports.feed.places);
   const sendReport = useSendReport(reports.refresh);
   const addPlace = useAddPlace(reports.refresh);
-  const [panel, setPanel] = useState<Panel>("none");
+  // A tapped notification opens the app on «Мої лінії» with the day it is about.
+  const [start] = useState(startLinesDay);
+  const [panel, setPanel] = useState<Panel>(start ? "lines" : "none");
+  const [linesDay, setLinesDay] = useState<LinesDay>(start ?? "today");
   const [origin, setOrigin] = useState<Point | null>(null);
   const [focus, setFocus] = useState<Point | null>(null);
   const [highlight, setHighlight] = useState<Point | null>(null);
@@ -54,11 +59,20 @@ export function App() {
   // «Дім» also takes the map home, with a ring that stays after the panel closes.
   const openLines = () => {
     open("lines");
+    setLinesDay("today");
     const home = homePoint(getLines());
     if (!home) return;
     setFocus({ ...home }); // a new object, so it flies there again
     setHighlight(home);
   };
+
+  // Asked by the service worker when a notification is tapped while the app is open.
+  const showLines = useCallback((day: LinesDay) => {
+    setDraft(null);
+    setLinesDay(day);
+    setPanel("lines");
+  }, []);
+  useOpenLinesMessage(showLines);
 
   const pickNewPlace = (point: Point) => {
     setNewPlace({ point, done: false });
@@ -113,7 +127,8 @@ export function App() {
       )}
       {panel === "lines" && (
         <SavedLines
-          groups={groups} now={now} onReport={sendReport} draft={draft} onDraftDone={() => setDraft(null)}
+          groups={groups} tomorrow={tomorrow} day={linesDay} onDay={setLinesDay}
+          now={now} onReport={sendReport} draft={draft} onDraftDone={() => setDraft(null)}
           onClose={() => { setDraft(null); close(); }}
         />
       )}

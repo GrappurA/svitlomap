@@ -16,7 +16,8 @@ export async function findAlertsIn(db: D1Database, box: Box): Promise<AlertRow[]
     .prepare(
       `SELECT device_hash AS deviceHash, line_id AS lineId, lat, lon, subqueues, endpoint,
          p256dh, auth
-       FROM alerts WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
+       FROM alerts WHERE lat IS NOT NULL AND lon IS NOT NULL
+         AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
        LIMIT ${MAX_ALERTS}`,
     )
     .bind(box.minLat, box.maxLat, box.minLon, box.maxLon)

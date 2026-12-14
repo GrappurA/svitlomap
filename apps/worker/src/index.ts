@@ -13,6 +13,6 @@ export default {
     return handleRequest(request, env, new Date(), background);
   },
   async scheduled(_controller, env) {
-    await runCron(env.DB, fetch, new Date());
+    await runCron(env, fetch, new Date());
   },
 } satisfies ExportedHandler<Env>;

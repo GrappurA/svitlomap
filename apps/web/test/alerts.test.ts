@@ -57,7 +57,8 @@ describe("saved line point", () => {
 
   it("goes to the server without the name or address", () => {
     expect(alertLine(line)).toEqual({ id: "a", lat: 49.8, lon: 24, subqueues: ["1.1"] });
-    expect(alertLine({ ...line, point: null })).toBeNull();
+    expect(alertLine({ ...line, point: null }))
+      .toEqual({ id: "a", lat: null, lon: null, subqueues: ["1.1"] });
     expect(lineNames([line])).toEqual({ a: "Дім" });
   });
 });
@@ -75,10 +76,9 @@ describe("alert records and rules", () => {
     const env: AlertEnv = {
       secure: true, iosBrowser: false, supported: true, permission: "default", online: true,
     };
-    const ask = (over: Partial<AlertEnv>, key: string | null = "k", count = 0, hasPoint = true) =>
-      alertBlocker({ hasPoint, env: { ...env, ...over }, key, count, outdated: false });
+    const ask = (over: Partial<AlertEnv>, key: string | null = "k", count = 0) =>
+      alertBlocker({ env: { ...env, ...over }, key, count, outdated: false });
     expect(ask({})).toBeNull();
-    expect(ask({}, "k", 0, false)).toBe("no_point");
     expect(ask({ secure: false, supported: false })).toBe("insecure");
     expect(ask({ iosBrowser: true, supported: false })).toBe("ios_install");
     expect(ask({ supported: false })).toBe("unsupported");
@@ -86,7 +86,7 @@ describe("alert records and rules", () => {
     expect(ask({ online: false })).toBe("offline");
     expect(ask({}, null)).toBe("no_key");
     expect(ask({}, "k", 5)).toBe("limit");
-    expect(alertBlocker({ hasPoint: true, env, key: "k", count: 0, outdated: true }))
+    expect(alertBlocker({ env, key: "k", count: 0, outdated: true }))
       .toBe("old_worker");
   });
 

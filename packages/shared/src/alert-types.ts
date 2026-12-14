@@ -1,13 +1,13 @@
-// The contract of /api/push-key, /api/alerts and the pushed message.
-import type { Subqueue } from "./types.ts";
+// The contract of /api/push-key, /api/alerts and the pushed messages.
+import type { Outage, Subqueue } from "./types.ts";
 
 /** What the browser's push subscription holds; keys are base64url. */
 export interface PushSubscriptionData { endpoint: string; p256dh: string; auth: string }
 
 export interface AlertLine {
   id: string;             // the saved line's ID on the phone; names are never sent
-  lat: number;            // the saved address's building
-  lon: number;
+  lat: number | null;     // the saved address's building; null: schedule pushes only, no returns
+  lon: number | null;
   subqueues: Subqueue[];
 }
 
@@ -31,6 +31,34 @@ export interface ReturnMessage {
   subqueue: Subqueue;
   at: string;             // ISO 8601 UTC of the newest confirming report
 }
+
+/** One line's periods for a day, joined; null when its schedule is unknown. */
+export interface LinePeriods { lineId: string; periods: Outage[] | null }
+
+/** Tomorrow's schedule for this phone's lines; `tomorrow_changed` when LOE revised it. */
+export interface TomorrowMessage {
+  type: "tomorrow" | "tomorrow_changed";
+  date: string;           // YYYY-MM-DD, the day the periods are for
+  lines: LinePeriods[];
+}
+
+/** An outage starts soon on these lines; `until` is its end, `nextDay` when it ends after midnight. */
+export interface WarningMessage {
+  type: "warning";
+  date: string;           // the day of `at`
+  at: string;             // Kyiv "HH:MM" the outage starts
+  lines: { lineId: string; until: string; nextDay: boolean }[];
+}
+
+/** Today's schedule changed ahead of now; `lines` hold only changed lines, periods from now on. */
+export interface TodayChangedMessage {
+  type: "today_changed";
+  date: string;
+  lines: LinePeriods[];
+}
+
+export type ScheduleMessage = TomorrowMessage | WarningMessage | TodayChangedMessage;
+export type PushMessage = ReturnMessage | ScheduleMessage;
 
 export const ALERT_LIMITS = {
   linesPerDevice: 5,

@@ -25,14 +25,16 @@ function parseSubscription(value: unknown): PushSubscriptionData | null {
   return endpoint && keyOk && authOk ? { endpoint, p256dh: data.p256dh, auth: data.auth } : null;
 }
 
+/** A line without a mapped building sends both lat and lon as null: schedule pushes only. */
 function parseLine(value: unknown): AlertLine | "bad_request" | "outside_area" {
   const line = object(value, ["id", "lat", "lon", "subqueues"]);
   const id = parseLineId(line?.id);
-  const point = line && parsePoint({ lat: line.lat, lon: line.lon });
+  const noPoint = line?.lat === null && line?.lon === null;
+  const point = line && !noPoint ? parsePoint({ lat: line.lat, lon: line.lon }) : null;
   const subqueues = line && parseSubqueues(line.subqueues, 1);
-  if (!id || !point || !subqueues) return "bad_request";
-  if (!inServiceArea(point)) return "outside_area";
-  return { id, ...point, subqueues };
+  if (!id || !(point || noPoint) || !subqueues) return "bad_request";
+  if (point && !inServiceArea(point)) return "outside_area";
+  return { id, lat: point?.lat ?? null, lon: point?.lon ?? null, subqueues };
 }
 
 export function parseAlertRequest(body: unknown): AlertRequest | "bad_request" | "outside_area" {

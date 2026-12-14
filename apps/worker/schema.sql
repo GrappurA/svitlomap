@@ -97,8 +97,8 @@ CREATE TABLE IF NOT EXISTS ip_salts (
 CREATE TABLE IF NOT EXISTS alerts (
   device_hash TEXT NOT NULL,
   line_id TEXT NOT NULL,    -- the saved line's ID on the phone; its name never leaves the phone
-  lat REAL NOT NULL,        -- the saved address's building
-  lon REAL NOT NULL,
+  lat REAL,                 -- the saved address's building; NULL: schedule pushes only, no returns
+  lon REAL,
   subqueues TEXT NOT NULL,  -- JSON array of Subqueue
   endpoint TEXT NOT NULL,   -- push subscription: https URL of a known push service
   p256dh TEXT NOT NULL,     -- base64url
@@ -124,6 +124,27 @@ CREATE TABLE IF NOT EXISTS alert_sent (
   PRIMARY KEY (device_hash, line_id, subqueue)
 );
 CREATE INDEX IF NOT EXISTS alert_sent_time ON alert_sent (sent_at);
+
+-- Schedule pushes (docs/schedule-alerts-plan.md), per hashed device. Holds no position.
+-- kind "tomorrow", key the date: fingerprint is the LinePeriods[] JSON last sent.
+-- kind "today", key the date: fingerprint is the LinePeriods[] JSON baseline; sent_count counts
+--   today-changed pushes.
+-- kind "warning", key "date|lineId|HH:MM": fingerprint is {"from","to"} epoch ms of the outage.
+-- A claim keeps the previous fingerprint and count, restored if its push fails. sent_at is the
+-- last write; the cron deletes rows after 2 days. Migration: migrations/0001_schedule_alerts.sql.
+CREATE TABLE IF NOT EXISTS schedule_sent (
+  device_hash TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  key TEXT NOT NULL,
+  fingerprint TEXT NOT NULL,
+  sent_count INTEGER NOT NULL,
+  sent_at TEXT NOT NULL,
+  prev_fingerprint TEXT,    -- before the latest claim; NULL with prev_count when the claim inserted
+  prev_count INTEGER,
+  claim TEXT,               -- random ID of the latest claim
+  PRIMARY KEY (device_hash, kind, key)
+);
+CREATE INDEX IF NOT EXISTS schedule_sent_time ON schedule_sent (sent_at);
 
 -- Phase 5: messages from the in-app form. No device ID or IP is kept with them; the cron deletes
 -- rows after 90 days.

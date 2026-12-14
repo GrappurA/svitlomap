@@ -1,12 +1,13 @@
 import { kyivDate, type ScheduleAnswer } from "@svitlomap/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Groups } from "../app/contracts.ts";
+import { mergeAnswer, rollToDate, tomorrowGroups } from "./schedule-roll.ts";
 import { readSchedule, writeSchedule } from "./schedule-store.ts";
 
 const REFRESH_MS = 5 * 60 * 1000;
 
 export function useSchedule(now: Date) {
-  const [answer, setAnswer] = useState<ScheduleAnswer | null>(readSchedule);
+  const [stored, setStored] = useState<ScheduleAnswer | null>(readSchedule);
   const [offline, setOffline] = useState(false);
   const date = kyivDate(now);
 
@@ -19,11 +20,9 @@ export function useSchedule(now: Date) {
         const next = (await response.json()) as ScheduleAnswer;
         if (cancelled) return;
         setOffline(false);
-        // An answer without a schedule must not erase the one already held for that day.
-        const held = readSchedule();
-        const keep = !next.groups && held?.date === next.date && held.groups ? held : next;
+        const keep = mergeAnswer(readSchedule(), next);
         writeSchedule(keep);
-        setAnswer(keep);
+        setStored(keep);
       } catch {
         if (!cancelled) setOffline(true);
       }
@@ -38,6 +37,9 @@ export function useSchedule(now: Date) {
     };
   }, [date]);
 
+  // At midnight the stored tomorrow becomes today, even before the next fetch.
+  const answer = useMemo(() => rollToDate(stored, date), [stored, date]);
   const groups: Groups = answer?.date === date ? answer.groups : null;
-  return { answer, groups, offline };
+  const tomorrow: Groups = useMemo(() => tomorrowGroups(stored, date), [stored, date]);
+  return { answer, groups, tomorrow, offline };
 }

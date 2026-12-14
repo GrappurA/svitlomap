@@ -26,6 +26,21 @@ describe("returnCountdown", () => {
       .toBe("Світло очікується о 16:00 (через 1 хв)");
   });
 
+  it("shows the real end of an outage that goes on after midnight", () => {
+    const late = at("23:00:00");
+    expect(returnCountdown(off("24:00"), late, [{ from: "00:00", to: "03:00" }])?.text)
+      .toBe("Світло очікується о 03:00 завтра (через 4 год)");
+    // Tomorrow's first outage starts later: the power is back at midnight.
+    expect(returnCountdown(off("24:00"), late, [{ from: "08:00", to: "12:00" }])?.text)
+      .toBe("Світло очікується опівночі (через 1 год)");
+    expect(returnCountdown(off("24:00"), late, [])?.text)
+      .toBe("Світло очікується опівночі (через 1 год)");
+    // Unknown tomorrow, or an outage not ending at midnight: as before.
+    expect(returnCountdown(off("24:00"), late, null)?.text).toContain("далі невідомо");
+    expect(returnCountdown(off("16:00"), now, [{ from: "00:00", to: "03:00" }])?.text)
+      .toBe("Світло очікується о 16:00 (через 1 год 20 хв)");
+  });
+
   it("reads 24:00 as midnight", () => {
     expect(returnCountdown(off("24:00"), at("23:00:00"))?.text)
       .toBe("Світло очікується опівночі (через 1 год), далі невідомо");
