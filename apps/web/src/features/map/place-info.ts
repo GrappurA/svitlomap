@@ -1,16 +1,9 @@
 // Pure data for the places layer and its popup.
 import type { FeatureCollection, Point as GeoPoint } from "geojson";
 import {
-  type MapPlace, type PlaceCategory, type PowerState, type ScheduleGroups, type Status, placeState,
+  type MapPlace, type ReportFeed, type ReportedPlace, type ScheduleGroups,
+  type Status, placeReportState,
 } from "@svitlomap/shared";
-
-export const CATEGORY_LABELS: Record<PlaceCategory, string> = {
-  cafe: "Кав'ярня",
-  restaurant: "Ресторан",
-  fast_food: "Фастфуд",
-  bar: "Бар",
-  library: "Бібліотека",
-};
 
 /** Higher is drawn on top: powered places are the ones people look for. */
 export const STATUS_SORT: Record<Status, number> = { green: 3, yellow: 2, grey: 1, red: 0 };
@@ -21,18 +14,21 @@ export function routeUrl(lat: number, lon: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`;
 }
 
-export function stateOf(place: MapPlace, groups: ScheduleGroups | null, now: Date): PowerState {
-  return placeState(place.subqueues, place.generator, groups, now);
+/** Schedule, power reports and socket reports together («не працюють» is red). */
+export function stateOf(
+  place: MapPlace, groups: ScheduleGroups | null, feed: ReportFeed, now: Date,
+): ReportedPlace {
+  return placeReportState(place, groups, feed, now);
 }
 
 /** Point features carrying only the id and the status; the rest is looked up on tap. */
 export function placeFeatures(
-  places: readonly MapPlace[], groups: ScheduleGroups | null, now: Date,
+  places: readonly MapPlace[], groups: ScheduleGroups | null, feed: ReportFeed, now: Date,
 ): FeatureCollection<GeoPoint, PlaceProps> {
   return {
     type: "FeatureCollection",
     features: places.map((place) => {
-      const s = stateOf(place, groups, now).status;
+      const s = stateOf(place, groups, feed, now).status;
       return {
         type: "Feature",
         geometry: { type: "Point", coordinates: [place.lon, place.lat] },

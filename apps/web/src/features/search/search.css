@@ -4,5 +4,6 @@
 .search-chosen { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .search-result h3 { margin: 16px 0 4px; font-size: 17px; }
 .search-status { font-weight: 600; }
+.search-reason { margin-top: -10px; color: var(--muted); font-size: 14px; }
 .search-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .search-manual { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }

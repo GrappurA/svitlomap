@@ -1,4 +1,5 @@
-.place-locate { width: 100%; }
+.place-locate, .place-add { width: 100%; }
+.place-add { margin-top: 8px; }
 .place-note, .place-meta { color: var(--muted); font-size: 14px; }
 .place-list { list-style: none; margin: 0; padding: 0; }
 .place-item { padding: 10px 0; border-top: 1px solid var(--line); }

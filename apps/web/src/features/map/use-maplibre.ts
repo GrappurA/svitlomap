@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { applyUkrainianLabels } from "./basemap-labels.ts";
 import { addBuildingLayers } from "./building-layer.ts";
 import type { SubqueueStatuses } from "./building-paint.ts";
+import { addLoneLayer } from "./lone-layer.ts";
 import { createMap, buildingsBeforeId, loadBaseStyle } from "./map-setup.ts";
 import { addPlaceLayer } from "./place-layer.ts";
 import { addZoneLayers } from "./zone-layer.ts";
@@ -35,6 +36,7 @@ export function useMaplibre(initialStatuses: SubqueueStatuses) {
         addZoneLayers(created, absolute(ZONES_URL), statusesRef.current, beforeId);
         addBuildingLayers(created, absolute(BUILDINGS_URL), statusesRef.current, beforeId);
         addPlaceLayer(created);
+        addLoneLayer(created); // under the places
         setMap(created);
       });
     });

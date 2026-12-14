@@ -1,28 +1,43 @@
 import type { MapPlace } from "@svitlomap/shared";
 import { useState } from "react";
+import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
 import { SavedLines } from "../features/lines/SavedLines.tsx";
 import { MapView } from "../features/map/MapView.tsx";
 import { NearestSheet } from "../features/places/NearestSheet.tsx";
 import { AddressSearch } from "../features/search/AddressSearch.tsx";
+import { useAddPlace } from "../state/use-add-place.ts";
 import { useNow } from "../state/use-now.ts";
+import { useReportFeed } from "../state/use-report-feed.ts";
 import { useSchedule } from "../state/use-schedule.ts";
-import { useStaticJson } from "../state/use-static-json.ts";
+import { usePlaces } from "../state/use-places.ts";
+import { useSendReport } from "../state/use-send-report.ts";
 import type { LineDraft, Point } from "./contracts.ts";
 import { HomeTop } from "./HomeTop.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 
-type Panel = "none" | "nearby" | "search" | "lines";
+type Panel = "none" | "nearby" | "search" | "lines" | "add";
+
+const NEW_PLACE = { point: null as Point | null, done: false };
 
 export function App() {
   const now = useNow();
   const { answer, groups, offline } = useSchedule(now);
-  const places = useStaticJson<MapPlace[]>("/data/places.json").data ?? [];
+  const reports = useReportFeed();
+  const places = usePlaces(reports.feed.places);
+  const sendReport = useSendReport(reports.refresh);
+  const addPlace = useAddPlace(reports.refresh);
   const [panel, setPanel] = useState<Panel>("none");
   const [origin, setOrigin] = useState<Point | null>(null);
   const [focus, setFocus] = useState<Point | null>(null);
   const [highlight, setHighlight] = useState<Point | null>(null);
   const [draft, setDraft] = useState<LineDraft | null>(null);
-  const close = () => setPanel("none");
+  const [newPlace, setNewPlace] = useState(NEW_PLACE);
+  const adding = panel === "add";
+  // The ring of the new place stays after the form closes, until the next tap on the map.
+  const close = () => {
+    if (adding) setHighlight(newPlace.done ? newPlace.point : null);
+    setPanel("none");
+  };
   // The top buttons also work while a panel is open, so a half-saved line is dropped.
   const open = (next: Panel) => { setDraft(null); setPanel(next); };
 
@@ -30,6 +45,16 @@ export function App() {
     setOrigin(point);
     setFocus(point);
     setHighlight(null);
+  };
+
+  const pickNewPlace = (point: Point) => {
+    setNewPlace({ point, done: false });
+    setFocus(point);
+  };
+
+  const added = ({ lat, lon }: MapPlace) => {
+    setNewPlace({ point: { lat, lon }, done: true });
+    setFocus({ lat, lon });
   };
 
   const showPlace = (point: Point) => {
@@ -44,18 +69,28 @@ export function App() {
         <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
       </HomeTop>
       <MapView
-        places={places} groups={groups} now={now} origin={origin} focus={focus}
-        highlight={highlight} onClearHighlight={() => setHighlight(null)} onPickPoint={setOrigin}
+        places={places} groups={groups} feed={reports.feed} now={now} onReport={sendReport}
+        origin={origin} focus={focus}
+        highlight={adding ? newPlace.point : highlight}
+        onClearHighlight={() => setHighlight(null)} onPickPoint={setOrigin}
+        onPlacePoint={adding && !newPlace.done ? pickNewPlace : null}
       />
       {panel === "nearby" && (
         <NearestSheet
-          places={places} groups={groups} now={now} origin={origin}
+          places={places} groups={groups} now={now} feed={reports.feed} origin={origin}
           onOrigin={moveOrigin} onShow={showPlace} onClose={close}
+          onAddPlace={() => { setNewPlace(NEW_PLACE); open("add"); }}
+        />
+      )}
+      {adding && (
+        <AddPlaceSheet
+          point={newPlace.point} done={newPlace.done} add={addPlace} onAdded={added}
+          onClose={close}
         />
       )}
       {panel === "search" && (
         <AddressSearch
-          groups={groups} now={now} onClose={close}
+          groups={groups} now={now} feed={reports.feed} onClose={close}
           onNearby={(point) => {
             if (point) moveOrigin(point);
             setPanel(point ? "nearby" : "none");
@@ -65,7 +100,7 @@ export function App() {
       )}
       {panel === "lines" && (
         <SavedLines
-          groups={groups} now={now} draft={draft} onDraftDone={() => setDraft(null)}
+          groups={groups} now={now} onReport={sendReport} draft={draft} onDraftDone={() => setDraft(null)}
           onClose={() => { setDraft(null); close(); }}
         />
       )}

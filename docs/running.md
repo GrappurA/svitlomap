@@ -47,3 +47,10 @@ The Worker serves the built web app, so build it first (and again after an impor
 
 Fetch the schedule once: `/__scheduled?cron=*/10+*+*+*+*`. Then `/api/streets?q=`,
 `/api/address?street=<id>&house=<n>`, `/api/places?bbox=minLon,minLat,maxLon,maxLat`.
+
+## Delete an added place
+Lists or deletes user places and their reports, without asking for confirmation. Uses the local
+database unless `--remote` is given.
+
+    npm run places -- list [count] [--remote]
+    npm run places -- delete <id> [--remote]

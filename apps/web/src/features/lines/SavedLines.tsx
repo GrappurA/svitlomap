@@ -4,7 +4,8 @@ import { LineForm } from "./LineForm.tsx";
 import { useLines } from "./use-lines.ts";
 import "./lines.css";
 
-export function SavedLines({ groups, now, draft, onDraftDone, onClose }: SavedLinesProps) {
+export function SavedLines(props: SavedLinesProps) {
+  const { groups, now, onReport, draft, onDraftDone, onClose } = props;
   const { lines, failed, add, remove } = useLines();
   const form = (
     <LineForm
@@ -30,7 +31,7 @@ export function SavedLines({ groups, now, draft, onDraftDone, onClose }: SavedLi
         <ul className="line-list">
           {lines.map((line) => (
             <LineCard
-              key={line.id} line={line} groups={groups} now={now}
+              key={line.id} line={line} groups={groups} now={now} onReport={onReport}
               onRemove={() => remove(line.id)}
             />
           ))}

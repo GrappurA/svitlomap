@@ -13,9 +13,23 @@ export function fakeD1() {
       all: async () => ({ results: rows() }),
       first: async () => rows()[0] ?? null,
       run: async () => void sqlite.prepare(sql).run(...values),
+      rows,
     };
   }
 
-  const db = { prepare: (sql: string) => statement(sql, []) } as unknown as D1Database;
+  // Like D1, a batch runs as one transaction and rolls back as a whole.
+  async function batch(statements: ReturnType<typeof statement>[]) {
+    sqlite.exec("BEGIN");
+    try {
+      const results = statements.map((s) => ({ results: s.rows() }));
+      sqlite.exec("COMMIT");
+      return results;
+    } catch (cause) {
+      sqlite.exec("ROLLBACK");
+      throw cause;
+    }
+  }
+
+  const db = { prepare: (sql: string) => statement(sql, []), batch } as unknown as D1Database;
   return { db, sqlite };
 }

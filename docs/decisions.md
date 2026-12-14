@@ -27,5 +27,23 @@
 | Overture | Merge places at confidence 0.5+ (adds 510, +33%). Filter obvious junk; users can report a place as closed. Closures were not checked |
 | Focus | Charging places first, with reports and alerts. The building power map supports them, because svitlolviv.org already maps power |
 
+## Phase 3 (agreed 2026-12-13)
+| Area | Decision |
+|---|---|
+| Power reports | «є світло» or «немає», by tapping a building or from a saved line (from where you stand) |
+| Being there | Phone within 300 m; the server checks the position and discards it |
+| Lone report | Visible to all as «непідтверджено» with its age; the colour does not change |
+| Override | 2+ devices within 30 minutes; ends after 1 hour or at the next scheduled switch |
+| Unknown buildings | 5+ people reporting one as powered turn it green (details in phase-3-plan.md) |
+| Conflicts | Each device's newest report is one vote; a tie keeps the schedule, labelled disputed |
+| Saved-line reports | Stored at the line's house nearest the reporter, although the feed then shows roughly where they are (kept 2026-12-14; a random house was offered) |
+| Sockets | «розетки працюють / не працюють»: one report is enough, shown with its time, lasts 3 hours. Replaces a separate generator mark |
+| Nearest list | «працюють» counts as powered; «не працюють» drops the place |
+| Zoomed-out zones | Stay on the schedule; reports recolour buildings and places only |
+| Add a place | Name, category (with «інше») and map point; shown at once as «додано користувачем»; deleted by command |
+| Fakes | Anonymous device ID and per-device and per-IP limits; no CAPTCHA or accounts |
+| Connection | Sending needs one; others' reports refresh every minute |
+| Beta | 7 testers across Lviv, on the finished product after Phases 3 and 4 and deploy |
+
 ## Abuse protection for MVP
 Rate limits, expiring reports, no stored location history.

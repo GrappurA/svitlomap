@@ -1,26 +1,18 @@
 // Pure choice and order of the places to charge at.
 import {
-  type MapPlace, placeState, type PlaceCategory, type PowerState,
+  type MapPlace, placeReportState, type ReportedPlace, type ReportFeed,
   type ScheduleGroups, type Status,
 } from "@svitlomap/shared";
 import { kyivMoment, openState } from "./opening-hours.ts";
 
 export const NEAREST_LIMIT = 30;
 
-export const CATEGORY_NAMES: Record<PlaceCategory, string> = {
-  cafe: "Кафе",
-  restaurant: "Ресторан",
-  fast_food: "Фастфуд",
-  bar: "Бар",
-  library: "Бібліотека",
-};
-
 const ORDER: Record<Status, number> = { green: 0, grey: 1, yellow: 2, red: 3 };
 
 export interface NearPlace {
   place: MapPlace;
   meters: number;
-  state: PowerState;
+  state: ReportedPlace;
   hoursUnknown: boolean;
 }
 
@@ -40,20 +32,25 @@ export function formatDistance(meters: number): string {
   return `${(meters / 1000).toFixed(1).replace(".", ",")} км`;
 }
 
-/** Places not known to be closed, ordered green, grey, yellow, red, then by distance. */
+/**
+ * Places not known to be closed and without broken sockets, ordered green, grey, yellow, red
+ * (reports included), then by distance.
+ */
 export function rankNearest(
-  places: readonly MapPlace[], origin: Coordinates, groups: ScheduleGroups | null, now: Date,
-  limit = NEAREST_LIMIT,
+  places: readonly MapPlace[], origin: Coordinates, groups: ScheduleGroups | null,
+  feed: ReportFeed, now: Date, limit = NEAREST_LIMIT,
 ): NearPlace[] {
   const moment = kyivMoment(now);
   const found: NearPlace[] = [];
   for (const place of places) {
     const open = openState(place.openingHours, moment);
     if (open === "closed") continue;
+    const state = placeReportState(place, groups, feed, now);
+    if (state.socket?.value === "off") continue;
     found.push({
       place,
       meters: distanceMeters(origin, place),
-      state: placeState(place.subqueues, place.generator, groups, now),
+      state,
       hoursUnknown: open === "unknown",
     });
   }

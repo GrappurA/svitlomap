@@ -16,4 +16,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/running.md](docs/running.md): setup, import and local run commands
 - [docs/phase-2-plan.md](docs/phase-2-plan.md): Phase 2 rules, screens and steps
 - [docs/redesign-plan.md](docs/redesign-plan.md): round 5 look and block zones
+- [docs/phase-3-plan.md](docs/phase-3-plan.md): reports and added places
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

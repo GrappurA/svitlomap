@@ -21,7 +21,7 @@ export function setup() {
     const response = await send(path, init, now);
     return { status: response.status, body: (await response.json()) as any };
   };
-  return { sqlite, call, send };
+  return { db, sqlite, call, send };
 }
 
 export function setupSchedule() {

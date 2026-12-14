@@ -1,11 +1,13 @@
 import { placeState } from "@svitlomap/shared";
 import { useState } from "react";
-import type { Groups } from "../../app/contracts.ts";
+import type { Groups, SendReport } from "../../app/contracts.ts";
+import { ReportButtons } from "../../app/ReportButtons.tsx";
+import { LINE_NOT_FOUND } from "../../app/report-text.ts";
 import { STATUS_COLORS, statusLabel } from "../../app/status-style.ts";
 import { nextOutage, outagesText, type SavedLine } from "./line-model.ts";
 
 export function LineCard(props: {
-  line: SavedLine; groups: Groups; now: Date; onRemove(): void;
+  line: SavedLine; groups: Groups; now: Date; onReport: SendReport; onRemove(): void;
 }) {
   const { line, groups, now } = props;
   const [confirming, setConfirming] = useState(false);
@@ -32,6 +34,11 @@ export function LineCard(props: {
           Сьогодні, підчерга {subqueue}: {outagesText(groups?.[subqueue] ?? null)}
         </div>
       ))}
+      <ReportButtons
+        question="Ви зараз там? Що зі світлом?" onText="є світло" offText="немає"
+        notFound={LINE_NOT_FOUND}
+        onSend={(value) => props.onReport(value, { type: "line", subqueues: line.subqueues })}
+      />
       <div className="line-buttons">
         {confirming ? (
           <>

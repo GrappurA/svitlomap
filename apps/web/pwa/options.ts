@@ -28,7 +28,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   workbox: {
     clientsClaim: true, // the first visit is controlled at once, so the basemap gets cached
     // Every entry gets a revision (or a hashed name), so a new build or import replaces it.
-    // /api/* is not cached: the app keeps the last schedule itself.
+    // /api/* is never cached or served by the service worker (no route matches it, and it is
+    // kept out of the navigation fallback): the app keeps the last schedule and reports itself.
     globPatterns: [
       "**/*.{html,js,mjs,css,svg,png,woff2}",
       "data/{buildings.geojson,places.json,streets.json,zones.geojson}",

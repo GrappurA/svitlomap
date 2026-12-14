@@ -65,7 +65,11 @@ export function placeState(
   now: Date,
 ): PowerState {
   if (generator) return { status: "green", until: null };
-  const states = subqueueStates(subqueues, groups, now);
+  return worstState(subqueueStates(subqueues, groups, now));
+}
+
+/** The worst of several states; grey when there is none. */
+export function worstState(states: readonly PowerState[]): PowerState {
   if (!states.length) return UNKNOWN;
   return states.reduce((worst, state) => {
     const diff = SEVERITY[state.status] - SEVERITY[worst.status];

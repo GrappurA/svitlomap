@@ -1,26 +1,36 @@
 import type { Env } from "../env.ts";
 import { getAddress } from "../routes/address.ts";
-import { getPlaces } from "../routes/places.ts";
+import { getPlaces, postPlace } from "../routes/places.ts";
+import { getReports, postReport } from "../routes/reports.ts";
 import { getSchedule } from "../routes/schedule.ts";
 import { getStreets } from "../routes/streets.ts";
 import { error } from "./responses.ts";
 
-type Route = (params: URLSearchParams, env: Env, now: Date) => Promise<Response>;
+type GetRoute = (params: URLSearchParams, env: Env, now: Date) => Promise<Response>;
+type PostRoute = (request: Request, env: Env, now: Date) => Promise<Response>;
+interface Route { GET?: GetRoute; POST?: PostRoute }
 
 const ROUTES = new Map<string, Route>([
-  ["/api/streets", getStreets],
-  ["/api/address", getAddress],
-  ["/api/places", getPlaces],
-  ["/api/schedule", getSchedule],
+  ["/api/streets", { GET: getStreets }],
+  ["/api/address", { GET: getAddress }],
+  ["/api/places", { GET: getPlaces, POST: postPlace }],
+  ["/api/schedule", { GET: getSchedule }],
+  ["/api/reports", { GET: getReports, POST: postReport }],
 ]);
+
+function allowed(route: Route): string {
+  return Object.keys(route).join(", ");
+}
 
 export async function handleRequest(request: Request, env: Env, now: Date): Promise<Response> {
   const url = new URL(request.url);
   const route = ROUTES.get(url.pathname);
   if (!route) return error(404, "not found");
-  if (request.method !== "GET") return error(405, "method not allowed", { allow: "GET" });
   try {
-    return await route(url.searchParams, env, now);
+    // Only the path is ever logged: query strings and bodies may hold positions.
+    if (request.method === "GET" && route.GET) return await route.GET(url.searchParams, env, now);
+    if (request.method === "POST" && route.POST) return await route.POST(request, env, now);
+    return error(405, "method not allowed", { allow: allowed(route) });
   } catch (cause) {
     console.error(url.pathname, cause);
     return error(500, "internal error");

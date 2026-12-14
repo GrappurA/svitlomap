@@ -16,3 +16,6 @@ export function fadeOut(value: number): ExpressionSpecification {
 export function fadeIn(value: number): ExpressionSpecification {
   return ["interpolate", ["linear"], ["zoom"], FADE_START, 0, FADE_END, value];
 }
+
+/** Buildings can be tapped from here, half-way through the fade; below it zones are tapped through. */
+export const BUILDING_TAP_ZOOM = (FADE_START + FADE_END) / 2;

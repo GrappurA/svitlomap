@@ -9,7 +9,8 @@
   "scripts": {
     "test": "vitest run",
     "test:py": "python -m unittest discover -s scripts/import -p \"test_*.py\" -t scripts/import",
-    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
+    "places": "node scripts/admin/user-places.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261210.1",

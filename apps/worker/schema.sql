@@ -43,3 +43,50 @@ CREATE TABLE IF NOT EXISTS fetch_state (
   last_success_at TEXT,
   last_error TEXT
 );
+
+-- Nearest-house lookups for reports. Dropped with houses above, so re-created after each import.
+CREATE INDEX IF NOT EXISTS houses_position ON houses (lat, lon);
+
+-- Phase 3. IF NOT EXISTS: re-running this file re-imports the tables above and keeps these.
+-- Times are ISO 8601 UTC, so text order is time order. The cron job deletes rows after 24 hours.
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,       -- "power" or "socket"
+  value TEXT NOT NULL,      -- "on" or "off"
+  subqueue TEXT,            -- power: NULL for a building with no subqueue
+  building_id INTEGER,      -- power: NULL when sent from a saved line
+  lat REAL NOT NULL,        -- the building's or place's position, never the phone's
+  lon REAL NOT NULL,
+  place_id TEXT,            -- socket only
+  device_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS reports_kind_time ON reports (kind, created_at);
+CREATE INDEX IF NOT EXISTS reports_device ON reports (device_hash, created_at);
+
+CREATE TABLE IF NOT EXISTS user_places (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,   -- PlaceCategory
+  lat REAL NOT NULL,
+  lon REAL NOT NULL,
+  subqueues TEXT NOT NULL,  -- JSON array of Subqueue, empty when unknown
+  device_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+-- One row per accepted write, per hashed device and per hashed IP.
+CREATE TABLE IF NOT EXISTS rate_hits (
+  key TEXT NOT NULL,
+  action TEXT NOT NULL,     -- "report" or "place"
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rate_hits_key ON rate_hits (key, action, created_at);
+CREATE INDEX IF NOT EXISTS rate_hits_time ON rate_hits (created_at);
+
+-- A random salt per Kyiv day for hashing IPs; deleted with old data, so old hashes cannot be redone.
+CREATE TABLE IF NOT EXISTS ip_salts (
+  day TEXT PRIMARY KEY,     -- YYYY-MM-DD
+  salt TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);

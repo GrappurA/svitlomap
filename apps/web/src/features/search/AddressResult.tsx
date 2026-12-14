@@ -1,25 +1,29 @@
-import { type AddressAnswer, placeState } from "@svitlomap/shared";
+import type { AddressAnswer } from "@svitlomap/shared";
 import type { AddressSearchProps } from "../../app/contracts.ts";
-import { STATUS_COLORS, statusLabel } from "../../app/status-style.ts";
+import { placeReason, placeStatusLabel } from "../../app/report-text.ts";
+import { STATUS_COLORS } from "../../app/status-style.ts";
+import { addressState } from "./address-status.ts";
 import { addressLabel, answerPoint, outagesText } from "./address-text.ts";
 
-type Props = Pick<AddressSearchProps, "groups" | "now" | "onNearby" | "onSave"> & {
+type Props = Pick<AddressSearchProps, "groups" | "feed" | "now" | "onNearby" | "onSave"> & {
   answer: AddressAnswer;
 };
 
-/** Status comes from the schedule held by the app, not from the outages in the answer. */
-export function AddressResult({ answer, groups, now, onNearby, onSave }: Props) {
+/** Status comes from the schedule and reports held by the app, not the answer's outages. */
+export function AddressResult({ answer, groups, feed, now, onNearby, onSave }: Props) {
   const subqueues = answer.subqueues.map((item) => item.subqueue);
   const label = addressLabel(answer.street, answer.house);
   const point = answerPoint(answer);
-  const state = placeState(subqueues, false, groups, now);
+  const state = addressState(point, subqueues, groups, feed, now);
+  const reason = placeReason(state, now);
   return (
     <div className="search-result">
       <h3>{label}</h3>
       <p className="search-status">
         <span className="dot" style={{ background: STATUS_COLORS[state.status] }} />
-        {statusLabel(state)}
+        {placeStatusLabel(state)}
       </p>
+      {reason && <p className="search-reason">{reason}</p>}
       {subqueues.map((subqueue) => (
         <p key={subqueue}>
           <strong>Підчерга {subqueue}</strong>: {outagesText(groups?.[subqueue] ?? null)}

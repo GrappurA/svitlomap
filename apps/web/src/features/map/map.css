@@ -39,7 +39,7 @@
   font-size: 20px;
 }
 .place-popup { display: flex; flex-direction: column; gap: 2px; font-size: 14px; padding-right: 18px; }
-.place-popup-name { font-size: 15px; }
+.place-popup-name { font-size: 15px; overflow-wrap: anywhere; }
 .place-popup-category, .place-popup-hours { color: var(--muted); font-size: 13px; }
 .place-popup-status { display: flex; align-items: center; }
 .place-popup-route {
@@ -53,3 +53,11 @@
   .map-view a.place-popup-route { transition: none; }
   .map-view a.place-popup-route:active { transform: none; }
 }
+
+/* Why a place or building has its colour, when reports play a part. */
+.place-popup-reason { color: var(--muted); font-size: 13px; }
+.building-popup-row { display: flex; flex-direction: column; }
+.building-popup-search { margin-top: 8px; background: var(--yellow); border-color: var(--yellow); }
+/* A status that wraps keeps its dot on the first line. */
+.building-popup .place-popup-status { align-items: flex-start; }
+.building-popup .place-popup-status .dot { flex: none; margin-top: 6px; }

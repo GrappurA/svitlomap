@@ -1,9 +1,13 @@
 import type { Point } from "../../app/contracts.ts";
-import { STATUS_COLORS, statusLabel } from "../../app/status-style.ts";
-import { CATEGORY_NAMES, formatDistance, type NearPlace, routeUrl } from "./nearest.ts";
+import { CATEGORY_NAMES, USER_PLACE_MARK } from "../../app/place-labels.ts";
+import { placeReason, placeStatusLabel } from "../../app/report-text.ts";
+import { STATUS_COLORS } from "../../app/status-style.ts";
+import { formatDistance, type NearPlace, routeUrl } from "./nearest.ts";
 
-export function PlaceItem({ item, onShow }: { item: NearPlace; onShow(point: Point): void }) {
+export function PlaceItem(props: { item: NearPlace; now: Date; onShow(point: Point): void }) {
+  const { item, now, onShow } = props;
   const { place, meters, state, hoursUnknown } = item;
+  const reason = placeReason(state, now);
   return (
     <li className="place-item">
       <div className="place-title">
@@ -12,13 +16,15 @@ export function PlaceItem({ item, onShow }: { item: NearPlace; onShow(point: Poi
       </div>
       <div className="place-meta">
         {CATEGORY_NAMES[place.category]}
+        {place.source === "user" && ` · ${USER_PLACE_MARK}`}
         {hoursUnknown && " · години невідомі"}
       </div>
       <div>
         <span className="dot" style={{ background: STATUS_COLORS[state.status] }} />
-        {statusLabel(state)}
+        {placeStatusLabel(state)}
         {place.generator && " · генератор"}
       </div>
+      {reason && <div className="place-meta">{reason}</div>}
       <div className="place-buttons">
         <a className="press" href={routeUrl(place)} target="_blank" rel="noreferrer">Маршрут</a>
         <button onClick={() => onShow({ lat: place.lat, lon: place.lon })}>На карті</button>

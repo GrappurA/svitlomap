@@ -1,0 +1,4 @@
+.add-place { display: flex; flex-direction: column; gap: 8px; }
+.add-place input, .add-place select { width: 100%; }
+.add-place-note { margin: 0; color: var(--muted); font-size: 14px; }
+.add-place-problem { margin: 0; color: var(--danger); font-size: 14px; }

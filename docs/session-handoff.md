@@ -1,9 +1,42 @@
 # Session handoff
 
-**Phase 1 is committed; Phase 2 is built on top and uncommitted (2026-12-13).**
-Both are on branch `phase-1`, not merged into `main`, not pushed (no remote). See the last section.
+**Phases 1 and 2 and the redesign are committed and merged into `main` (2026-12-13).**
+Not pushed (no remote). Phase 3 is committed on `phase-3`. Older sections below that say
+"uncommitted" or "not merged" are history.
 
-## Redesign (done, on branch `redesign`, not merged)
+## Phase 3 (plan approved 2026-12-13, built, committed on `phase-3`, not merged)
+Plan: [phase-3-plan.md](phase-3-plan.md); product rules: [decisions.md](decisions.md).
+- Step 0 done: contracts, settings and pure rules in `packages/shared/src/report-*.ts` and
+  `geo.ts`; `PlaceCategory` has "other", `Place.source` has "user". 227 tests, type check pass.
+- Step 2 done (Opus subagent): `GET`/`POST /api/reports`, limits, cleanup (`src/cron.ts`), new
+  tables. New CREATE statements were applied to the local D1. `POST /api/places` is step 5: add
+  rate action "place", ids like `user:<uuid>`. Limit checks can be slightly exceeded by parallel
+  requests (accepted for the beta).
+- Step 1 done (Opus subagent): `useReportOverrides(map, feed, groups, now)` in
+  `features/map/use-report-overrides.ts`, not yet wired in. Checked in headless Edge at 375px
+  with a made-up feed; not on a phone. Cost with many reports on a slow phone: up to ~140 ms.
+- Changed after step 1: an override ends when its second report turns 60 minutes old, not the
+  newest (the plan said both; the stricter one was kept).
+- Step 3 done (Opus subagent): report feed and sending in `apps/web/src/state/`, texts in
+  `app/report-text.ts`, building popup, lone rings, places use reports. 329 tests pass; checked
+  in headless Edge at 375px against the local Worker.
+- Step 4 done (Sonnet subagent): socket buttons in the place popup, reporting from a saved line,
+  reports in the nearest list and address results. 336 tests pass; checked in headless Edge.
+  No socket buttons on nearest-list items (too cluttered).
+- Step 5 done (Sonnet subagent): `POST /api/places`, «+ Додати місце» inside «Де зарядитись»,
+  `npm run places` to list and delete ([running.md](running.md)). 391 tests pass. Choices to
+  confirm: 15 places a day per IP; allowed area is the import box (includes some suburbs).
+- Step 6 done: Opus review and two-profile check passed. Fixed: IPv6 limited per /64, no salt
+  write on refused requests, "unknown" reports cannot recolour a building with subqueues, one set
+  of category names. Accepted: per-IP caps reset at Kyiv midnight; refused writes are not counted.
+  A saved-line report publishes the house nearest the reporter: the user kept this (2026-12-14).
+- Step 7 passed (user, 2026-12-14): phone test over a temporary tunnel; ports 8787 and 8788
+  are no longer listening. Left in the local D1: one "power off" row in `reports` (id 1), no
+  user places. Next: merge `phase-3` into `main`.
+- The other session's old tunnel and servers were stopped.
+- Known gap: a switch at midnight that only yesterday's schedule shows does not drop older reports.
+
+## Redesign (done, merged into `main`)
 Plan approved 2026-12-13: [redesign-plan.md](redesign-plan.md). Phase 2 is committed on `phase-1`
 (the "uncommitted" notes below are old).
 - Step 1 passed: 2659 blocks, 1029 with matched buildings; at 60%, 7% of those stay uncoloured.
@@ -51,18 +84,15 @@ polygons to the grid so narrow pieces stay valid. `data/out/zones.geojson` is re
 
 ## Phase 2 (plan approved 2026-12-13)
 Rules and steps are in [phase-2-plan.md](phase-2-plan.md). User's decisions beyond the plan:
-- A super-small beta may use LOE data; write to LOE if testers report it works well.
-- The plan assumes the beta waits for Phases 3 and 4 (not explicitly confirmed).
+- An ultra-small beta runs on LOE data before LOE is asked, to learn whether it is worth their
+  time (confirmed 2026-12-13). Write to LOE if testers report it works well.
+- The beta waits for the finished product: 7 testers across Lviv (confirmed 2026-12-13).
 
 All steps are done, uncommitted unless `git log` says otherwise. Checked in the browser at phone size: map, popups,
 address search, nearest list, saved lines, opening with the server stopped.
 - The web app must be built (`npm run build -w @svitlomap/web`) before the Worker will start.
-- Open with the user: sweet shops with possible seating were dropped ("Пампулі", "Майстерня
-  Пончиків Львів", "Лігумінка"). Bring any back?
-
-## Redesign phone test (running since 2026-12-13, result pending)
-`wrangler dev` (preview "worker") → GET-only filter `gate.mjs` on 8788 (session scratchpad) →
-quick `cloudflared` tunnel. Stop all three after the test.
+- Sweet shops with possible seating ("Пампулі", "Майстерня Пончиків Львів", "Лігумінка") stay
+  dropped (user, 2026-12-13).
 
 ## Phone test (step 7): passed 2026-12-13
 The user reports everything worked on their phone. Tunnel, filter and local server are stopped.

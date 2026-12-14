@@ -9,6 +9,7 @@ import {
 import { placeFeatures, routeUrl, statusKey } from "../src/features/map/place-info.ts";
 import { BAND, hexToRgb, stripePixels } from "../src/features/map/stripe-image.ts";
 
+const NO_REPORTS = { power: [], sockets: [], places: [] };
 const at = (time: string) => new Date(`2026-12-13T${time}:00+02:00`);
 
 function allGreen(): SubqueueStatuses {
@@ -112,12 +113,23 @@ describe("places", () => {
   it("carries status and sort key, and the key changes only with colour", () => {
     const groups = Object.fromEntries(SUBQUEUES.map((s) => [s, []])) as unknown as ScheduleGroups;
     groups["1.1"] = [{ from: "14:00", to: "17:00" }];
-    const before = placeFeatures([place], groups, at("12:00"));
+    const before = placeFeatures([place], groups, NO_REPORTS, at("12:00"));
     expect(before.features[0]!.properties).toEqual({ id: "a", s: "green", k: 3 });
-    expect(statusKey(placeFeatures([place], groups, at("12:30")))).toBe(statusKey(before));
-    expect(placeFeatures([place], groups, at("15:00")).features[0]!.properties.s).toBe("red");
-    expect(placeFeatures([{ ...place, generator: true }], null, at("15:00")).features[0]!.properties.s)
+    expect(statusKey(placeFeatures([place], groups, NO_REPORTS, at("12:30")))).toBe(statusKey(before));
+    expect(placeFeatures([place], groups, NO_REPORTS, at("15:00")).features[0]!.properties.s).toBe("red");
+    expect(placeFeatures([{ ...place, generator: true }], null, NO_REPORTS, at("15:00")).features[0]!.properties.s)
       .toBe("green");
+  });
+
+  it("turns red when sockets are reported off, and green when on", () => {
+    const groups = Object.fromEntries(SUBQUEUES.map((s) => [s, []])) as unknown as ScheduleGroups;
+    const now = at("12:00");
+    const socket = (value: "on" | "off") => ({
+      power: [], places: [],
+      sockets: [{ placeId: "a", value, at: new Date(now.getTime() - 60_000).toISOString() }],
+    });
+    expect(placeFeatures([place], groups, socket("off"), now).features[0]!.properties.s).toBe("red");
+    expect(placeFeatures([place], null, socket("on"), now).features[0]!.properties.s).toBe("green");
   });
 
   it("links to walking directions", () => {

@@ -1,4 +1,4 @@
-import { type MapPlace, type ScheduleGroups, SUBQUEUES } from "@svitlomap/shared";
+import { type MapPlace, type ReportFeed, type ScheduleGroups, SUBQUEUES } from "@svitlomap/shared";
 import { describe, expect, it } from "vitest";
 import { formatDistance, rankNearest } from "../src/features/places/nearest.ts";
 import { kyivMoment, openState, parseOpeningHours } from "../src/features/places/opening-hours.ts";
@@ -57,6 +57,8 @@ const place = (id: string, lat: number, extra: Partial<MapPlace> = {}): MapPlace
   subqueues: ["1.1"], generator: false, ...extra,
 });
 
+const EMPTY: ReportFeed = { power: [], sockets: [], places: [] };
+
 describe("rankNearest", () => {
   const now = new Date("2026-12-14T12:00:00+02:00");
   const origin = { lat: 49.8, lon: 24 };
@@ -70,12 +72,12 @@ describe("rankNearest", () => {
       place("near-green", 49.801, { openingHours: "24/7" }),
       place("closed", 49.8, { openingHours: "Mo-Su 18:00-20:00" }),
     ];
-    const result = rankNearest(places, origin, groups, now);
+    const result = rankNearest(places, origin, groups, EMPTY, now);
     expect(result.map((item) => item.place.id))
       .toEqual(["near-green", "far-green", "grey", "yellow", "red"]);
     expect(result[0]!.hoursUnknown).toBe(false);
     expect(result[1]!.hoursUnknown).toBe(true);
-    expect(rankNearest(places, origin, groups, now, 2)).toHaveLength(2);
+    expect(rankNearest(places, origin, groups, EMPTY, now, 2)).toHaveLength(2);
   });
 
   it("formats distances", () => {

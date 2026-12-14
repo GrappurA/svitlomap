@@ -1,3 +1,5 @@
+import type { ReportError } from "@svitlomap/shared";
+
 /** Seconds a browser may reuse an answer. The schedule changes; the lists only on import. */
 export const MAX_AGE = { schedule: 60, address: 300, lists: 3600 } as const;
 
@@ -13,4 +15,14 @@ export function json(data: unknown, status = 200, headers: Record<string, string
 
 export function error(status: number, message: string, headers: Record<string, string> = {}): Response {
   return json({ error: message }, status, { ...NO_STORE, ...headers });
+}
+
+const REPORT_ERROR_STATUS = {
+  bad_request: 400, too_far: 403, not_found: 404, too_large: 413, outside_area: 422,
+  rate_limited: 429,
+} as const satisfies Record<ReportError, number>;
+
+/** A refused POST: {error: ReportError}. */
+export function refuse(code: ReportError): Response {
+  return json({ error: code }, REPORT_ERROR_STATUS[code], NO_STORE);
 }

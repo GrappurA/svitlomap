@@ -1,0 +1,7 @@
+.report { margin-top: 8px; }
+.report-ask { font-weight: 700; }
+.report-buttons { display: flex; gap: 8px; margin-top: 4px; }
+.report-buttons button { flex: 1; padding: 8px 10px; }
+.report-buttons.stacked { flex-direction: column; }
+.report-message { margin-top: 4px; font-size: 13px; }
+.report-message.problem { color: var(--danger); }

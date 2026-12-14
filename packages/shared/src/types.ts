@@ -4,7 +4,7 @@ export type StreetType =
   | "вулиця" | "проспект" | "площа" | "провулок" | "бульвар"
   | "узвіз" | "шосе" | "тупик" | "алея" | "дорога" | "проїзд";
 
-export type PlaceCategory = "cafe" | "restaurant" | "fast_food" | "bar" | "library";
+export type PlaceCategory = "cafe" | "restaurant" | "fast_food" | "bar" | "library" | "other";
 
 /** Kyiv wall-clock times, "HH:MM". An outage ending at midnight has to: "24:00". */
 export interface Outage { from: string; to: string }
@@ -36,7 +36,7 @@ export interface Place {
   lat: number;
   lon: number;
   openingHours: string | null;
-  source: "osm" | "overture";
+  source: "osm" | "overture" | "user";
 }
 
 /** Entry of the static /data/places.json. */
