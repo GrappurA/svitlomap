@@ -1,10 +1,35 @@
 # Session handoff
 
-**Phases 1 to 4 and the redesign are committed and merged into `main` (2026-12-14).**
-Not pushed (no remote), not deployed. Older sections below that say
-"uncommitted" or "not merged" are history.
+**Everything is on `main` and pushed to GitHub (`GrappurA/svitlomap`, 2026-12-14), including
+the zone fixes below.** The live site does not have the zone fixes yet. Older sections that say
+"uncommitted", "not merged" or "not pushed" are history.
 
-## Zone fixes (2026-12-14, branch `zone-fixes`, committed locally, not pushed)
+## Undone (2026-12-14)
+Needs the user's PC (import data, Cloudflare login; the cloud session cannot reach either):
+1. Rebuild zones: `./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py`. Check the
+   printed `zones.geojson` size (was 0.3 to 0.7 MB; 30 m house ground may grow it) and the look.
+2. Build and deploy: `npm run build -w @svitlomap/web`, then `npx wrangler deploy` in
+   `apps/worker`. House suggestions need the new `/api/houses` route live.
+3. Push contact: `npx wrangler secret put VAPID_SUBJECT` = `mailto:nburov06@gmail.com`.
+
+Not checked:
+4. Phase 5 step 7: the user's phone test of the live site, then the invite text.
+5. The new buttons, house suggestions and zones on a real phone and real data.
+6. Live: sending reports, adding places, alerts, CPU time; offline start; slow first visit.
+
+Decisions for the user:
+7. Address: rename the Cloudflare account subdomain (free) or a custom domain. Do it before
+   inviting testers: saved lines, alerts and the offline cache are tied to the address.
+8. More houses: Overture has no Lviv addresses; the city open data portal
+   (opendata.city-adm.lviv.ua) is not checked. Option: give unaddressed buildings their
+   neighbours' shared subqueue, shown as an estimate. Not built.
+9. Zones do not follow user reports (only buildings do). Left out.
+10. False returns: one person with two device IDs can alert subscribers within 300 m (Phase 4).
+11. LOE's permission for reuse: ask before going public.
+
+Known gap: a midnight switch shown only in yesterday's schedule does not drop older reports.
+
+## Zone fixes (2026-12-14, merged into `main`, pushed)
 - Push subject default is `mailto:nburov06@gmail.com`; the live secret still needs
   `npx wrangler secret put VAPID_SUBJECT` (user).
 - `zones/split.py` `split_blocks`: ground within 30 m of each house, holes under 0.3 ha filled.
