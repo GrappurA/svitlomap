@@ -46,7 +46,7 @@ Later, only if reports pass about 200 an hour: answer 304 when the feed has not 
 
 Done here, no subagents: each step is one or two modules. Deploy only after a separate go-ahead.
 
-## Result (live 2026-12-15, Worker version `c2528a0c`, commit `b6c1e08`)
+## Result (live 2026-12-15, Worker version `60ea38c3`, commits `b6c1e08`, `dd653a0`)
 - Cache: own header `x-kept-max-age`; the app fetches both with `no-cache`.
 - Map work at the caps: places 776 -> 68 ms, rings 130 -> 62 ms; today's load 17 -> 5 ms (desktop).
   New `packages/shared/src/report-index.ts` groups reports once per list: never change a report
