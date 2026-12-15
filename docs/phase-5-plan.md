@@ -3,7 +3,7 @@
 Done when friends use the app during a real outage.
 
 ## Decisions
-- Address: free `workers.dev`. Anyone with the link can open it; search engines are asked not to
+- Address: free `workers.dev` (replaced by <https://svitlomap.online> on 2026-12-15). Anyone with the link can open it; search engines are asked not to
   index it.
 - Feedback: a form in the app (added by the user at approval), read by command.
 - The two-device-ID false alert is accepted for the beta.

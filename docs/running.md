@@ -97,7 +97,9 @@ only its CREATE statements (from "Phase 5" in `schema.sql`).
     npm run feedback -- delete <id> [--remote]
 
 ## Deploy (Cloudflare)
-Live at <https://svitlomap.<account>.workers.dev>. Build first, then publish from `apps/worker`:
+Live at <https://svitlomap.online> (custom domain; `workers.dev` is off, see
+[custom-domain-plan.md](custom-domain-plan.md)). Never deploy with unfinished work in the tree.
+Build first, then publish from `apps/worker`:
 
     npm run build -w @svitlomap/web
     npx wrangler deploy

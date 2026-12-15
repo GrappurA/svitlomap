@@ -21,4 +21,6 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/phase-5-plan.md](docs/phase-5-plan.md): deploy and beta
 - [docs/round-6-plan.md](docs/round-6-plan.md): more houses, road strips, read limits
 - [docs/schedule-alerts-plan.md](docs/schedule-alerts-plan.md): tomorrow on saved lines, schedule pushes
+- [docs/custom-domain-plan.md](docs/custom-domain-plan.md): move to svitlomap.online (done)
+- [docs/update-button-plan.md](docs/update-button-plan.md): "new version" button
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

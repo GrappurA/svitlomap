@@ -1,15 +1,54 @@
 # Session handoff
 
-**Everything is on `main` (GitHub `GrappurA/svitlomap`) and live (2026-12-14, Worker version
-`425f865a`), including the zone fixes.** Older sections that say "uncommitted", "not merged"
+**Live since 2026-12-15: Worker version `2cc4d085`, the same code as branch `schedule-alerts`,
+which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update button).
+It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## Tomorrow's schedule (draft plan, 2026-12-14, not approved)
-[tomorrow-plan.md](tomorrow-plan.md): show LOE's next-day schedule on saved lines («Сьогодні |
-Завтра») and push it to devices with alerts on. The cron already stores tomorrow; nothing reads it.
-Waiting on the user's answers to the open questions in the plan. Nothing built.
+## Update button (built 2026-12-15, live, `d4f68a6` on `schedule-alerts`, not pushed)
+[update-button-plan.md](update-button-plan.md): a small «Оновити застосунок» button on the home
+screen when a new version is waiting (`state/app-update.ts`, `app/register-sw.ts`,
+`app/UpdateButton.tsx`). Tests and a build-to-build check in headless Edge pass; not tried on a
+real phone. Deployed as version `2cc4d085` from a clean worktree of `d4f68a6` plus the domain
+`wrangler.toml` and the four small-fix files (all committed since). Live files match the build, `/api/schedule` answers. People first see the button at the
+next deploy, once they have fully closed and reopened the app to get this version.
 
-## Schedule alerts (plan approved 2026-12-15, building on branch `schedule-alerts`)
+## Custom domain (done 2026-12-15)
+Live at <https://svitlomap.online> (Worker version `e60dd029`, see "Small fixes" below); `workers.dev` is off. Checks passed:
+[custom-domain-plan.md](custom-domain-plan.md). "Always Use HTTPS" is on (http:// gives 301 to https, checked 2026-12-15). Left: the user's www redirect rule. Deployed from a clean worktree in the session scratchpad.
+Caution: another session has unfinished schedule-alert work in this folder; deploy only from a clean tree.
+
+## Small fixes: outside tap, http (approved, done and live 2026-12-15)
+User report: (1) a tap outside a form should close it, e.g. street search; (2) "Місцезнаходження
+доступне лише ... HTTPS або localhost" shows up (the user was on http://svitlomap.online).
+Found: "Мої лінії" and "Де зарядитись" already close on a tap outside (`sheet-backdrop`).
+Address search ("Адреса") and "Про застосунок" have no backdrop. Cause of (2): http:// is served
+with 200, no redirect, so the browser blocks location.
+1. Add the same `sheet-backdrop` (tap closes) to `AddressSearch.tsx` and `AboutSheet.tsx`.
+   Not to "Нове місце": there a tap on the map picks the point, so it must reach the map.
+2. User, dashboard: SSL/TLS > Edge Certificates > Always Use HTTPS (the real fix for 2).
+3. Backup in code: a short script at the top of `apps/web/index.html` that reloads the page on
+   https when it was opened on http and the host is not localhost. Covers old links and caches.
+4. User-facing text: drop "або localhost" from `use-location.ts` (users don't know the word).
+5. Tests and build; check in the Browser pane on the dev server.
+6. Deploy: the folder holds another session's unfinished schedule-alert work, so deploy only
+   from a clean worktree of the live commit plus these files (as for the custom domain).
+   User chose: deploy now.
+
+Result: steps 1, 3, 4, 5, 6 done. The redirect script skips localhost, `*.localhost` and bare IP
+addresses (a phone testing the dev server over the LAN). 534 tests pass and the typecheck is clean.
+Checked in the Browser pane on `wrangler dev` and on the live site: both sheets close on a tap on
+the map and stay open while you type; http://svitlomap.online moves to https. Deployed as version
+`e60dd029` from a clean worktree (live commit `ca329d8` + the four files + domain `wrangler.toml`).
+The four files are committed on `schedule-alerts`. Step 2 done by the user: http:// now gets a 301 from Cloudflare.
+
+## Seed import scheduled again (2026-12-15)
+The first job was stopped at about 22:20 UTC, before it ran. Restarted at the user's request: a
+background job in the Claude app on the user's PC runs both seeds at 00:02 UTC (addresses, then places
+only if addresses passes), from the scratchpad worktree. If the PC slept or the app closed, run them
+by hand (commands under Round 6 below).
+
+## Schedule alerts (built and live 2026-12-15, branch `schedule-alerts`, not merged or pushed)
 [schedule-alerts-plan.md](schedule-alerts-plan.md): «Сьогодні | Завтра» on saved lines, and
 pushes from LOE's schedule (tomorrow's schedule, a warning 20-30 min before an outage with its
 end time, today's schedule changed). Grilled with the user; the last round's recommendations
@@ -43,7 +82,7 @@ accepted without discussion. Branch `schedule-alerts` cut from `round-6`.
   Not checked: a real push arriving on a phone, tomorrow and change pushes outside quiet hours
   (covered by tests only). Local D1 tip: the edge cache keeps `/api/schedule` answers; check D1
   directly. Existing quirk: a hand-picked line shows «Підчерга 1.1» twice.
-- Seeds: loaded by the domain session's job. Not ours: `wrangler.toml` routes, custom-domain
+- Seeds: see "Seed import scheduled" above. Not ours: `wrangler.toml` routes, custom-domain
   docs and their handoff sections and CLAUDE.md link; keep them out of schedule-alerts commits.
   Since 2026-12-15 the site is live on svitlomap.online with `workers_dev = false`: keep the
   `routes` line and `workers_dev = false` at step 7. `docs/running.md` holds both sessions'
@@ -63,6 +102,25 @@ accepted without discussion. Branch `schedule-alerts` cut from `round-6`.
   origin per run (`push/vapid.ts`, cached on the per-run `Vapid`). Cap stays 30. Still check
   CPU time with `wrangler tail` on a busy run after deploy. 602 Vitest tests pass.
   Nothing committed yet.
+
+- Committed `292c81f` on `schedule-alerts` (not pushed). Step 7 prepared 2026-12-15: clean
+  worktree (detached at `292c81f`) in this session's scratchpad `deploy/`, plus the domain
+  `wrangler.toml` (routes, `workers_dev = false`), the four live small-fix files, and
+  `data/out` copied in (same as `apps/web/public/data`). 602 tests, type check, build and
+  `wrangler deploy --dry-run` pass there. To go live, from that worktree's `apps/worker`:
+  1. `npx wrangler d1 migrations apply svitlomap --remote` (rebuilds `alerts`, adds
+     `schedule_sent`; the live D1 has no `d1_migrations` table yet, wrangler creates it).
+  2. `npx wrangler deploy`. Then `wrangler tail` over one cron run (CPU, errors), and check
+     `/api/schedule` has `tomorrow`.
+  DONE 2026-12-15 22:4x UTC (user's go): migration applied live (both alerts kept), deployed
+  version `521c2fa8` on svitlomap.online (domain settings and the four small fixes included).
+  Live checks: `/api/schedule` has the `tomorrow` field (null: LOE had not posted the 16th),
+  new push-handler served, page 200. The 22:50 cron: outcome ok, CPU 10 ms, no logs or errors;
+  it stored today's baseline silently per phone (quiet hours). Watch: 10 ms CPU with no pushes
+  is at the free plan's allowance; watch a run that sends pushes (`wrangler tail`), and if it is
+  cut off, lower the cap or move to the paid plan. Not seen yet: a real schedule push on a
+  phone (first chances: the tomorrow push when LOE posts the 16th, a warning before an outage).
+  The deploy worktree was removed; `292c81f` is not pushed to GitHub.
 
 ## Round 6 (approved 2026-12-14; committed on branch `round-6`, deployed; seeds pending)
 [round-6-plan.md](round-6-plan.md): A more houses from the city address register (found on the
@@ -126,8 +184,7 @@ Not checked:
 3. Live: sending reports, adding places, alerts, CPU time; offline start; slow first visit.
 
 Decisions for the user:
-4. Address: rename the Cloudflare account subdomain (free) or a custom domain. Do it before
-   inviting testers: saved lines, alerts and the offline cache are tied to the address.
+4. Address: done, <https://svitlomap.online> (2026-12-15).
 5. More houses: Overture has no Lviv addresses; the city open data portal
    (opendata.city-adm.lviv.ua) is not checked. Option: give unaddressed buildings their
    neighbours' shared subqueue, shown as an estimate. Not built.
