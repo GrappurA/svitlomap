@@ -15,13 +15,12 @@ export interface Subscription { endpoint: string; p256dh: string; auth: string }
  */
 export type PushResult = "sent" | "gone" | "failed" | "refused";
 
-const RETURN_TTL_S = 2 * 60 * 60; // a return message is useless much later
 const TIMEOUT_MS = 10_000;
 
-/** `ttlS`: how long the push service may hold the message; return alerts use the default. */
+/** `ttlS`: how long the push service may hold the message. */
 export async function sendPush(
   fetcher: Fetcher, vapid: Vapid, subscription: Subscription, payload: unknown, now: Date,
-  ttlS = RETURN_TTL_S,
+  ttlS: number,
 ): Promise<PushResult> {
   // Checked again here, so a stored row can never make the Worker fetch any other URL.
   const endpoint = pushEndpoint(subscription.endpoint);

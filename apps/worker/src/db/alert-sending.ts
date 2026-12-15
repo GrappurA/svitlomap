@@ -57,9 +57,12 @@ export async function powerRowsIn(db: D1Database, box: Box, since: string): Prom
   return results;
 }
 
-export interface Claim {
+export interface ReturnClaimKey {
   deviceHash: string; lineId: string; subqueue: string;
   id: string;        // random, so a restore can tell its own claim from a later one
+}
+
+export interface Claim extends ReturnClaimKey {
   offAt: string;     // a message goes only if the last one is older than this
   latestOk: string;  // and not newer than this (one an hour)
   at: string;
@@ -88,7 +91,9 @@ export function claimStatement(db: D1Database, claim: Claim): D1PreparedStatemen
  * Undoes a claim whose push failed, so a later report retries: back to the previous time, or no
  * row if there was none. Does nothing once another claim has replaced it.
  */
-export function unclaimStatements(db: D1Database, claim: Claim): D1PreparedStatement[] {
+export function unclaimStatements(
+  db: D1Database, claim: ReturnClaimKey,
+): D1PreparedStatement[] {
   const key = "device_hash = ?1 AND line_id = ?2 AND subqueue = ?3 AND claim = ?4";
   const bind = [claim.deviceHash, claim.lineId, claim.subqueue, claim.id];
   return [

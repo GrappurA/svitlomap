@@ -4,15 +4,15 @@ import {
   isStale, kyivDate, REPORT_RULES, RETURN_RULES, type ScheduleGroups,
 } from "@svitlomap/shared";
 import {
-  type Claim, claimStatement, findAlertsIn, powerRowsIn, sentIn, unclaimStatements,
+  type Claim, claimStatement, findAlertsIn, powerRowsIn, sentIn,
 } from "../db/alert-sending.ts";
-import { deleteEndpointStatements } from "../db/alerts.ts";
 import { loadSchedule } from "../db/schedules.ts";
 import { tryLoad } from "../db/try-load.ts";
 import type { Env } from "../env.ts";
-import { type Fetcher, sendPush } from "../push/send.ts";
-import { sendAll } from "../push/send-all.ts";
-import { loadVapid } from "../push/vapid.ts";
+import type { PushJob } from "../push/job.ts";
+import { dispatchPushes } from "../push/queue.ts";
+import type { Fetcher } from "../push/send.ts";
+import { publicVapidKey } from "../push/vapid.ts";
 import { buildFeed } from "../reports/feed.ts";
 import type { PowerSpot } from "../reports/placement.ts";
 import { boxAroundAll, type Due, dueReturns, type NewSpot } from "./due.ts";
@@ -48,8 +48,7 @@ async function run(
   const fresh = spots.flatMap(({ lat, lon, subqueue }): NewSpot[] =>
     subqueue ? [{ lat, lon, subqueue }] : []);
   if (!fresh.length) return;
-  const vapid = await loadVapid(env);
-  if (!vapid) return;
+  if (!publicVapidKey(env)) return;
 
   // An alert is affected only within reach of the report; its reports within reach of it.
   const alertBox = boxAroundAll(fresh, REPORT_RULES.radiusM);
@@ -64,17 +63,15 @@ async function run(
   const reports = buildFeed({ power: rows, sockets: [], places: [] }).power;
   const claimed = await claimAll(db, dueReturns(alerts, fresh, reports, groups, sent, now), now);
 
-  const results = await sendAll(claimed, ({ alert, message }) =>
-    sendPush(fetcher, vapid, alert, message, now));
-  // A failed push does not use up the outage; a gone subscription loses all its alerts.
-  const failed = claimed.filter((_, index) => results[index] === "failed");
-  const gone = new Set(claimed.filter((_, index) => results[index] === "gone")
-    .map(({ alert }) => alert.endpoint));
-  const cleanup = [
-    ...failed.flatMap(({ claim }) => unclaimStatements(db, claim)),
-    ...[...gone].flatMap((endpoint) => deleteEndpointStatements(db, endpoint)),
-  ];
-  if (cleanup.length) await db.batch(cleanup);
+  await dispatchPushes(env, fetcher, claimed.map(({ alert, message, claim }): PushJob => ({
+    subscription: { endpoint: alert.endpoint, p256dh: alert.p256dh, auth: alert.auth },
+    payload: message,
+    expiresAt: now.getTime() + ALERT_TIMES.returnKeepMs,
+    claim: {
+      table: "return", id: claim.id, deviceHash: claim.deviceHash, lineId: claim.lineId,
+      subqueue: claim.subqueue,
+    },
+  })), now);
 }
 
 export async function notifyReturns(

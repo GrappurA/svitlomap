@@ -1,4 +1,4 @@
-# Plan: less CPU per scheduled run (draft 2026-12-15, waits for approval)
+# Plan: less CPU per scheduled run (approved 2026-12-15; both steps built, not deployed)
 
 **Why:** the free plan allows 10 ms CPU per run. A live run with no pushes used 13 ms (2026-12-15,
 18:00). Cloudflare forgives occasional overruns but stops a Worker that goes over consistently.
@@ -20,6 +20,16 @@ Pushes are claimed before they are sent, so a stopped run loses them.
 - Encryption has no single slow part to remove. The pushes have to be spread over more runs.
 - Not measured: the 8 database calls in each run, and Worker start-up.
 
+## Built 2026-12-15
+- Step 1, commit `24b720f`: planning takes about 15 ms for 500 phones here (was 78), 2-3 ms for 40.
+- Step 2, the commit after it: `push/job.ts`, `push/queue.ts` (grouping), `push/deliver.ts` (sending; the
+  plan called it `consume.ts`), `db/push-claims.ts`. A claim is cleared once its push is sent; that is
+  how a group delivered twice is skipped. Without the `PUSHES` binding, pushes go out at once (tests).
+- Checked: 682 tests; the Worker in local workerd with a simulated queue, fake push service and 12
+  phones: groups of 5, 5 and 2, and only the one failed push went again in the next run.
+- Not checked: live CPU of a planning run and of a group, and whether free queue runs get more than 10 ms.
+- Deploy order: step 1 alone, measure three runs; create the queue; step 2, measure a run with pushes.
+
 ## Steps
 **1. A lighter run.**
 - `kyivEpoch`: remember the offset per hour, and today's midnight once per run.
@@ -39,9 +49,9 @@ one request today.
 - A push past its end time is dropped. A failed one is unclaimed, as today, so a later run retries.
 - If putting pushes in the queue fails, their claims are undone.
 - A queue may deliver a group twice, so a phone could rarely get the same message again. The
-  consumer checks the claim first, which leaves only a stop in mid-group.
+  receiving side checks the claim first, which leaves only a stop in mid-group.
 - The group holds push addresses. They stay inside Cloudflare, as in the database, 24 hours at most.
-- New: `push/queue.ts` (groups, sending side), `push/consume.ts` (receiving side), the queue in
+- New: `push/queue.ts` (groups, sending side), `push/deliver.ts` (receiving side), the queue in
   `wrangler.toml`, tests for both. No database change.
 - Creating the queue on the account: `npx wrangler queues create svitlomap-pushes`.
 

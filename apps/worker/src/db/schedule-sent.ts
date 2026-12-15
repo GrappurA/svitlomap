@@ -3,17 +3,17 @@
 
 export type SentKind = "tomorrow" | "today" | "warning";
 
-export interface SentRow {
-  deviceHash: string; kind: SentKind; key: string; fingerprint: string; sentCount: number;
-}
+/** What names one record. */
+export interface SentKey { deviceHash: string; kind: SentKind; key: string }
+
+export interface SentRow extends SentKey { fingerprint: string; sentCount: number }
 
 /**
  * A write to one record. `expect` null inserts it and does nothing if it exists; otherwise it
  * updates it only while it still holds `expect`. Either way the statement returns a row only
  * when it wrote, so of two concurrent runs only one wins.
  */
-export interface SentWrite {
-  deviceHash: string; kind: SentKind; key: string; fingerprint: string; sentCount: number;
+export interface SentWrite extends SentRow {
   expect: { fingerprint: string; sentCount: number } | null;
 }
 
@@ -65,10 +65,10 @@ export function sentWriteStatement(
  * one gets its previous state back. Does nothing once another claim has replaced it.
  */
 export function unclaimSentStatements(
-  db: D1Database, write: SentWrite, claim: string,
+  db: D1Database, record: SentKey, claim: string,
 ): D1PreparedStatement[] {
   const key = "device_hash = ?1 AND kind = ?2 AND key = ?3 AND claim = ?4";
-  const bind = [write.deviceHash, write.kind, write.key, claim];
+  const bind = [record.deviceHash, record.kind, record.key, claim];
   return [
     db.prepare(`DELETE FROM schedule_sent WHERE ${key} AND prev_count IS NULL`).bind(...bind),
     db.prepare(

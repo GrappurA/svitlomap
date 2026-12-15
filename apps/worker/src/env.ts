@@ -1,3 +1,5 @@
+import type { PushGroup } from "./push/queue.ts";
+
 export interface Env {
   DB: D1Database;
   // Per-IP cap on API calls (wrangler.toml [[ratelimits]]). Absent in tests: no cap.
@@ -6,6 +8,8 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
+  // Pushes waiting to be sent (wrangler.toml [[queues]]). Absent in most tests: sent at once.
+  PUSHES?: Queue<PushGroup>;
   // Emails each review to the owner (feedback/notify.ts). Without both, reviews are only stored.
   EMAIL?: SendEmail;
   FEEDBACK_TO?: string; // a secret: the address must be verified in Cloudflare

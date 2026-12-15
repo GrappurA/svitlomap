@@ -111,6 +111,10 @@ Each review is also emailed to the owner once two things are set: the address is
 Cloudflare, and it is saved with `npx wrangler secret put FEEDBACK_TO` (in `apps/worker`).
 Without them reviews are only stored. See [feedback-email-plan.md](feedback-email-plan.md).
 
+## Push queue
+`wrangler dev` simulates the queue by itself. On a new Cloudflare account create it once, before the
+first deploy: `npx wrangler queues create svitlomap-pushes`.
+
 ## Deploy (Cloudflare)
 Live at <https://svitlomap.online> (custom domain; `workers.dev` is off, see
 [custom-domain-plan.md](custom-domain-plan.md)). Never deploy with unfinished work in the tree.

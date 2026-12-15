@@ -29,5 +29,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/obroshyne-plan.md](docs/obroshyne-plan.md): the village Оброшине (live)
 - [docs/install-guide-plan.md](docs/install-guide-plan.md): home screen install guide (live)
 - [docs/public-launch-plan.md](docs/public-launch-plan.md): Threads promotion (steps 1-4 live, free plan)
-- [docs/cron-cpu-plan.md](docs/cron-cpu-plan.md): less CPU per scheduled run (draft)
+- [docs/cron-cpu-plan.md](docs/cron-cpu-plan.md): less CPU per scheduled run, push queue (built)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

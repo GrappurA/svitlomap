@@ -36,7 +36,7 @@ describe("schedule pushes: failures", () => {
 
     api.replyWith(async () => new Response(null, { status: 201 }));
     expect(await api.run(kyiv("14:10"))).toHaveLength(1);
-    expect(api.sent("tomorrow")).toMatchObject([{ sent_count: 1, claim: expect.any(String) }]);
+    expect(api.sent("tomorrow")).toMatchObject([{ sent_count: 1, claim: null }]);
   });
 
   it("restores the earlier record when a change push fails", async () => {
@@ -119,12 +119,13 @@ describe("schedule pushes: limits", () => {
     expect(imported).not.toHaveBeenCalled();
   });
 
-  it("claims nothing when the push key cannot be read", async () => {
+  it("keeps no claim when the push key cannot be read, so a later run retries", async () => {
     const api = withTomorrow();
     const env = { ...api.env, VAPID_PRIVATE_KEY: "broken" };
     await sendSchedulePushes(api.db, api.fetch, env, AT);
     expect(api.fetch).not.toHaveBeenCalled();
-    expect(api.sent()).toEqual([]);
+    expect(api.sent("tomorrow")).toEqual([]);
+    expect(await api.run(kyiv("14:10"))).toHaveLength(1);
   });
 
   it("does nothing without push keys", async () => {

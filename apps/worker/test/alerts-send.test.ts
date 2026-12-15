@@ -28,7 +28,7 @@ describe("sending return alerts", () => {
     });
     expect(api.table("alert_sent")).toEqual([{
       device_hash: await hashDevice(THIRD), line_id: LINE.id, subqueue: "1.1",
-      sent_at: NOW.toISOString(), prev_sent_at: null, claim: expect.any(String),
+      sent_at: NOW.toISOString(), prev_sent_at: null, claim: null, // cleared once sent
     }]);
   });
 

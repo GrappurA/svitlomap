@@ -50,6 +50,7 @@
 | Area | Decision |
 |---|---|
 | Push cap | At most 30 schedule pushes per cron run (free plan: about 50 outgoing requests per run, 2 go to LOE); the rest go in later runs, and the sender logs when it hits the cap. Enough for the 7-tester beta; more users need the paid plan or a queue. 6 are sent at a time. **Launch stays on the free plan (user, 2026-12-15); at about 40 phones with alerts: paid plan, 500 a run, 2,500 saved alerts** |
+| Push queue | Pushes wait in a Cloudflare Queue and go out 5 per run, so the free plan's 10 ms CPU and 50 requests apply to each group, not to all. With it the cap is 150 a run ([cron-cpu-plan.md](cron-cpu-plan.md)). A rare double push is accepted |
 | One switch | «Сповіщати» covers return, tomorrow, warning and change pushes; no per-kind toggles |
 | Quiet hours | 23:00 to 07:00 Kyiv for tomorrow and change pushes (dropped, not delayed); warnings at any hour |
 

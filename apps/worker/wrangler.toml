@@ -20,6 +20,19 @@ binding = "DB"
 database_name = "svitlomap"
 database_id = "aa4f8d78-32b7-41b9-aef1-12ba4d7f1580"
 
+# Pushes waiting to be sent (src/push/queue.ts). One message is a group of 5 pushes, and each group
+# gets a run of its own. Create once: npx wrangler queues create svitlomap-pushes
+[[queues.producers]]
+binding = "PUSHES"
+queue = "svitlomap-pushes"
+
+[[queues.consumers]]
+queue = "svitlomap-pushes"
+max_batch_size = 1
+max_batch_timeout = 0
+max_retries = 3
+retry_delay = 30
+
 # Per-IP cap on /api/* (src/http/read-limit.ts), counted per Cloudflare location.
 [[ratelimits]]
 name = "READ_LIMIT"
