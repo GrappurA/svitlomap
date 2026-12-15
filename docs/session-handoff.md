@@ -6,6 +6,21 @@ button, UX round 7, review emails, performance, install guide).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## Public launch (plan approved 2026-12-15, steps 1-4 built, nothing committed or deployed)
+[public-launch-plan.md](public-launch-plan.md): the user wants to promote on Threads after the open
+beta. Plan: paid Cloudflare plan and higher alert caps, read limit, no refreshes in hidden tabs, link preview, Threads'
+browser, drop `noindex` last. User: no $5 plan until there are users; visits are not counted.
+Built 2026-12-15: caps 500 pushes a run and 2,500 alerts, 6 pushes at a time
+(`apps/worker/src/push/send-all.ts`), 600 calls a minute per IP, no refreshes while hidden
+(`apps/web/src/state/refresh-while-shown.ts`), preview tags in `index.html`, the picture
+`apps/web/public/share.png` (drawn by `node scripts/share-picture/make.mjs`, needs Edge or Chrome),
+Threads' browser in `platform.ts`. 662 tests, both type checks, build and a deploy dry run pass. In
+the Browser pane a hidden page made no calls for 70 s, then one of each when shown.
+**Do not deploy the code with the 500 and 2,500 caps on the free plan**: it allows 50 requests a run.
+The user approved the picture (2026-12-15). **Next: the user approves the free-plan change at the top of the
+plan** (caps back to 30 and 500, pay at about 40 phones with alerts); then commit, deploy on the user's go, measure CPU and duration of a run with pushes, and test the link from Threads on real
+phones. Step 5 (Google, beta wording) only at launch.
+
 ## Install guide (live 2026-12-15 as `7fa36642`, `441b624` on `ux-fixes`, not pushed)
 [install-guide-plan.md](install-guide-plan.md): «На головний екран» button and `/install`, with iPhone or
 Android steps by phone. Files: `features/install/`, `state/{platform,install-prompt,install-hint}.ts`,
@@ -249,7 +264,7 @@ Decisions for the user:
    neighbours' shared subqueue, shown as an estimate. Not built.
 6. Zones do not follow user reports (only buildings do). Left out.
 7. False returns: one person with two device IDs can alert subscribers within 300 m (Phase 4).
-8. LOE's permission for reuse: ask before going public.
+8. LOE's permission for reuse: closed, the user decided not to ask (2026-12-15).
 
 Known gap: a midnight switch shown only in yesterday's schedule does not drop older reports.
 
@@ -379,14 +394,14 @@ polygons to the grid so narrow pieces stay valid. `data/out/zones.geojson` is re
 - svitlolviv.org already maps power, so charging places lead ([decisions.md](decisions.md)).
 
 ## Not verified
-- LOE's permission for any reuse, including the PDF. Ask before going public.
+- LOE's permission for any reuse, including the PDF. The user decided not to ask (2026-12-15).
 - Several outage intervals on one line, and a published tomorrow schedule, never seen live.
 - Phase 2: the update-on-next-start behaviour and the location retry.
 
 ## Phase 2 (plan approved 2026-12-13)
 Rules and steps are in [phase-2-plan.md](phase-2-plan.md). User's decisions beyond the plan:
 - An ultra-small beta runs on LOE data before LOE is asked, to learn whether it is worth their
-  time (confirmed 2026-12-13). Write to LOE if testers report it works well.
+  time (confirmed 2026-12-13). Superseded 2026-12-15: LOE is not asked.
 - The beta waits for the finished product: 7 testers across Lviv (confirmed 2026-12-13).
 
 All steps are done, uncommitted unless `git log` says otherwise. Checked in the browser at phone size: map, popups,

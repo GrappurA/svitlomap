@@ -35,6 +35,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
       "**/*.{html,js,mjs,css,svg,png,woff2}",
       "data/{buildings.geojson,places.json,streets.json,zones.geojson}",
     ],
+    globIgnores: ["share.png"], // only for link previews; the app never shows it
     // buildings.geojson is about 6 MB.
     maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
     navigateFallback: "index.html",

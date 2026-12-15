@@ -37,6 +37,12 @@ describe("platform", () => {
     expect(read(SAFARI, { telegram: true }).inApp).toBe(true);
   });
 
+  it("spots Threads, which calls itself Barcelona", () => {
+    expect(read(`${IPHONE} Mobile/15E148 Barcelona 400.0`)).toMatchObject({ os: "ios", inApp: true });
+    expect(read(`${SAFARI} Barcelona 400.0`)).toMatchObject({ os: "ios", inApp: true });
+    expect(read(`${CHROME} Barcelona 400.0`)).toMatchObject({ os: "android", inApp: true });
+  });
+
   it("never takes the installed app for a built-in browser", () => {
     expect(read(`${IPHONE} Mobile/15E148`, { installed: true }))
       .toEqual({ os: "ios", installed: true, inApp: false });

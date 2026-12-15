@@ -28,4 +28,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/feedback-email-plan.md](docs/feedback-email-plan.md): reviews to Gmail (live)
 - [docs/obroshyne-plan.md](docs/obroshyne-plan.md): the village Оброшине (live)
 - [docs/install-guide-plan.md](docs/install-guide-plan.md): home screen install guide (live)
+- [docs/public-launch-plan.md](docs/public-launch-plan.md): ready for Threads promotion (draft)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

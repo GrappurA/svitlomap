@@ -4,10 +4,17 @@ import { SCHEDULE_ALERTS } from "@svitlomap/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sendSchedulePushes } from "../src/alerts/schedule-push.ts";
 import { deleteOldData } from "../src/db/cleanup.ts";
+import { PUSHES_AT_ONCE } from "../src/push/send-all.ts";
 import { alertBody, ENDPOINT, LINE, outageThenReturn, THIRD } from "./setup-alerts.ts";
 import { groups, kyiv, off, setupSchedulePush, TODAY, TOMORROW } from "./setup-schedule-push.ts";
 
-afterEach(() => vi.restoreAllMocks());
+const rules: { pushesPerRun: number } = SCHEDULE_ALERTS;
+const CAP = rules.pushesPerRun;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  rules.pushesPerRun = CAP;
+});
 
 const AT = kyiv("14:00");
 
@@ -75,13 +82,28 @@ describe("schedule pushes: limits", () => {
     expect(await api.run(kyiv("14:10"))).toHaveLength(extra);
   });
 
+  it("reaches 500 phones in one run with the paid plan's cap, a few at a time", async () => {
+    rules.pushesPerRun = 500;
+    const api = withTomorrow(500);
+    let running = 0;
+    let most = 0;
+    api.replyWith(async () => {
+      most = Math.max(most, ++running);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      running--;
+      return new Response(null, { status: 201 });
+    });
+    expect(await api.run(AT)).toHaveLength(500);
+    expect(most).toBe(PUSHES_AT_ONCE);
+  });
+
   it("sends warnings first when over the cap", async () => {
     const api = withTomorrow(SCHEDULE_ALERTS.pushesPerRun);
     api.addLine("late", "W", ["2.1"], `${ENDPOINT}w`);
     api.store(TODAY, groups({ "2.1": [off("14:20", "15:00")] }), AT);
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const pushes = await api.run(AT);
-    // Pushes are encrypted in parallel, so the order they reach the service varies.
+    // A few pushes are encrypted at once, so the order they reach the service varies a little.
     expect(pushes).toHaveLength(SCHEDULE_ALERTS.pushesPerRun);
     expect(pushes).toContainEqual(expect.objectContaining({ type: "warning", lines: [expect.objectContaining({ lineId: "W" })] }));
   });

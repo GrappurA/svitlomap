@@ -64,7 +64,7 @@ export const ALERT_LIMITS = {
   linesPerDevice: 5,
   deviceWritesPerDay: 20,
   ipWritesPerDay: 60,
-  totalAlerts: 500,         // protects the free plan
-  pushesPerReport: 40,      // a Worker request may make 50 subrequests
+  totalAlerts: 500,         // free plan; 2,500 on the paid one (docs/public-launch-plan.md)
+  pushesPerReport: 40,      // a Worker request may make 50 subrequests (free plan)
   expiryMs: 30 * 24 * 60 * 60 * 1000,  // an alert the app has not sent again this long is deleted
 } as const;

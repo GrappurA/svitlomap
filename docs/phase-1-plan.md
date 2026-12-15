@@ -36,4 +36,4 @@ TypeScript.
 Map, reports, alerts, Telegram, deploy.
 
 ## Open risk
-LOE's permission for reuse is unknown. It does not block local work; ask LOE before going public.
+LOE's permission for reuse is unknown. It does not block local work; asking LOE was dropped 2026-12-15.

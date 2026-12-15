@@ -3,6 +3,7 @@
 // the map only recomputes for a real change.
 import type { ReportFeed } from "@svitlomap/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { refreshWhileShown } from "./refresh-while-shown.ts";
 import { EMPTY_FEED, feedKey, parseFeed } from "./report-feed.ts";
 import { readFeed, writeFeed } from "./report-feed-store.ts";
 
@@ -43,19 +44,7 @@ export function useReportFeed(): ReportFeedState {
   }, []);
 
   useEffect(() => {
-    const load = () => void refresh();
-    const shown = () => {
-      if (document.visibilityState === "visible") load();
-    };
-    load();
-    const timer = setInterval(load, REFRESH_MS);
-    window.addEventListener("online", load);
-    document.addEventListener("visibilitychange", shown);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener("online", load);
-      document.removeEventListener("visibilitychange", shown);
-    };
+    return refreshWhileShown(() => void refresh(), REFRESH_MS);
   }, [refresh]);
 
   return { feed, offline, refresh };

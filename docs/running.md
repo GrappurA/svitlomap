@@ -94,7 +94,7 @@ The Worker serves the built web app, so build it first (and again after an impor
 Fetch the schedule once: `/__scheduled?cron=*/10+*+*+*+*`. Then
 `/api/address?street=<id>&house=<n>` and `/api/houses?street=<id>` (house numbers for
 suggestions). Street search and places come from the static `/data/streets.json` and
-`/data/places.json`. Every `/api/*` call counts toward a cap of 120 a minute per IP (429 after);
+`/data/places.json`. Every `/api/*` call counts toward a cap of 600 a minute per IP (429 after);
 public GET answers are kept in the edge cache, keyed by the route's own parameters.
 
 ## Read feedback

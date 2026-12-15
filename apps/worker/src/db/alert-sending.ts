@@ -1,4 +1,5 @@
 // What sending return alerts reads, and the claim that makes each message go once.
+import { ALERT_LIMITS } from "@svitlomap/shared";
 import type { PowerRow } from "./reports.ts";
 
 export interface Box { minLat: number; maxLat: number; minLon: number; maxLon: number }
@@ -8,7 +9,6 @@ export interface AlertRow {
   endpoint: string; p256dh: string; auth: string;
 }
 
-const MAX_ALERTS = 500;
 const MAX_REPORTS = 2000;
 
 export async function findAlertsIn(db: D1Database, box: Box): Promise<AlertRow[]> {
@@ -18,7 +18,7 @@ export async function findAlertsIn(db: D1Database, box: Box): Promise<AlertRow[]
          p256dh, auth
        FROM alerts WHERE lat IS NOT NULL AND lon IS NOT NULL
          AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
-       LIMIT ${MAX_ALERTS}`,
+       LIMIT ${ALERT_LIMITS.totalAlerts}`,
     )
     .bind(box.minLat, box.maxLat, box.minLon, box.maxLon)
     .all<AlertRow>();

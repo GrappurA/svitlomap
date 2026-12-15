@@ -1,6 +1,7 @@
 // Per-IP cap on all API calls, through Cloudflare's rate limiting binding (no D1 cost).
 // Counted per Cloudflare location and approximate: enough to stop one script from using up
-// D1's free daily reads. The cap itself is set in wrangler.toml.
+// D1's free daily reads, while many phones behind one mobile operator's IP still fit. The cap
+// itself is set in wrangler.toml.
 import { ipNetwork } from "../reports/hash.ts";
 import { error, refuse } from "./responses.ts";
 

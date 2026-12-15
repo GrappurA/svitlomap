@@ -11,6 +11,7 @@ import { loadSchedule } from "../db/schedules.ts";
 import { tryLoad } from "../db/try-load.ts";
 import type { Env } from "../env.ts";
 import { type Fetcher, sendPush } from "../push/send.ts";
+import { sendAll } from "../push/send-all.ts";
 import { loadVapid } from "../push/vapid.ts";
 import { buildFeed } from "../reports/feed.ts";
 import type { PowerSpot } from "../reports/placement.ts";
@@ -63,8 +64,8 @@ async function run(
   const reports = buildFeed({ power: rows, sockets: [], places: [] }).power;
   const claimed = await claimAll(db, dueReturns(alerts, fresh, reports, groups, sent, now), now);
 
-  const results = await Promise.all(claimed.map(({ alert, message }) =>
-    sendPush(fetcher, vapid, alert, message, now)));
+  const results = await sendAll(claimed, ({ alert, message }) =>
+    sendPush(fetcher, vapid, alert, message, now));
   // A failed push does not use up the outage; a gone subscription loses all its alerts.
   const failed = claimed.filter((_, index) => results[index] === "failed");
   const gone = new Set(claimed.filter((_, index) => results[index] === "gone")

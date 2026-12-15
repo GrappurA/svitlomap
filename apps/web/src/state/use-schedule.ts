@@ -1,6 +1,7 @@
 import { kyivDate, type ScheduleAnswer } from "@svitlomap/shared";
 import { useEffect, useMemo, useState } from "react";
 import type { Groups } from "../app/contracts.ts";
+import { refreshWhileShown } from "./refresh-while-shown.ts";
 import { mergeAnswer, rollToDate, tomorrowGroups } from "./schedule-roll.ts";
 import { readSchedule, writeSchedule } from "./schedule-store.ts";
 
@@ -27,13 +28,10 @@ export function useSchedule(now: Date) {
         if (!cancelled) setOffline(true);
       }
     };
-    void load();
-    const timer = setInterval(load, REFRESH_MS);
-    window.addEventListener("online", load);
+    const stop = refreshWhileShown(() => void load(), REFRESH_MS);
     return () => {
       cancelled = true;
-      clearInterval(timer);
-      window.removeEventListener("online", load);
+      stop();
     };
   }, [date]);
 

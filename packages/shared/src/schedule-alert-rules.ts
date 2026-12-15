@@ -17,7 +17,7 @@ export const SCHEDULE_ALERTS = {
   firstTomorrowUntilMin: 30,  // but the first tomorrow push may still go out until 00:30
   tomorrowPerDate: 2,      // the first tomorrow push and one change
   todayChangedPerDay: 3,
-  pushesPerRun: 30,        // free plan: about 50 outgoing requests per cron run, 2 go to LOE
+  pushesPerRun: 30,        // free plan: 50 outgoing requests per run, 2 go to LOE; 500 on the paid one
   keepMs: 2 * 24 * 60 * 60 * 1000,  // sent records are kept this long
 } as const;
 

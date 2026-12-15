@@ -1,5 +1,5 @@
 // Every phone with alerts on, for schedule pushes: its lines and one push subscription.
-import type { LineSubqueues } from "@svitlomap/shared";
+import { ALERT_LIMITS, type LineSubqueues } from "@svitlomap/shared";
 import { alertSubqueues } from "../alerts/due.ts";
 import type { Subscription } from "../push/send.ts";
 
@@ -14,14 +14,12 @@ interface Row {
   auth: string;
 }
 
-const MAX_ALERTS = 500; // ALERT_LIMITS.totalAlerts
-
 /** Lines with a position or without: schedule pushes need only the subqueues. */
 export async function loadAlertDevices(db: D1Database): Promise<AlertDevice[]> {
   const { results } = await db
     .prepare(
       `SELECT device_hash AS deviceHash, line_id AS lineId, subqueues, endpoint, p256dh, auth
-       FROM alerts ORDER BY device_hash, confirmed_at DESC, line_id LIMIT ${MAX_ALERTS}`,
+       FROM alerts ORDER BY device_hash, confirmed_at DESC, line_id LIMIT ${ALERT_LIMITS.totalAlerts}`,
     )
     .all<Row>();
   const devices = new Map<string, AlertDevice>();

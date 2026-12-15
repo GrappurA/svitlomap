@@ -29,7 +29,8 @@ function osOf(ua: string, touchPoints: number): PhoneOs {
 
 function inAppBrowser(ua: string, os: PhoneOs): boolean {
   if (os === "other") return false;
-  if (/Instagram|FBAN|FBAV|FB_IAB|Telegram|Viber/.test(ua)) return true;
+  // Barcelona is Threads.
+  if (/Instagram|Barcelona|FBAN|FBAV|FB_IAB|Telegram|Viber/.test(ua)) return true;
   // Real iPhone browsers all name Safari; Android marks a page inside an app with "wv".
   return os === "ios" ? !ua.includes("Safari/") : /; wv\)/.test(ua);
 }

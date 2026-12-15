@@ -8,6 +8,7 @@ import {
 } from "../db/schedule-sent.ts";
 import type { Env } from "../env.ts";
 import { type Fetcher, sendPush } from "../push/send.ts";
+import { sendAll } from "../push/send-all.ts";
 import { loadVapid } from "../push/vapid.ts";
 import { loadScheduleDays } from "./schedule-days.ts";
 import { claimedMessage, type DevicePlan, type Planned, planDevice } from "./schedule-due.ts";
@@ -76,9 +77,9 @@ async function run(db: D1Database, fetcher: Fetcher, env: Env, now: Date): Promi
     const message = claimedMessage(planned, won);
     return message ? [{ planned, claim, won, message }] : [];
   });
-  const results = await Promise.all(sending.map(({ planned, message }) =>
+  const results = await sendAll(sending, ({ planned, message }) =>
     sendPush(fetcher, vapid, planned.device.subscription, message, now,
-      Math.max(60, (planned.expiresAt - now.getTime()) / 1000))));
+      Math.max(60, (planned.expiresAt - now.getTime()) / 1000)));
 
   // A failed push is retried by a later run; a gone subscription loses all its alerts.
   const cleanup = sending.flatMap(({ planned, claim, won }, index) => {

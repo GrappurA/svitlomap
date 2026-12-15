@@ -6,7 +6,7 @@ const LIFETIME_S = 12 * 60 * 60; // the RFC allows at most 24 hours
 
 /**
  * Loaded once per request or cron run. `headers` holds the signed header per push service
- * origin, so a run of many pushes signs once per service (CPU on the free plan).
+ * origin, so a run of many pushes signs once per service (CPU).
  */
 export interface Vapid {
   publicKey: string;

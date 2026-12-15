@@ -7,7 +7,7 @@ Done when friends use the app during a real outage.
   index it.
 - Feedback: a form in the app (added by the user at approval), read by command.
 - The two-device-ID false alert is accepted for the beta.
-- LOE is asked after the beta ([decisions.md](decisions.md), handoff).
+- LOE was to be asked after the beta; dropped 2026-12-15 ([decisions.md](decisions.md), handoff).
 - No read limits for 7 testers; write limits already exist.
 
 ## Steps

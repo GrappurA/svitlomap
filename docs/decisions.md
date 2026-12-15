@@ -13,6 +13,7 @@
 | Report reach | Same subqueue within about 300 m |
 | Alerts | Timer counts to the scheduled return, labelled expected; notify only on confirmed return |
 | Inputs | LOE schedule, in-app reports, own Telegram bot |
+| Asking LOE | Not done (user, 2026-12-15): their data is public. Accepted risk: no licence found, and they can change or block the schedule address |
 | Sensors | None bought |
 | Places | Open data plus "add a place"; users mark sockets and generators |
 | Google Maps | No scraping. Merge Overture/Foursquare if they add 20% or more over OSM |
@@ -48,7 +49,7 @@
 ## Schedule alerts (agreed 2026-12-15)
 | Area | Decision |
 |---|---|
-| Push cap | At most 30 schedule pushes per cron run (free plan: about 50 outgoing requests per run, 2 go to LOE); the rest go in later runs, and the sender logs when it hits the cap. Enough for the 7-tester beta; more users need the paid plan or a queue |
+| Push cap | At most 30 schedule pushes per cron run (free plan: about 50 outgoing requests per run, 2 go to LOE); the rest go in later runs, and the sender logs when it hits the cap. Enough for the 7-tester beta; more users need the paid plan or a queue. 6 are sent at a time. **Launch stays on the free plan (user, 2026-12-15); at about 40 phones with alerts: paid plan, 500 a run, 2,500 saved alerts** |
 | One switch | «Сповіщати» covers return, tomorrow, warning and change pushes; no per-kind toggles |
 | Quiet hours | 23:00 to 07:00 Kyiv for tomorrow and change pushes (dropped, not delayed); warnings at any hour |
 
