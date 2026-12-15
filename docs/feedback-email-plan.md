@@ -1,4 +1,4 @@
-# Reviews to Gmail (approved 2026-12-15; steps 2-4 built, not committed or deployed)
+# Reviews to Gmail (approved 2026-12-15; live; the Gmail check in step 6 is left)
 
 Goal: each review from «Відгук» also arrives in the owner's Gmail. Today it is only stored in D1
 (`feedback` table, 90 days) and read with `scripts/admin/feedback.ts list --remote`.
