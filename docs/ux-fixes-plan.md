@@ -1,6 +1,6 @@
 # UX fixes plan (round 7)
 
-Status: **approved by the user and built 2026-12-15 on branch `ux-fixes`. Not deployed; points 3 and 5
+Status: **approved by the user and built 2026-12-15 on branch `ux-fixes`. Live since 2026-12-15; points 3 and 5
 still need a try on a real iPhone and Android.**
 From the user's six points plus a phone screenshot of «Мої лінії». Web app only: no Worker or
 database changes.

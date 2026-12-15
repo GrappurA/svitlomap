@@ -1,11 +1,12 @@
 # Session handoff
 
-**Live since 2026-12-15: Worker version `2cc4d085`, the same code as branch `schedule-alerts`,
-which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update button).
+**Live since 2026-12-15: Worker version `afcd17e7`, the code of commit `5274d1a` on branch
+`ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
+button, UX round 7).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## UX fixes, round 7 (built 2026-12-15 on branch `ux-fixes`, not committed, not deployed)
+## UX fixes, round 7 (built and live 2026-12-15, `5274d1a` on `ux-fixes`, not pushed)
 [ux-fixes-plan.md](ux-fixes-plan.md): all six points are built. Web app only, so no migration.
 - Keyboard: `app/keyboard-inset.ts`, `app/use-keyboard.ts`, `sheet.css`.
 - Map: `features/map/credits-control.ts`, `press-hold.ts`, `use-map-hold.ts`.
@@ -14,7 +15,9 @@ or "not pushed" are history.
 
 Checked: tests, type check, build, and the Browser pane at 375 and 320 px with a faked keyboard
 and faked touches. **Not checked: a real iPhone or Android (keyboard, hold, vibration).**
-Next: commit, try on phones, then deploy from a clean tree when the user says so.
+Deployed as `afcd17e7` from a clean worktree; live files match the build, `/api/schedule` answers.
+To go back: `npx wrangler rollback 2cc4d085-719a-4699-b734-33d796ad1f7c` in `apps/worker`.
+Next: try the keyboard and the hold on a real iPhone and Android.
 
 ## Update button (built 2026-12-15, live, `d4f68a6` on `schedule-alerts`, not pushed)
 [update-button-plan.md](update-button-plan.md): a small «Оновити застосунок» button on the home
