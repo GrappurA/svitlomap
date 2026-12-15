@@ -21,6 +21,7 @@ day. The user turns on Workers Paid first; then `pushesPerRun` 500 and `totalAle
 the free limit is 10 ms. Cloudflare let it finish, but may stop a heavier run; pushes claimed before a
 stop are not retried. So 40 phones is not proven safe: measure a run with pushes (`npx wrangler tail
 svitlomap --format json`, `cpuTime` of the cron event), and pay at once if a cron run ends `exceededCpu`.
+**Plan waiting for approval: [cron-cpu-plan.md](cron-cpu-plan.md)** (lighter run, then pushes through a free queue).
 Count phones, from `apps/worker`: `npx wrangler d1 execute svitlomap --remote --command "SELECT COUNT(DISTINCT device_hash) FROM alerts"`.
 Next: the user tests the link from a Threads post on a real iPhone and Android (preview, guide, copy
 button). Step 5 (Google, beta wording) only when the user says the launch is on.

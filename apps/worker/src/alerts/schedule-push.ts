@@ -9,7 +9,7 @@ import {
 import type { Env } from "../env.ts";
 import { type Fetcher, sendPush } from "../push/send.ts";
 import { sendAll } from "../push/send-all.ts";
-import { loadVapid } from "../push/vapid.ts";
+import { loadVapid, publicVapidKey } from "../push/vapid.ts";
 import { loadScheduleDays } from "./schedule-days.ts";
 import { claimedMessage, type DevicePlan, type Planned, planDevice } from "./schedule-due.ts";
 
@@ -59,12 +59,15 @@ async function claimAll(
 }
 
 async function run(db: D1Database, fetcher: Fetcher, env: Env, now: Date): Promise<void> {
-  const vapid = await loadVapid(env);
-  if (!vapid) return;
+  if (!publicVapidKey(env)) return;
   const devices = await loadAlertDevices(db);
   if (!devices.length) return;
   const [days, sent] = await Promise.all([loadScheduleDays(db, now), loadSent(db)]);
   const { pushes, silent } = planAll(devices, sent, days, now);
+
+  // Most runs have nothing to send, so the key is read only for those that do.
+  const vapid = pushes.length ? await loadVapid(env) : null;
+  if (pushes.length && !vapid) return;
 
   const cap = SCHEDULE_ALERTS.pushesPerRun;
   if (pushes.length > cap) {
@@ -77,6 +80,7 @@ async function run(db: D1Database, fetcher: Fetcher, env: Env, now: Date): Promi
     const message = claimedMessage(planned, won);
     return message ? [{ planned, claim, won, message }] : [];
   });
+  if (!vapid || !sending.length) return;
   const results = await sendAll(sending, ({ planned, message }) =>
     sendPush(fetcher, vapid, planned.device.subscription, message, now,
       Math.max(60, (planned.expiresAt - now.getTime()) / 1000)));

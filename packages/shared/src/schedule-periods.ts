@@ -4,9 +4,10 @@ import type { Outage, Subqueue } from "./types.ts";
 
 export const DAY_MINUTES = 24 * 60;
 
+/** "HH:MM" to minutes. Without split or map: planning pushes calls it many times per phone. */
 export function toMinutes(time: string): number {
-  const [hours, mins] = time.split(":").map(Number) as [number, number];
-  return hours * 60 + mins;
+  const colon = time.indexOf(":");
+  return colon < 0 ? NaN : Number(time.slice(0, colon)) * 60 + Number(time.slice(colon + 1));
 }
 
 /** 0..1440 to "HH:MM"; 1440 is "24:00", as LOE writes an outage ending at midnight. */

@@ -108,6 +108,25 @@ describe("schedule pushes: limits", () => {
     expect(pushes).toContainEqual(expect.objectContaining({ type: "warning", lines: [expect.objectContaining({ lineId: "W" })] }));
   });
 
+  it("reads the push key only when there is something to send", async () => {
+    const api = withTomorrow();
+    const signed = vi.spyOn(crypto.subtle, "sign");
+    const imported = vi.spyOn(crypto.subtle, "importKey");
+    await api.run(AT);
+    expect(signed).toHaveBeenCalled();
+    imported.mockClear();
+    await sendSchedulePushes(api.db, api.fetch, api.env, kyiv("14:10"));
+    expect(imported).not.toHaveBeenCalled();
+  });
+
+  it("claims nothing when the push key cannot be read", async () => {
+    const api = withTomorrow();
+    const env = { ...api.env, VAPID_PRIVATE_KEY: "broken" };
+    await sendSchedulePushes(api.db, api.fetch, env, AT);
+    expect(api.fetch).not.toHaveBeenCalled();
+    expect(api.sent()).toEqual([]);
+  });
+
   it("does nothing without push keys", async () => {
     const api = withTomorrow();
     await sendSchedulePushes(api.db, api.fetch, { DB: api.db }, AT);

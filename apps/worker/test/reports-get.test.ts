@@ -62,6 +62,16 @@ describe("cron cleanup", () => {
     expect(sqlite.prepare("SELECT * FROM fetch_state").all()).toHaveLength(1);
   });
 
+  it("cleans up only in the first run of an hour", async () => {
+    const { db, table } = await filled(minutes(NOW, -25 * 60));
+    const fetcher = async () => Response.json({ rawHtml: "" });
+    await runCron({ DB: db }, fetcher, minutes(NOW, 10));
+    await runCron({ DB: db }, fetcher, minutes(NOW, 50));
+    expect(table("reports")).toHaveLength(1);
+    await runCron({ DB: db }, fetcher, new Date(minutes(NOW, 60).getTime() + 45_000));
+    expect(table("reports")).toEqual([]);
+  });
+
   it("cleans up even when the schedule update throws", async () => {
     const { db, table } = await filled(minutes(NOW, -25 * 60));
     const failing = {

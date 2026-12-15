@@ -33,11 +33,41 @@ const KYIV_WALL = new Intl.DateTimeFormat("en-US", {
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
 
-/** Kyiv's offset from UTC at an instant, in ms (2 or 3 hours). */
+const HOUR_MS = 60 * 60_000;
+const MAX_OFFSETS = 500;
+const offsets = new Map<number, number>();
+
+/**
+ * Kyiv's offset from UTC at an instant, in ms (2 or 3 hours). Clocks change only on a whole UTC
+ * hour, so one answer holds for the hour. Kept, because formatting a date is slow and planning
+ * pushes asks for every outage of every line.
+ */
 function kyivOffsetMs(epoch: number): number {
+  const hour = Math.floor(epoch / HOUR_MS);
+  let offset = offsets.get(hour);
+  if (offset === undefined) {
+    offset = formattedOffsetMs(hour * HOUR_MS);
+    if (offsets.size >= MAX_OFFSETS) offsets.clear();
+    offsets.set(hour, offset);
+  }
+  return offset;
+}
+
+function formattedOffsetMs(epoch: number): number {
   const parts = Object.fromEntries(KYIV_WALL.formatToParts(new Date(epoch)).map((p) => [p.type, p.value]));
   const wall = Date.UTC(+parts.year!, +parts.month! - 1, +parts.day!, +parts.hour!, +parts.minute!);
   return wall - (epoch - (epoch % 60_000));
+}
+
+let lastMidnight = { minute: NaN, wall: 0 };
+
+/** Today's Kyiv midnight as if it were UTC. The last answer is kept, like kyivMinutes. */
+function midnightWall(now: Date): number {
+  const minute = Math.floor(now.getTime() / 60_000);
+  if (minute !== lastMidnight.minute) {
+    lastMidnight = { minute, wall: Date.parse(`${kyivDate(now)}T00:00:00Z`) };
+  }
+  return lastMidnight.wall;
 }
 
 /**
@@ -45,8 +75,7 @@ function kyivOffsetMs(epoch: number): number {
  * Uses the offset in force at that minute, so daylight-saving nights come out right.
  */
 export function kyivEpoch(now: Date, minute: number): number {
-  const [year, month, day] = kyivDate(now).split("-").map(Number) as [number, number, number];
-  const wall = Date.UTC(year, month - 1, day) + minute * 60_000;
+  const wall = midnightWall(now) + minute * 60_000;
   return wall - kyivOffsetMs(wall - kyivOffsetMs(wall));
 }
 

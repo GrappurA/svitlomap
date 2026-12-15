@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   changedLines, changeExpiry, dueWarnings, isQuietHours, joinPeriods, kyivEpoch, linePeriods,
   periodsAfter, phonePeriods, type ScheduleGroups, SUBQUEUES,
@@ -46,6 +46,32 @@ describe("kyivEpoch", () => {
     const now = new Date(kyiv("13:30").getTime() + 45_000);
     expect(kyivEpoch(now, 14 * 60)).toBe(kyiv("14:00").getTime());
     expect(kyivEpoch(now, 1440 + 60)).toBe(kyiv("01:00", "2026-12-16").getTime());
+  });
+
+  it.each([
+    // The clock goes 03:00 to 04:00: 02:59 is UTC+2, 04:00 is UTC+3.
+    ["2026-03-28T10:00:00Z", 1440 + 179, "2026-03-29T00:59:00Z"],
+    ["2026-03-28T10:00:00Z", 1440 + 240, "2026-03-29T01:00:00Z"],
+    ["2026-03-29T10:00:00Z", 179, "2026-03-29T00:59:00Z"],
+    ["2026-03-29T10:00:00Z", 240, "2026-03-29T01:00:00Z"],
+    // The clock goes 04:00 back to 03:00: 02:59 is UTC+3, 04:00 is UTC+2.
+    ["2026-10-24T10:00:00Z", 1440 + 179, "2026-10-24T23:59:00Z"],
+    ["2026-10-24T10:00:00Z", 1440 + 240, "2026-10-25T02:00:00Z"],
+    ["2026-10-25T10:00:00Z", 179, "2026-10-24T23:59:00Z"],
+    ["2026-10-25T10:00:00Z", 240, "2026-10-25T02:00:00Z"],
+  ])("is right around clock changes: from %s, minute %i", (now, minute, expected) => {
+    expect(new Date(kyivEpoch(new Date(now), minute)).toISOString())
+      .toBe(new Date(expected).toISOString());
+  });
+
+  it("does not format a date again for the same moment and hours", () => {
+    const now = kyiv("13:30");
+    const all = () => Array.from({ length: 2880 }, (_, minute) => kyivEpoch(now, minute));
+    const first = all();
+    const formatted = vi.spyOn(Intl.DateTimeFormat.prototype, "formatToParts");
+    expect(all()).toEqual(first);
+    expect(formatted).not.toHaveBeenCalled();
+    formatted.mockRestore();
   });
 });
 
