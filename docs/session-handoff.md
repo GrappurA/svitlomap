@@ -30,6 +30,20 @@ Seen while deploying: a page opened in the seconds of the switch can be blank (o
 script already gone); a reload fixes it.
 To go back before this work: `npx wrangler rollback 6d9a0840-b072-47cc-ad7a-7df71c031287` in `apps/worker`.
 
+## Оброшине (built 2026-12-15 on branch `obroshyne`, not live, not merged)
+[obroshyne-plan.md](obroshyne-plan.md) has the result, what was not checked and the go-live
+commands. The branch starts at `21d373b` of `ux-fixes`, in the worktree
+`.claude/worktrees/obroshyne`, which also holds the new `data/` (gitignored, so only there).
+- Import: `common/villages.py`, `villages/`, `addresses/village.py`, `places/villages.py`,
+  `zones/village.py`. Lviv's output is identical to before.
+- App: `SERVICE_AREAS`; marking a house: `features/lines/{MarkHouse.tsx,mark-house.ts,
+  use-mark-house.ts}`, `setPointWithAlert` in `alert-controller.ts`, `app/LocateButton.tsx`.
+Next: the user's OK to go live (two village seeds, then deploy), then merge into `ux-fixes`.
+The main folder still has uncommitted copies of this work's first docs (`CLAUDE.md`,
+`data-sources.md`, this file, the plan): drop them before merging, the branch has newer ones.
+Also found: LOE's feed of outages happening now ([data-sources.md](data-sources.md)), a possible
+separate feature.
+
 ## UX fixes, round 7 (built and live 2026-12-15, `5274d1a` on `ux-fixes`, not pushed)
 [ux-fixes-plan.md](ux-fixes-plan.md): all six points are built. Web app only, so no migration.
 - Keyboard: `app/keyboard-inset.ts`, `app/use-keyboard.ts`, `sheet.css`.

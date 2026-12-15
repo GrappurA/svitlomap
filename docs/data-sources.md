@@ -43,8 +43,21 @@ No terms of use found (web search and poweron.loe.lviv.ua page text). `poweron.l
 `loe.lviv.ua` robots.txt disallow nothing. Absence of terms is not permission.
 
 ## Other LOE data
-poweron.loe.lviv.ua has a current-outage search (planned and emergency) by community, town and
-street. Candidate third source; endpoint not examined.
+poweron.loe.lviv.ua has a search of outages in the network right now, by community, town and street.
+- Endpoint, read from a browser 2026-12-15: `power-api.loe.lviv.ua/api/pw_accidents?page=1&otg.id=
+  &city.id=693&street.id=` (a blank id means any). Street, house numbers, start, expected return and
+  reason. Lviv had 10 records, the Оброшинська community (`otg.id=31`) 2, Оброшине (`city.id=781`) 0.
+- The three Lviv records read and both community ones were repairs. Not checked: breakdowns,
+  access from a Worker, request limits.
+- These outages are not in the hourly schedule, so the app does not know about them today.
+
+## Sources for Оброшине (checked 2026-12-15)
+- **LOE's PDF and live lookup disagree:** 4.1 against 4.2; 4.2 is right, see
+  [obroshyne-plan.md](obroshyne-plan.md). Lviv has streets like this too (Брюховицька, Беринди П.).
+- bezsvitla.com.ua and elc.pp.ua have village pages, but neither gives its підчерга or streets.
+  The first repeats LOE's schedule; the second was last updated in 2023.
+- The council's address register (data.loda.gov.ua, CC BY) has 73 entries for the whole community
+  and no coordinates, so it cannot place houses on the map.
 
 ## Address match with OpenStreetMap
 - 64,871 building outlines in the Lviv box; 30,179 (47%) have a street and house number.

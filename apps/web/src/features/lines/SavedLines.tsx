@@ -4,11 +4,12 @@ import { removeWithAlert } from "./alerts/alert-controller.ts";
 import { DaySwitch } from "./DaySwitch.tsx";
 import { LineCard } from "./LineCard.tsx";
 import { LineForm } from "./LineForm.tsx";
+import type { SavedLine } from "./line-model.ts";
 import { useLines } from "./use-lines.ts";
 import "./lines.css";
 
 /** The saved addresses; adding one takes the list's place: pick the address, then name it. */
-export function SavedLines(props: SavedLinesProps) {
+export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): void }) {
   const { groups, tomorrow, now, onReport, draft, onDraft, onClose } = props;
   // «Завтра» is only shown once it is published, whatever day was asked for.
   const day = tomorrow ? props.day : "today";
@@ -55,7 +56,8 @@ export function SavedLines(props: SavedLinesProps) {
           {lines.map((line) => (
             <LineCard
               key={line.id} line={line} groups={groups} tomorrow={tomorrow} day={day} now={now}
-              onReport={onReport} onRemove={() => void removeWithAlert(line.id)}
+              onReport={onReport} onMark={() => props.onMark(line)}
+              onRemove={() => void removeWithAlert(line.id)}
             />
           ))}
         </ul>

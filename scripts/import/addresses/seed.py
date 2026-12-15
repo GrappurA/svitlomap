@@ -1,5 +1,4 @@
 """SQL seed text for the streets and houses tables. Pure logic."""
-from addresses.catalog import street_id
 from common.address_key import house_key
 from common.sql import insert_statements
 
@@ -12,7 +11,7 @@ HOUSE_COLUMNS = ("street_id", "house", "house_key", "subqueue", "lat", "lon")
 
 def street_rows(streets):
     """streets: ordered list of catalog Streets."""
-    rows = [(street_id(s.key), s.name, s.key[0], s.search()) for s in streets]
+    rows = [(s.id, s.name, s.key[0], s.search()) for s in streets]
     assert len({row[0] for row in rows}) == len(rows), "street id collision"
     return rows
 
@@ -27,12 +26,17 @@ def house_rows(streets, points=None):
             assert house_key(entry["display"]) == key, entry["display"]
             lat, lon = points.get((street.key, key), (None, None))
             for subqueue in sorted(entry["subqueues"]):
-                rows.append((street_id(street.key), entry["display"], key, subqueue, lat, lon))
+                rows.append((street.id, entry["display"], key, subqueue, lat, lon))
     return rows
 
 
-def seed_sql(streets, points=None):
-    parts = [HEADER, "DELETE FROM houses;\n", "DELETE FROM streets;\n"]
-    parts += insert_statements("streets", STREET_COLUMNS, street_rows(streets))
-    parts += insert_statements("houses", HOUSE_COLUMNS, house_rows(streets, points))
+def insert_sql(streets, houses):
+    """INSERTs for streets and for house rows, as house_rows gives them."""
+    parts = list(insert_statements("streets", STREET_COLUMNS, street_rows(streets)))
+    parts += insert_statements("houses", HOUSE_COLUMNS, houses)
     return "".join(parts)
+
+
+def seed_sql(streets, points=None):
+    return (HEADER + "DELETE FROM houses;\nDELETE FROM streets;\n"
+            + insert_sql(streets, house_rows(streets, points)))

@@ -1,5 +1,6 @@
 """Address and building import: PDF rows + OSM buildings (+ the city address register, if saved
-as data/register.csv) -> D1 seed, building GeoJSON, streets.json, report.
+as data/register.csv) + the villages (data/villages) -> D1 seed, building GeoJSON, streets.json,
+report. data/seed/villages.sql holds the villages' rows alone, to load beside existing Lviv rows.
 
 Run from the project root:
     ./.venv/Scripts/python -I -X utf8 scripts/import/addresses/run.py [--reparse]
@@ -25,6 +26,8 @@ from addresses.search_file import search_streets  # noqa: E402
 from addresses.seed import seed_sql  # noqa: E402
 from addresses.streets import StreetMatcher, key_of  # noqa: E402
 from addresses.town import outside_lviv  # noqa: E402
+from addresses.village import build_villages, village_seed  # noqa: E402
+from common.villages import load_villages  # noqa: E402
 
 DATA = ROOT / "data"
 
@@ -69,6 +72,7 @@ def main(argv):
     rows, source = load_rows(DATA / "gpv.pdf", DATA / "gpv_rows.json", "--reparse" in argv)
     print(f"rows: {len(rows)} (from {source})")
     catalog = build_catalog(rows)
+    villages = build_villages(rows, load_villages(DATA))
     elements = read_json(DATA / "buildings.json")["elements"]
 
     outside = outside_lviv(elements)
@@ -105,11 +109,16 @@ def main(argv):
     seed_path.parent.mkdir(parents=True, exist_ok=True)
     points = house_points(register_matched)  # OSM-tagged buildings win where both place a house
     points.update(house_points(matched))
-    seed_path.write_text(seed_sql(catalog.ordered(), points), encoding="utf-8")
+    inserts, replace = village_seed(villages)
+    seed_path.write_text(seed_sql(catalog.ordered(), points) + inserts, encoding="utf-8")
+    village_path = DATA / "seed" / "villages.sql"
+    village_path.write_text(replace, encoding="utf-8")
     geojson_path = DATA / "out" / "buildings.geojson"
-    write_json(geojson_path, {"type": "FeatureCollection", "features": features})
+    everything = features + [f for village in villages for f in village.features]
+    write_json(geojson_path, {"type": "FeatureCollection", "features": everything})
     streets_path = DATA / "out" / "streets.json"
-    write_json(streets_path, search_streets(catalog.ordered()))
+    write_json(streets_path, search_streets(
+        catalog.ordered() + [s for village in villages for s in village.streets]))
 
     other_town = sum(
         1 for e in elements
@@ -122,7 +131,9 @@ def main(argv):
                         differing, extra))
     print(f"houses with coordinates: {len(points)} of {catalog.house_count()}")
     print(f"register: {len(register)} addresses; outlines coloured from it: {gained}")
-    written = (seed_path, geojson_path, streets_path)
+    for village in villages:
+        print(village.summary())
+    written = (seed_path, village_path, geojson_path, streets_path)
     print("wrote " + ", ".join(str(p.relative_to(ROOT)) for p in written))
 
 

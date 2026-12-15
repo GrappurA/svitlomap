@@ -2,10 +2,10 @@
 // outside the panel, so closing the panel does not lose a request in progress.
 import { fetchPushKey, postAlert, postAlertOff } from "../../../state/alert-api.ts";
 import { deviceId } from "../../../state/device-id.ts";
-import { getLines, removeSavedLine } from "../line-store.ts";
+import { getLines, removeSavedLine, setSavedPoint } from "../line-store.ts";
 import type { SavedLine } from "../line-model.ts";
 import { type AlertSteps, reconcile, type SyncNotice, turnOff, turnOn } from "./alert-actions.ts";
-import { type AlertRecords, alertState } from "./alert-model.ts";
+import { type AlertRecords, alertState, dueNow } from "./alert-model.ts";
 import { readRecords, writeRecords } from "./alert-storage.ts";
 import { ALERT_TEXTS, noticeText, offFailedText, PROBLEM_TEXTS } from "./alert-text.ts";
 import {
@@ -149,6 +149,20 @@ export function removeWithAlert(id: string): Promise<void> {
     const problem = alertState(readRecords(), id) === "off" ? null : await turnOff(id, steps);
     if (problem) say(id, `${ALERT_TEXTS.removeFailed} ${PROBLEM_TEXTS[problem]}`);
     else removeSavedLine(id);
+  });
+}
+
+/** Saves the house marked on the map; a line with alerts on is sent again at once, so the server
+ *  learns its position. */
+export function setPointWithAlert(id: string, point: { lat: number; lon: number }): void {
+  setSavedPoint(id, point);
+  if (alertState(readRecords(), id) === "off" && !busy.has(id)) return;
+  void forLine(id, async () => {
+    const records = readRecords();
+    const record = records[id];
+    if (!record) return;
+    steps.save({ ...records, [id]: dueNow(record, Date.now()) });
+    await runSync();
   });
 }
 

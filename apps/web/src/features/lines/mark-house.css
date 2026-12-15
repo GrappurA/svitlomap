@@ -1,0 +1,7 @@
+.mark-house p { margin: 6px 0 0; }
+/* «Де я» floats over the map, right above the panel. */
+.mark-house-locate {
+  position: absolute; right: 14px; left: 14px; bottom: calc(100% + 12px); pointer-events: none;
+  display: flex; align-items: flex-end; justify-content: flex-end; gap: 8px;
+}
+.mark-house-locate > * { pointer-events: auto; }

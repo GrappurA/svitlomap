@@ -23,7 +23,7 @@ const FOCUS_ZOOM = 16;
 
 export function MapView(props: MapViewProps) {
   const { places, groups, feed, now, onReport, origin, focus, highlight } = props;
-  const { onClearHighlight, onPickPoint, onPlacePoint } = props;
+  const { onClearHighlight, onPickPoint, onPlacePoint, onPickBuilding } = props;
   // Recomputed every tick, but the key only changes when some subqueue changes colour.
   const statuses = subqueueStatuses(groups, now);
   const statusesKey = JSON.stringify(statuses);
@@ -57,13 +57,13 @@ export function MapView(props: MapViewProps) {
   const building = selection?.kind === "building" ? selection.building : null;
   const buildingBody = useMapPopup(map, building, "270px", close);
 
-  const placing = onPlacePoint !== null;
+  const placing = onPlacePoint !== null || onPickBuilding !== null;
   const hold = (point: Point) => {
     onClearHighlight();
     searchFrom(point);
   };
   const held = useMapHold(map, placing ? null : hold);
-  useMapTap(map, held, setSelection, onClearHighlight, onPlacePoint);
+  useMapTap(map, held, setSelection, onClearHighlight, onPlacePoint, onPickBuilding);
   useEffect(() => {
     if (placing) close();
   }, [placing]);

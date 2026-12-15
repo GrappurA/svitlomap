@@ -20,4 +20,11 @@ describe("inServiceArea", () => {
     expect(inServiceArea({ lat: 50.45, lon: 30.52 })).toBe(false);
     expect(inServiceArea({ lat: 49.91, lon: 24.03 })).toBe(false);
   });
+
+  it("covers Оброшине, but not what lies between or beyond", () => {
+    expect(inServiceArea({ lat: 49.785, lon: 23.87 })).toBe(true);
+    expect(inServiceArea({ lat: 49.792, lon: 23.839 })).toBe(true);  // its small western part
+    expect(inServiceArea({ lat: 49.84, lon: 23.87 })).toBe(false);
+    expect(inServiceArea({ lat: 49.785, lon: 23.8 })).toBe(false);
+  });
 });

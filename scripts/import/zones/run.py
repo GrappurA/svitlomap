@@ -2,7 +2,7 @@
 
 Run from the project root, after the address import:
     ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py
-Reads data/roads.json (Overpass `out geom`) and data/out/buildings.geojson,
+Reads data/roads.json (Overpass `out geom`), data/villages and data/out/buildings.geojson,
 writes data/out/zones.geojson.
 """
 import json
@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "import"))  # -I leaves the import roo
 
 from shapely.geometry import Polygon  # noqa: E402
 
+from common.villages import load_villages  # noqa: E402
 from zones.absorb import absorb  # noqa: E402
 from zones.assign import block_totals  # noqa: E402
 from zones.borders import border_lines  # noqa: E402
@@ -22,6 +23,7 @@ from zones.output import area_features, border_features  # noqa: E402
 from zones.projection import Projection  # noqa: E402
 from zones.shares import THRESHOLD, winner  # noqa: E402
 from zones.split import REACH_M, split_blocks  # noqa: E402
+from zones.village import village_lines, zone_features  # noqa: E402
 
 DATA = ROOT / "data"
 
@@ -51,8 +53,11 @@ def matched_buildings(features, projection):
 def main():
     projection = Projection()
     blocks = city_blocks(road_lines(read_json(DATA / "roads.json")["elements"], projection))
-    buildings = matched_buildings(read_json(DATA / "out" / "buildings.geojson")["features"],
-                                  projection)
+    features = read_json(DATA / "out" / "buildings.geojson")["features"]
+    villages = load_villages(DATA)
+    village_ids = [{e["id"] for e in data["buildings"]} for _, data in villages]
+    in_village = set().union(*village_ids)
+    buildings = matched_buildings([f for f in features if f["id"] not in in_village], projection)
     totals, outside = block_totals(blocks, buildings)
     won = [winner(t) for t in totals]
     labels = absorb(blocks, totals, won)
@@ -61,8 +66,14 @@ def main():
 
     areas = area_features(pieces, piece_labels, projection)
     borders = border_features(border_lines(pieces, piece_labels), projection)
+    everything = areas + borders
+    for (village, data), ids in zip(villages, village_ids):
+        houses = matched_buildings([f for f in features if f["id"] in ids], projection)
+        added, left = zone_features(village_lines(data, projection), houses, projection)
+        everything += added
+        print(f"{village.name}: {len(added)} features, {left} buildings outside every block")
     path = DATA / "out" / "zones.geojson"
-    path.write_text(json.dumps({"type": "FeatureCollection", "features": areas + borders},
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": everything},
                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     with_buildings = sum(1 for t in totals if t)

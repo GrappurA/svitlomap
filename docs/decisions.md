@@ -60,5 +60,11 @@
 | Map credits | Only the ⓘ, closed at the start. OpenStreetMap's guidelines ask for visible credit: if anyone objects, add a small «© OpenStreetMap» beside it |
 | Підчерга by hand | Offered only when the address lookup cannot answer |
 
+## Оброшине (agreed 2026-12-15, [obroshyne-plan.md](obroshyne-plan.md))
+| Area | Decision |
+|---|---|
+| Підчерга | 4.2 for the whole village, every building included, although LOE's PDF says 4.1 |
+| Marking a house | A saved address with no house on the map can be given one: a single tap on a building, then «Так». The point on the open map is still set by holding |
+
 ## Abuse protection for MVP
 Rate limits, expiring reports, no stored location history.

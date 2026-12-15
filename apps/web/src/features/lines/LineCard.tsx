@@ -8,10 +8,11 @@ import { LINE_NOT_FOUND } from "../../app/report-text.ts";
 import { returnCountdown } from "../../app/return-countdown.ts";
 import { AlertSwitch, useAlerts } from "./alerts/AlertSwitch.tsx";
 import type { SavedLine } from "./line-model.ts";
+import { markButton } from "./mark-house.ts";
 
 export function LineCard(props: {
   line: SavedLine; groups: Groups; tomorrow: Groups; day: LinesDay; now: Date;
-  onReport: SendReport; onRemove(): void;
+  onReport: SendReport; onMark(): void; onRemove(): void;
 }) {
   const { line, groups, now, day } = props;
   const [confirming, setConfirming] = useState(false);
@@ -19,6 +20,7 @@ export function LineCard(props: {
   const countdown = returnCountdown(state, now, linePeriods(props.tomorrow, line.subqueues));
   const busy = useAlerts().busy.has(line.id);
   const today = day === "today";
+  const mark = markButton(line);
 
   return (
     <li className="line-card">
@@ -35,6 +37,11 @@ export function LineCard(props: {
         </div>
       ))}
       {today && <AlertSwitch line={line} />}
+      {today && mark && (
+        <div className="line-buttons">
+          <button disabled={busy} onClick={props.onMark}>{mark}</button>
+        </div>
+      )}
       {today && (
         <ReportButtons
           spot={`line:${line.id}`}

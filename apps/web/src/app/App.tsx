@@ -4,6 +4,8 @@ import { AboutSheet } from "../features/about/AboutSheet.tsx";
 import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
 import { homePoint } from "../features/lines/line-model.ts";
 import { getLines } from "../features/lines/line-store.ts";
+import { MarkHouse } from "../features/lines/MarkHouse.tsx";
+import { useMarkHouse } from "../features/lines/use-mark-house.ts";
 import { SavedLines } from "../features/lines/SavedLines.tsx";
 import { MapView } from "../features/map/MapView.tsx";
 import { NearestSheet } from "../features/places/NearestSheet.tsx";
@@ -20,11 +22,12 @@ import { HomeTop } from "./HomeTop.tsx";
 import { type LinesDay } from "./open-link.ts";
 import { useKeyboard } from "./use-keyboard.ts";
 import { startLinesDay, useOpenLinesMessage } from "./use-open-lines.ts";
+import { LocateButton } from "./LocateButton.tsx";
 import { MapButtons } from "./MapButtons.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 import { UpdateButton } from "./UpdateButton.tsx";
 
-type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about";
+type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about" | "mark";
 
 const NEW_PLACE = { point: null as Point | null, done: false };
 
@@ -46,7 +49,9 @@ export function App() {
   const [draft, setDraft] = useState<LineDraft | null>(null);
   const [linesRun, setLinesRun] = useState(0); // a new number starts the panel afresh
   const [newPlace, setNewPlace] = useState(NEW_PLACE);
+  const marking = useMarkHouse();
   const adding = panel === "add";
+  const markingNow = panel === "mark";
   // The ring of the new place stays after the form closes, until the next tap on the map.
   const close = () => {
     if (adding) setHighlight(newPlace.done ? newPlace.point : null);
@@ -109,9 +114,10 @@ export function App() {
       <MapView
         places={places} groups={groups} feed={reports.feed} now={now} onReport={sendReport}
         origin={origin} focus={focus}
-        highlight={adding ? newPlace.point : highlight}
+        highlight={adding ? newPlace.point : markingNow ? marking.mark.point : highlight}
         onClearHighlight={() => setHighlight(null)} onPickPoint={setOrigin}
         onPlacePoint={adding && !newPlace.done ? pickNewPlace : null}
+        onPickBuilding={markingNow ? marking.pick : null}
       />
       {panel === "nearby" && (
         <NearestSheet
@@ -141,7 +147,15 @@ export function App() {
           key={linesRun} groups={groups} tomorrow={tomorrow} day={linesDay} onDay={setLinesDay}
           now={now} onReport={sendReport} draft={draft} onDraft={setDraft}
           pickAddress={(start, onPick) => <DraftPicker start={start} onPick={onPick} />}
+          onMark={(line) => { marking.start(line); open("mark"); }}
           onClose={() => { setDraft(null); close(); }}
+        />
+      )}
+      {markingNow && (
+        <MarkHouse
+          marking={marking}
+          onClose={(saved) => { if (saved) setHighlight(saved); open("lines"); }}
+          locate={<LocateButton origin={origin} onLocated={moveOrigin} />}
         />
       )}
       {panel === "about" && <AboutSheet onClose={close} />}

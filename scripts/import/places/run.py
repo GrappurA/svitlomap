@@ -1,4 +1,5 @@
-"""Build data/seed/places.sql and data/out/places.json. Run from the project root,
+"""Build data/seed/places.sql and data/out/places.json, the villages' places included
+(data/seed/village_places.sql holds those alone). Run from the project root,
 after the address import (it writes the buildings used for subqueues):
 
 ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py
@@ -10,8 +11,10 @@ from pathlib import Path
 IMPORT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(IMPORT_ROOT))  # -I leaves it off the path
 
+from common.villages import load_villages  # noqa: E402
 from places import files, merge, osm, overture  # noqa: E402
 from places.locate import BuildingIndex, map_places  # noqa: E402
+from places.villages import clear_sql, village_places  # noqa: E402
 
 DATA = IMPORT_ROOT.parents[1] / "data"
 
@@ -21,7 +24,17 @@ def main():
     osm_places, skipped = osm.parse(elements)
     overture_places, junk = overture.parse(files.read_overture(DATA / "overture.parquet"))
     merged, duplicates = merge.merge(osm_places, overture_places)
+    in_villages = []
+    villages = load_villages(DATA)
+    for village, data in villages:
+        found, village_junk = village_places(data)
+        in_villages += found
+        junk += village_junk
+        print(f"{village.name}: {', '.join(p['name'] for p in found)}")
+    merged += in_villages
     files.write_seed(DATA / "seed" / "places.sql", merged)
+    files.write_seed(DATA / "seed" / "village_places.sql", in_villages,
+                     clear_sql([data["boundary"] for _, data in villages]))
     index = BuildingIndex(files.read_buildings(DATA / "out" / "buildings.geojson"))
     entries = map_places(merged, index)
     files.write_json(DATA / "out" / "places.json", entries)

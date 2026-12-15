@@ -1,6 +1,6 @@
 // Pure rules for an added place, used by the form and checked again by the Worker.
 import type { Point } from "./geo.ts";
-import { REPORT_RULES, SERVICE_AREA } from "./report-settings.ts";
+import { REPORT_RULES, SERVICE_AREAS } from "./report-settings.ts";
 import type { PlaceCategory } from "./types.ts";
 
 export const PLACE_CATEGORIES: readonly PlaceCategory[] =
@@ -18,6 +18,6 @@ export function cleanPlaceName(value: unknown): string | null {
 }
 
 export function inServiceArea({ lat, lon }: Point): boolean {
-  return lat >= SERVICE_AREA.minLat && lat <= SERVICE_AREA.maxLat &&
-    lon >= SERVICE_AREA.minLon && lon <= SERVICE_AREA.maxLon;
+  return SERVICE_AREAS.some((area) =>
+    lat >= area.minLat && lat <= area.maxLat && lon >= area.minLon && lon <= area.maxLon);
 }

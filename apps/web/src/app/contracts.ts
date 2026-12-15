@@ -8,6 +8,9 @@ import type {
 export type Groups = ScheduleAnswer["groups"];
 export interface Point { lat: number; lon: number }
 
+/** A building tapped on the map: its middle and what is known of its підчерга. */
+export interface PickedBuilding extends Point { subqueues: Subqueue[] }
+
 /** Why a report was not sent; each has a message in report-text.ts. */
 export type SendProblem =
   | ReportError | "offline" | "failed"
@@ -57,6 +60,8 @@ export interface MapViewProps {
   onPickPoint(point: Point): void; // press and hold, or «Шукати звідси» on a building
   /** While set, any tap only picks the point of a new place. */
   onPlacePoint: ((point: Point) => void) | null;
+  /** While set, a tap only picks a building; empty ground does nothing. */
+  onPickBuilding: ((building: PickedBuilding) => void) | null;
 }
 
 export interface NearestSheetProps {

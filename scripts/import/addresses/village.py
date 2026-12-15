@@ -1,0 +1,107 @@
+"""Streets, houses and outlines of the villages (common/villages.py). Pure logic.
+
+Most outlines there have no address, but every house LOE lists is on one subqueue, so each
+outline inside the boundary takes it. The Worker accepts a report only near a listed house with
+a position, and few village houses have one: rows with street_id 0, which no search can reach,
+put a position near every outline.
+"""
+from addresses.buildings import address_of, feature, match_building, ring_of
+from addresses.catalog import build_catalog
+from addresses.coords import DIGITS, house_points
+from addresses.seed import house_rows, insert_sql
+from addresses.streets import StreetMatcher, key_of
+from common.villages import ring_inside
+from places.dedupe import metres
+
+REPORT_STREET = 0
+REPORT_POINT_M = 25
+
+
+def listed_subqueue(catalog):
+    """The subqueue of every listed house. Stops if there are several: then an outline without
+    an address cannot be coloured, and the village needs another rule."""
+    found = {q for s in catalog.streets.values() for h in s.houses.values() for q in h["subqueues"]}
+    if len(found) != 1:
+        raise SystemExit(f"{catalog.village}: LOE lists subqueues {sorted(found)}, expected one. "
+                         "See docs/obroshyne-plan.md.")
+    return found.pop()
+
+
+def _middle(ring):
+    """Middle of the ring's box: the position the app sends for a tapped building."""
+    lons, lats = [p[0] for p in ring], [p[1] for p in ring]
+    return (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
+
+
+def report_points(rings, known):
+    """Extra (lat, lon) points so that each ring's middle has one within REPORT_POINT_M.
+
+    known: (lat, lon) of houses that already have a position.
+    """
+    held = [(lon, lat) for lat, lon in known]
+    added = []
+    for ring in rings:
+        middle = _middle(ring)
+        if any(metres(middle, other) <= REPORT_POINT_M for other in held):
+            continue
+        lon, lat = (round(value, DIGITS) for value in middle)
+        held.append((lon, lat))
+        added.append((lat, lon))
+    return added
+
+
+class VillageResult:
+    def __init__(self, village, catalog, printed, features, points, reports):
+        self.village = village
+        self.streets = catalog.ordered()
+        self.printed = printed    # the PDF's subqueue
+        self.features = features
+        self.points = points      # {(street key, house key): (lat, lon)}
+        self.reports = reports    # [(lat, lon)]
+
+    def summary(self):
+        houses = sum(len(s.houses) for s in self.streets)
+        return (f"{self.village.name}: {len(self.streets)} streets, {houses} houses "
+                f"({len(self.points)} with coordinates), {len(self.features)} outlines, "
+                f"{len(self.reports)} report points; subqueue {self.village.subqueue} "
+                f"(LOE's PDF says {self.printed}; check again with each new PDF)")
+
+
+def build_village(rows, village, data):
+    catalog = build_catalog(rows, village.name)
+    printed = listed_subqueue(catalog)
+    for street in catalog.streets.values():
+        for house in street.houses.values():
+            house["subqueues"] = {village.subqueue}
+
+    outlines = [(e, ring) for e in data["buildings"]
+                if (ring := ring_of(e)) and ring_inside(data["boundary"], ring)]
+    addresses = {e["id"]: address_of(e) for e, _ in outlines}
+    names = [name for s in catalog.streets.values() for name in s.names]
+    street_of = StreetMatcher(names).match_all(sorted({a[0] for a in addresses.values() if a}))
+    for osm_name, key in street_of.items():
+        if key:
+            catalog.streets[key].osm_words.update(key_of(osm_name)[1])
+    points = house_points([(match_building(addresses[e["id"]], street_of, catalog), e["id"], ring)
+                           for e, ring in outlines if addresses[e["id"]]])
+    features = [feature(e, [village.subqueue]) for e, _ in outlines]
+    reports = report_points([ring for _, ring in outlines], points.values())
+    return VillageResult(village, catalog, printed, features, points, reports)
+
+
+def build_villages(rows, loaded):
+    return [build_village(rows, village, data) for village, data in loaded]
+
+
+def village_seed(results):
+    """(INSERTs to follow the Lviv ones, the same as a seed of its own that replaces old rows)."""
+    streets = [s for r in results for s in r.streets]
+    houses = [row for r in results for row in house_rows(r.streets, r.points)]
+    reports = [(lat, lon, r.village.subqueue) for r in results for lat, lon in r.reports]
+    houses += [(REPORT_STREET, "", str(number), subqueue, lat, lon)
+               for number, (lat, lon, subqueue) in enumerate(reports, 1)]
+    inserts = insert_sql(streets, houses)
+    ids = ", ".join(str(value) for value in [REPORT_STREET, *(s.id for s in streets)])
+    clear = (f"DELETE FROM houses WHERE street_id IN ({ids});\n"
+             f"DELETE FROM streets WHERE id IN ({ids});\n")
+    return inserts, "-- Generated by scripts/import/addresses/run.py. Do not edit.\n" + clear + inserts

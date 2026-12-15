@@ -11,7 +11,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     id: "/",
     name: "SvitloMap",
     short_name: "SvitloMap",
-    description: "Де у Львові є світло і де зарядитись",
+    description: "Де у Львові та селі Оброшине є світло і де зарядитись",
     lang: "uk",
     dir: "ltr",
     start_url: "/",

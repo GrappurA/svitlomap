@@ -49,6 +49,12 @@ export function withoutRecord(records: AlertRecords, id: string): AlertRecords {
   return next;
 }
 
+/** The record of a line whose house was just marked: due now, so the next sync sends the new
+ *  point. If that fails the line stays on, and every later sync tries again. */
+export function dueNow(record: AlertRecord, now: number): AlertRecord {
+  return { ...record, at: record.at === null ? null : Math.min(record.at, now - RENEW_MS) };
+}
+
 /** What is sent to the server; the name and address stay here. Without a building the point is
  *  null: schedule pushes only, no return alerts. */
 export function alertLine({ id, point, subqueues }: SavedLine): AlertLine {

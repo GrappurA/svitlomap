@@ -39,9 +39,9 @@ def write_json(path, value):
         json.dump(value, file, ensure_ascii=False, separators=(",", ":"))
 
 
-def write_seed(path, places):
+def write_seed(path, places, clear="DELETE FROM places;\n"):
     path.parent.mkdir(parents=True, exist_ok=True)
     rows = [tuple(place[column] for column in COLUMNS) for place in places]
     with open(path, "w", encoding="utf-8", newline="\n") as file:
-        file.write("DELETE FROM places;\n")
+        file.write(clear)
         file.writelines(insert_statements("places", COLUMNS, rows))

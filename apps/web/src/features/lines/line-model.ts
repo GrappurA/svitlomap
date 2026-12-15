@@ -9,6 +9,8 @@ export interface SavedLine {
   subqueues: Subqueue[];
   /** The address's building, for return alerts. Missing or null: alerts are unavailable. */
   point?: { lat: number; lon: number } | null;
+  /** The point was picked by hand on the map, so it can be changed. */
+  marked?: true;
 }
 
 export const MAX_NAME = 40;
@@ -27,12 +29,13 @@ function readPoint(value: unknown): { lat: number; lon: number } | null {
 /** A line with any unreadable subqueue is dropped: keeping the rest could show power wrongly. */
 function readLine(value: unknown): SavedLine | null {
   if (typeof value !== "object" || value === null) return null;
-  const { id, name, label, subqueues, point: held } = value as Record<string, unknown>;
+  const { id, name, label, subqueues, point: held, marked } = value as Record<string, unknown>;
   if (typeof id !== "string" || !id || typeof name !== "string" || !name.trim()) return null;
   if (!Array.isArray(subqueues) || !subqueues.length || !subqueues.every(isSubqueue)) return null;
   const point = readPoint(held);
   return {
     ...(point ? { point } : {}),
+    ...(point && marked === true ? { marked } : {}),
     id,
     name: name.slice(0, MAX_NAME),
     label: typeof label === "string" ? label : "",
@@ -69,6 +72,13 @@ export function draftSummary({ label, subqueues, asked }: LineDraft): string {
 
 export function removeLine(lines: SavedLine[], id: string): SavedLine[] {
   return lines.filter((line) => line.id !== id);
+}
+
+/** The line with the house its owner marked on the map. */
+export function markLine(
+  lines: SavedLine[], id: string, { lat, lon }: { lat: number; lon: number },
+): SavedLine[] {
+  return lines.map((line) => (line.id === id ? { ...line, point: { lat, lon }, marked: true } : line));
 }
 
 /** Where «Мої місця» takes the map: the line of that name, else the first with an address point. */

@@ -14,12 +14,19 @@ From the project root. Inputs live in `data/` (gitignored).
 
 ## Import data
 Run in this order: places and zones take their subqueues from the buildings the address
-import writes. Outputs: `data/seed/*.sql` and `data/out/` (`buildings.geojson`, `streets.json`,
+import writes. All three need `data/villages/` (first command; needs a network and takes about a
+minute; run it again only to refresh the village). Outputs: `data/seed/*.sql` and `data/out/` (`buildings.geojson`, `streets.json`,
 `places.json`, `zones.geojson`).
 
+    ./.venv/Scripts/python -I -X utf8 scripts/import/villages/fetch.py
     ./.venv/Scripts/python -I -X utf8 scripts/import/addresses/run.py    # --reparse re-reads the PDF
     ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py
     ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py
+
+Villages are listed in `scripts/import/common/villages.py` with their підчерга, which replaces the
+PDF's. With each new PDF compare the two values the address import prints with LOE's live lookup.
+`seed/villages.sql` and `seed/village_places.sql` hold the villages' rows alone, for a database
+that already has Lviv; `addresses.sql` and `places.sql` hold everything.
 
 The address import also reads `data/register.csv`, the city address register, if it is there.
 Download it by hand in a browser (the portal shows scripts a bot check) from
@@ -113,7 +120,8 @@ Build first, then publish from `apps/worker`:
     npx wrangler deploy
 
 To re-import data, run the two seed files with `d1 execute svitlomap --remote --file=...`. One
-load writes about 84,000 of the 100,000 free daily rows. Never run all of `schema.sql` remotely
+load wrote about 84,000 of the 100,000 free daily rows before Оброшине; with it an estimated
+91,000. The village alone: about 7,000 (see [obroshyne-plan.md](obroshyne-plan.md)). Never run all of `schema.sql` remotely
 without the seeds after it: it drops the imported tables. Push keys are Worker secrets.
 
 ## Delete an added place
