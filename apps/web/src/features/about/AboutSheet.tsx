@@ -4,6 +4,9 @@ import "./about.css";
 
 export function AboutSheet({ onClose }: { onClose(): void }) {
   return (
+    <>
+    {/* Covers the map, so a tap outside the panel only closes it. */}
+    <div className="sheet-backdrop" onClick={onClose} aria-hidden="true" />
     <section className="sheet" aria-label="Про застосунок">
       <header className="sheet-header">
         <h2>Про застосунок</h2>
@@ -17,5 +20,6 @@ export function AboutSheet({ onClose }: { onClose(): void }) {
         <ul>{PRIVACY.map((line) => <li key={line}>{line}</li>)}</ul>
       </div>
     </section>
+    </>
   );
 }

@@ -57,6 +57,9 @@ export function AddressSearch(props: AddressSearchProps) {
   const typed = street && house.trim() ? addressLabel(street, house.trim()) : null;
 
   return (
+    <>
+    {/* Covers the map, so a tap outside the panel only closes it. */}
+    <div className="sheet-backdrop" onClick={onClose} aria-hidden="true" />
     <section className="sheet" aria-label="Пошук адреси">
       <header className="sheet-header">
         <h2>Адреса</h2>
@@ -89,5 +92,6 @@ export function AddressSearch(props: AddressSearchProps) {
         {result?.kind !== "found" && <ManualSubqueue label={typed} onSave={onSave} />}
       </div>
     </section>
+    </>
   );
 }

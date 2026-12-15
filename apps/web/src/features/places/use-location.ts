@@ -5,7 +5,7 @@ import type { Point } from "../../app/contracts.ts";
 export type LocationProblem = "insecure" | "unsupported" | "denied" | "failed";
 
 export const LOCATION_MESSAGES: Record<LocationProblem, string> = {
-  insecure: "Місцезнаходження доступне лише через захищене з’єднання (HTTPS) або localhost.",
+  insecure: "Місцезнаходження доступне лише через захищене з’єднання (HTTPS).",
   unsupported: "Цей браузер не вміє визначати місцезнаходження.",
   denied: "Доступ до місцезнаходження заборонено. Його можна дозволити в налаштуваннях браузера.",
   failed: "Не вдалося визначити місцезнаходження. Спробуйте ще раз.",

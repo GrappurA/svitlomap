@@ -2,6 +2,14 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Location and alerts need HTTPS: an http:// visit moves to https://.
+      // Not for local dev: localhost, *.localhost, or a bare IP address (a phone on the LAN).
+      var local = /(^|\.)localhost$|^[\d.]+$|^\[/.test(location.hostname);
+      if (location.protocol === "http:" && !local) {
+        location.replace("https://" + location.host + location.pathname + location.search + location.hash);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#232f63" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
