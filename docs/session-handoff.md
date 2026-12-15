@@ -1,13 +1,13 @@
 # Session handoff
 
-**Live since 2026-12-15: Worker version `afcd17e7`, the code of commit `5274d1a` on branch
+**Live since 2026-12-15: Worker version `c2528a0c`, the code of commit `b6c1e08` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
-button, UX round 7).
+button, UX round 7, review emails, performance).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
 ## Reviews to Gmail (live 2026-12-15, `da22519` on `ux-fixes`, not pushed)
-**Live Worker version is now `6d9a0840`** (commit `da22519`, deployed from a clean worktree).
+Went live as Worker version `6d9a0840` (commit `da22519`, deployed from a clean worktree).
 [feedback-email-plan.md](feedback-email-plan.md): the Worker emails a copy of each «Відгук» through
 Cloudflare. Files: `apps/worker/src/feedback/{email,notify}.ts`, `routes/feedback.ts`, `env.ts`,
 `wrangler.toml` (`[[send_email]]`), `test/feedback-email.test.ts`; privacy line in `about-text.ts`.
@@ -15,6 +15,17 @@ Email Routing is on, the address is verified and `FEEDBACK_TO` is set. 627 tests
 match the build and `/api/schedule` answers. A real review arrived in Gmail (user, 2026-12-15).
 To go back: `npx wrangler rollback c15845e1-61ec-4b43-83ec-47a9f9224617` in `apps/worker`.
 Later deploys must include `da22519`, or the emails stop.
+
+## Performance (live 2026-12-15, `b6c1e08` on `ux-fixes`, not pushed)
+**Live Worker version is now `c2528a0c`** (commit `b6c1e08`, which includes the review emails).
+[performance-plan.md](performance-plan.md): fixed cached `/api/schedule` and `/api/reports` answers
+telling phones to keep them up to 4 hours; less map work; MapLibre in its own file; grey buildings
+in a second file loaded after the coloured ones. 630 tests pass. Checked live: cached answers count
+down from 60 / 30 s, data files and `sw.js` match the build, the app moves to the new schedule.
+Not checked: a phone, offline start, a slow first visit, the update from the old version (the
+Browser pane cannot register the live service worker). Phones on the old version may keep an old
+copy for up to 4 hours or until they update.
+To go back: `npx wrangler rollback 6d9a0840-b072-47cc-ad7a-7df71c031287` in `apps/worker`.
 
 ## UX fixes, round 7 (built and live 2026-12-15, `5274d1a` on `ux-fixes`, not pushed)
 [ux-fixes-plan.md](ux-fixes-plan.md): all six points are built. Web app only, so no migration.

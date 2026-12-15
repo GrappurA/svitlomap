@@ -46,7 +46,7 @@ Later, only if reports pass about 200 an hour: answer 304 when the feed has not 
 
 Done here, no subagents: each step is one or two modules. Deploy only after a separate go-ahead.
 
-## Result (built 2026-12-15, not committed, not deployed)
+## Result (live 2026-12-15, Worker version `c2528a0c`, commit `b6c1e08`)
 - Cache: own header `x-kept-max-age`; the app fetches both with `no-cache`.
 - Map work at the caps: places 776 -> 68 ms, rings 130 -> 62 ms; today's load 17 -> 5 ms (desktop).
   New `packages/shared/src/report-index.ts` groups reports once per list: never change a report
@@ -56,5 +56,5 @@ Done here, no subagents: each step is one or two modules. Deploy only after a se
   in the precache but in its own cache (`pwa/data-cache.ts`), so the first visit does not wait.
 - Checked: 624 tests, type check and build in a clean worktree; Browser pane at 375 px with the
   real data: colours, stripes, taps and reports on both kinds of building, second file cached.
-- Not checked: a phone, offline start, a slow first visit, and the cache fix on the live site
-  (only Cloudflare rewrites the header). After deploy a HIT must say at most 60 / 30.
+- Live: cached answers count down from 60 / 30 s.
+- Not checked: a phone, offline start, a slow first visit.
