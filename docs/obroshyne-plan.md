@@ -1,6 +1,6 @@
 # Оброшине plan
 
-Status: **approved and built 2026-12-15 on branch `obroshyne`. Not live: that needs a separate OK.**
+Status: **approved, built and live 2026-12-15, Worker version `d34e15cb`, commit `88991fc` on branch `obroshyne`.**
 Result at the end.
 The user chose to skip grilling. Points marked **(default)** were not discussed: they are my
 choice and easy to change.
@@ -127,11 +127,17 @@ One session, no subagents: the steps depend on each other and the import code is
   subscription (the pane blocks notifications; covered by tests only).
 - If re-sending the marked point fails, the alert stays on and every later sync tries again.
 
-## Commands for going live (after the user's OK)
+## Going live (done 2026-12-15)
+Version `d34e15cb`. The seeds wrote 6,815 rows; the live database now has 1,316 streets, 27,805
+house rows and 1,901 places. Live files match the build, a village address answers with 4.2, the
+map colours the village, and the cron ran. No report or place was sent to the live site.
+To go back: `npx wrangler rollback 60ea38c3-c402-4ff0-9165-29eecccadf36` in `apps/worker`; the
+extra rows do no harm.
+
 In `apps/worker`, seeds first, then the build and deploy as in [running.md](running.md):
 
     npx wrangler d1 execute svitlomap --remote --file=../../data/seed/villages.sql
     npx wrangler d1 execute svitlomap --remote --file=../../data/seed/village_places.sql
 
-About 2,300 rows, an estimated 7,000 writes. `data/` is not in git: run this from the folder that
+`data/` is not in git: run this from the folder that
 holds the new `data/seed` and `data/out` (the worktree `.claude/worktrees/obroshyne`).

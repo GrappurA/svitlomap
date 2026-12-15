@@ -121,7 +121,7 @@ Build first, then publish from `apps/worker`:
 
 To re-import data, run the two seed files with `d1 execute svitlomap --remote --file=...`. One
 load wrote about 84,000 of the 100,000 free daily rows before Оброшине; with it an estimated
-91,000. The village alone: about 7,000 (see [obroshyne-plan.md](obroshyne-plan.md)). Never run all of `schema.sql` remotely
+91,000. The village alone: 6,815 (see [obroshyne-plan.md](obroshyne-plan.md)). Never run all of `schema.sql` remotely
 without the seeds after it: it drops the imported tables. Push keys are Worker secrets.
 
 ## Delete an added place

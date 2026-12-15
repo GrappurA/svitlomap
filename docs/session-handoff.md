@@ -1,7 +1,7 @@
 # Session handoff
 
-**Live since 2026-12-15: Worker version `60ea38c3`, the code of commit `dd653a0` on branch
-`ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
+**Live since 2026-12-15: Worker version `d34e15cb`, the code of commit `88991fc` on branch
+`obroshyne` (`ux-fixes` plus Оброшине), which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
@@ -17,7 +17,7 @@ To go back: `npx wrangler rollback c15845e1-61ec-4b43-83ec-47a9f9224617` in `app
 Later deploys must include `da22519`, or the emails stop.
 
 ## Performance (live 2026-12-15, `b6c1e08` and `dd653a0` on `ux-fixes`, not pushed)
-**Live Worker version is now `60ea38c3`** (commit `dd653a0`, which includes the review emails).
+**Went live as `60ea38c3`** (commit `dd653a0`, which includes the review emails).
 `dd653a0` fixed a second 60 s wait for grey buildings when the service worker is not ready.
 [performance-plan.md](performance-plan.md): fixed cached `/api/schedule` and `/api/reports` answers
 telling phones to keep them up to 4 hours; less map work; MapLibre in its own file; grey buildings
@@ -30,15 +30,15 @@ Seen while deploying: a page opened in the seconds of the switch can be blank (o
 script already gone); a reload fixes it.
 To go back before this work: `npx wrangler rollback 6d9a0840-b072-47cc-ad7a-7df71c031287` in `apps/worker`.
 
-## Оброшине (built 2026-12-15 on branch `obroshyne`, not live, not merged)
-[obroshyne-plan.md](obroshyne-plan.md) has the result, what was not checked and the go-live
-commands. The branch starts at `21d373b` of `ux-fixes`, in the worktree
+## Оброшине (live 2026-12-15 as `d34e15cb`, branch `obroshyne`, not pushed or merged)
+[obroshyne-plan.md](obroshyne-plan.md) has the result, what was not checked and how to go
+back. **Later deploys must include `88991fc` and this `data/out`, or the village disappears.** The branch starts at `21d373b` of `ux-fixes`, in the worktree
 `.claude/worktrees/obroshyne`, which also holds the new `data/` (gitignored, so only there).
 - Import: `common/villages.py`, `villages/`, `addresses/village.py`, `places/villages.py`,
   `zones/village.py`. Lviv's output is identical to before.
 - App: `SERVICE_AREAS`; marking a house: `features/lines/{MarkHouse.tsx,mark-house.ts,
   use-mark-house.ts}`, `setPointWithAlert` in `alert-controller.ts`, `app/LocateButton.tsx`.
-Next: the user's OK to go live (two village seeds, then deploy), then merge into `ux-fixes`.
+Next: merge into `ux-fixes`, and copy `data/` from the worktree to the main folder.
 The main folder still has uncommitted copies of this work's first docs (`CLAUDE.md`,
 `data-sources.md`, this file, the plan): drop them before merging, the branch has newer ones.
 Also found: LOE's feed of outages happening now ([data-sources.md](data-sources.md)), a possible
