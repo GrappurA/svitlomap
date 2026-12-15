@@ -1,4 +1,4 @@
-# Plan: less CPU per scheduled run (approved 2026-12-15; both steps built, not deployed)
+# Plan: less CPU per scheduled run (both steps live 2026-12-15 as `99cd0ec7`)
 
 **Why:** the free plan allows 10 ms CPU per run. A live run with no pushes used 13 ms (2026-12-15,
 18:00). Cloudflare forgives occasional overruns but stops a Worker that goes over consistently.
@@ -20,6 +20,23 @@ Pushes are claimed before they are sent, so a stopped run loses them.
 - Encryption has no single slow part to remove. The pushes have to be spread over more runs.
 - Not measured: the 8 database calls in each run, and Worker start-up.
 
+## Live results 2026-12-15 (6 phones)
+| Run | CPU | Version |
+|---|---|---|
+| 20:50, 21:00, 21:10, nothing to send | 9, 12, 12 ms | `85404cb9`, step 1 only |
+| 21:20, nothing to send | 14 ms | `99cd0ec7`, both steps |
+| 21:30, planned and queued one warning | 24 ms | `99cd0ec7` |
+| Queue run, sent that warning | 5 ms | `99cd0ec7` |
+
+- Every run ended `ok`; the warning was recorded as sent.
+- **The goal "under 10 ms" is not met.** Planning was not the main cost with 6 phones. What is (start-up, fetching,
+  8 database calls, queueing) is not measured.
+- A group of 5 has not been measured live. If it passes 10 ms, lower `PUSHES_PER_GROUP`.
+- Cloudflare's Queues limits page says both that limits are the same on both plans, with 30 s CPU by
+  default, and that queue runs share the plan's normal limit (10 ms). Treat it as 10 ms.
+- Idea, not planned: let the scheduled run only put a "do it now" message in the queue, and do the work in
+  queue runs. Helps only if those really get more than 10 ms.
+
 ## Built 2026-12-15
 - Step 1, commit `24b720f`: planning takes about 15 ms for 500 phones here (was 78), 2-3 ms for 40.
 - Step 2, the commit after it: `push/job.ts`, `push/queue.ts` (grouping), `push/deliver.ts` (sending; the
@@ -27,8 +44,6 @@ Pushes are claimed before they are sent, so a stopped run loses them.
   how a group delivered twice is skipped. Without the `PUSHES` binding, pushes go out at once (tests).
 - Checked: 682 tests; the Worker in local workerd with a simulated queue, fake push service and 12
   phones: groups of 5, 5 and 2, and only the one failed push went again in the next run.
-- Not checked: live CPU of a planning run and of a group, and whether free queue runs get more than 10 ms.
-- Deploy order: step 1 alone, measure three runs; create the queue; step 2, measure a run with pushes.
 
 ## Steps
 **1. A lighter run.**
@@ -73,4 +88,5 @@ gives the free plan 10 ms. The plan assumes 10 ms, hence groups of 5 (about 5 ms
 | Or pay $5 instead? | Paying removes the need for step 2, not worth it yet with 6 phones |
 
 ## To go back
-`npx wrangler rollback 453337c8-4031-4ae9-99a8-c58fbac32ec7` in `apps/worker`. After step 2, remove the queue's consumer first.
+In `apps/worker`: `npx wrangler queues consumer remove svitlomap-pushes svitlomap`, then
+`npx wrangler rollback 85404cb9-5d5c-4331-aa7f-f4dc0dcd341a` (step 1 only) or `453337c8-4031-4ae9-99a8-c58fbac32ec7` (neither).

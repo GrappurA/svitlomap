@@ -1,8 +1,8 @@
 # Session handoff
 
-**Live since 2026-12-15: Worker version `453337c8`, the code of commit `92b3fff` on branch
+**Live since 2026-12-15: Worker version `99cd0ec7`, the code of commit `aabf2da` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
-button, UX round 7, review emails, performance, install guide, launch steps 1-4).
+button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
@@ -12,7 +12,7 @@ beta, **on the free plan until there are users**. Visits are not counted.
 Live: pushes 6 at a time (`apps/worker/src/push/send-all.ts`), 600 calls a minute per IP, no refreshes
 while hidden (`apps/web/src/state/refresh-while-shown.ts`), preview tags and the approved picture
 `apps/web/public/share.png` (redraw: `node scripts/share-picture/make.mjs`, needs Edge or Chrome),
-Threads' browser in `platform.ts`. Alert caps are unchanged: 30 pushes a run, 500 alerts.
+Threads' browser in `platform.ts`. Alert caps: 150 pushes a run through the queue, 500 alerts.
 Checked: 662 tests, live files match the build, preview tags, API, map in the Browser pane, service
 worker in headless Edge.
 **When to pay:** about 40 phones with alerts (6 phones, 7 alerts on 2026-12-15), or Worker requests near 100,000 a
@@ -21,13 +21,13 @@ day. The user turns on Workers Paid first; then `pushesPerRun` 500 and `totalAle
 the free limit is 10 ms. Cloudflare let it finish, but may stop a heavier run; pushes claimed before a
 stop are not retried. So 40 phones is not proven safe: measure a run with pushes (`npx wrangler tail
 svitlomap --format json`, `cpuTime` of the cron event), and pay at once if a cron run ends `exceededCpu`.
-**Built, not deployed: [cron-cpu-plan.md](cron-cpu-plan.md)**, two commits on `ux-fixes`: `24b720f` a lighter run, then
-pushes through a free queue (150 a run). Before the second one goes live, create the queue, or the deploy fails:
-`npx wrangler queues create svitlomap-pushes`. Next: the user's go, then the deploy order in that plan.
+**Live 2026-12-15: [cron-cpu-plan.md](cron-cpu-plan.md)**, a lighter run and pushes through a queue (150 a run). It works,
+but scheduled runs still use 9-24 ms CPU, over the free 10. Recommended to the user: pay the $5 just before the first
+big Threads post, not at a number of phones.
 Count phones, from `apps/worker`: `npx wrangler d1 execute svitlomap --remote --command "SELECT COUNT(DISTINCT device_hash) FROM alerts"`.
 Next: the user tests the link from a Threads post on a real iPhone and Android (preview, guide, copy
 button). Step 5 (Google, beta wording) only when the user says the launch is on.
-Rollback: `npx wrangler rollback 7fa36642-9020-48bf-aff5-31bdf85ccbcf` in `apps/worker`.
+Rollback: see [cron-cpu-plan.md](cron-cpu-plan.md).
 
 ## Install guide (went live 2026-12-15 as `7fa36642`, `441b624` on `ux-fixes`, not pushed)
 [install-guide-plan.md](install-guide-plan.md): «На головний екран» button and `/install`, with iPhone or
