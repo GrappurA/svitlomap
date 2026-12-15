@@ -21,10 +21,13 @@ async function waitedForWorker(): Promise<boolean> {
   });
 }
 
+// One wait for all files: when no service worker comes, the second file must not wait again.
+let waited: Promise<boolean> | undefined;
+
 /** The address MapLibre should load `url` from. */
 export async function precachedUrl(url: string): Promise<string> {
   try {
-    if (!(await waitedForWorker())) return url;
+    if (!(await (waited ??= waitedForWorker()))) return url;
     // MapLibre's own worker was made before the takeover and would go to the network, so the
     // page reads the cached file and hands it over.
     const response = await fetch(url);
