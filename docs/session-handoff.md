@@ -15,15 +15,12 @@ while hidden (`apps/web/src/state/refresh-while-shown.ts`), preview tags and the
 Threads' browser in `platform.ts`. Alert caps: 150 pushes a run through the queue, 500 alerts.
 Checked: 662 tests, live files match the build, preview tags, API, map in the Browser pane, service
 worker in headless Edge.
-**When to pay:** about 40 phones with alerts (6 phones, 7 alerts on 2026-12-15), or Worker requests near 100,000 a
-day. The user turns on Workers Paid first; then `pushesPerRun` 500 and `totalAlerts` 2,500, deploy, measure.
-**CPU risk:** the live 18:00 run on 2026-12-15 sent no pushes and still used 13 ms CPU (1.4 s in all, outcome ok);
-the free limit is 10 ms. Cloudflare let it finish, but may stop a heavier run; pushes claimed before a
-stop are not retried. So 40 phones is not proven safe: measure a run with pushes (`npx wrangler tail
-svitlomap --format json`, `cpuTime` of the cron event), and pay at once if a cron run ends `exceededCpu`.
-**Live 2026-12-15: [cron-cpu-plan.md](cron-cpu-plan.md)**, a lighter run and pushes through a queue (150 a run). It works,
-but scheduled runs still use 9-24 ms CPU, over the free 10. Recommended to the user: pay the $5 just before the first
-big Threads post, not at a number of phones.
+**Live 2026-12-15: [cron-cpu-plan.md](cron-cpu-plan.md)**, a lighter run and pushes through a queue (150 a run). Scheduled
+runs use 8-24 ms CPU, over the written free limit of 10, but a test found nothing stopped under 50 ms.
+**When to pay:** a live run ends `exceededCpu`, a scheduled run passes about 40 ms, about 100 phones with alerts (6 on
+2026-12-15), or Worker requests near 100,000 a day. Check the first two after each big post: `npx wrangler tail svitlomap
+--format json`, `outcome` and `cpuTime` of the cron event, or the Worker's Metrics page. After paying:
+`pushesPerRun` 500 and `totalAlerts` 2,500, deploy, measure.
 Count phones, from `apps/worker`: `npx wrangler d1 execute svitlomap --remote --command "SELECT COUNT(DISTINCT device_hash) FROM alerts"`.
 Next: the user tests the link from a Threads post on a real iPhone and Android (preview, guide, copy
 button). Step 5 (Google, beta wording) only when the user says the launch is on.

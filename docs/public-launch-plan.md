@@ -2,18 +2,14 @@
 
 ## Change 2026-12-15: launch on the free plan, pay when users come
 The user has not paid and will once there are users. Approved 2026-12-15:
-1. Set `pushesPerRun` back to 30 and `totalAlerts` back to 500. The 500-phone test covers the
+1. (Since raised to 150 with the queue.) Set `pushesPerRun` back to 30 and `totalAlerts` back to 500. The 500-phone test covers the
    sender with its own number, so paying later means changing these two numbers and deploying.
 2. Keep everything else from steps 1-4: 6 pushes at a time, the read limit of 600, no refreshes in
    hidden tabs, link preview, Threads' browser. None of it needs the paid plan.
 3. Run the checks, commit, deploy on the user's go.
-4. **When to pay:** at about 40 phones with alerts, before the 60-90 where outage warnings start to
-   come late; or when Cloudflare shows Worker requests near 100,000 a day. Then: user turns on
-   Workers Paid, the two numbers go to 500 and 2,500, deploy, measure.
-   **Updated 2026-12-15:** the queue removed the 40-phone limit, but scheduled runs still use 9-24 ms
-   CPU, so the recommendation is to pay just before the first big post ([cron-cpu-plan.md](cron-cpu-plan.md)).
-   The 40 counts outgoing requests only. CPU may run out sooner: an idle live run used 13 ms of the
-   free 10 ms (2026-12-15). Pay at once if a cron run ends with `exceededCpu`.
+4. **When to pay:** a run stopped for CPU, a scheduled run past about 40 ms, about 100 phones with alerts, or Worker
+   requests near 100,000 a day ([cron-cpu-plan.md](cron-cpu-plan.md)). Then: user turns on Workers Paid, the two numbers
+   go to 500 and 2,500, deploy, measure. The queue replaced the earlier limit of about 40 phones.
 
 Where this differs from the text below, this section wins.
 

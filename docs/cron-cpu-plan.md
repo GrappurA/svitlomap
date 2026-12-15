@@ -31,11 +31,22 @@ Pushes are claimed before they are sent, so a stopped run loses them.
 - Every run ended `ok`; the warning was recorded as sent.
 - **The goal "under 10 ms" is not met.** Planning was not the main cost with 6 phones. What is (start-up, fetching,
   8 database calls, queueing) is not measured.
-- A group of 5 has not been measured live. If it passes 10 ms, lower `PUSHES_PER_GROUP`.
-- Cloudflare's Queues limits page says both that limits are the same on both plans, with 30 s CPU by
-  default, and that queue runs share the plan's normal limit (10 ms). Treat it as 10 ms.
-- Idea, not planned: let the scheduled run only put a "do it now" message in the queue, and do the work in
-  queue runs. Helps only if those really get more than 10 ms.
+- 21:40, tomorrow's schedule to all 6 phones: the scheduled run 17 ms, a group of 5 pushes 12 ms, the group of 1 4 ms.
+  All 6 were recorded as sent. The next two quiet runs: 16 and 8 ms.
+
+## What the free limit does in practice (test 2026-12-15)
+Cloudflare's pages contradict each other on queue runs, so a throwaway Worker (deleted since) burned CPU every
+minute for 9 minutes in both kinds of run:
+| CPU used | Queue runs | Scheduled runs |
+|---|---|---|
+| 24-38 ms | 9 of 9 finished | 3 of 3 finished |
+| more | most finished, even at 700-1,050 ms; 5 stopped | 3 finished, 1 stopped |
+
+- The strictest stop seen was at 50 ms, right after heavy overuse. Nothing under 50 ms was stopped.
+- Queue runs showed no clear advantage, so **moving the scheduled work into the queue is dropped**: no build.
+- Small test, and not a promise by Cloudflare: 10 ms is still the written limit and can be enforced any day.
+- Our runs use 4-24 ms. **Pay when** a live run ends `exceededCpu`, a scheduled run passes about 40 ms, or there are about
+  100 phones with alerts, whichever is first. The 100 is a cautious guess, to be replaced by measurements.
 
 ## Built 2026-12-15
 - Step 1, commit `24b720f`: planning takes about 15 ms for 500 phones here (was 78), 2-3 ms for 40.
