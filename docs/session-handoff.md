@@ -12,7 +12,7 @@ or "not pushed" are history.
 Cloudflare. Files: `apps/worker/src/feedback/{email,notify}.ts`, `routes/feedback.ts`, `env.ts`,
 `wrangler.toml` (`[[send_email]]`), `test/feedback-email.test.ts`; privacy line in `about-text.ts`.
 Email Routing is on, the address is verified and `FEEDBACK_TO` is set. 627 tests pass; live files
-match the build and `/api/schedule` answers. **Not checked yet: a real review arriving in Gmail.**
+match the build and `/api/schedule` answers. A real review arrived in Gmail (user, 2026-12-15).
 To go back: `npx wrangler rollback c15845e1-61ec-4b43-83ec-47a9f9224617` in `apps/worker`.
 Later deploys must include `da22519`, or the emails stop.
 
