@@ -10,6 +10,8 @@ The user has not paid and will once there are users. Approved 2026-12-15:
 4. **When to pay:** at about 40 phones with alerts, before the 60-90 where outage warnings start to
    come late; or when Cloudflare shows Worker requests near 100,000 a day. Then: user turns on
    Workers Paid, the two numbers go to 500 and 2,500, deploy, measure.
+   The 40 counts outgoing requests only. CPU may run out sooner: an idle live run used 13 ms of the
+   free 10 ms (2026-12-15). Pay at once if a cron run ends with `exceededCpu`.
 
 Where this differs from the text below, this section wins.
 

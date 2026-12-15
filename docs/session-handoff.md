@@ -17,6 +17,10 @@ Checked: 662 tests, live files match the build, preview tags, API, map in the Br
 worker in headless Edge.
 **When to pay:** about 40 phones with alerts (6 phones, 7 alerts on 2026-12-15), or Worker requests near 100,000 a
 day. The user turns on Workers Paid first; then `pushesPerRun` 500 and `totalAlerts` 2,500, deploy, measure.
+**CPU risk:** the live 18:00 run on 2026-12-15 sent no pushes and still used 13 ms CPU (1.4 s in all, outcome ok);
+the free limit is 10 ms. Cloudflare let it finish, but may stop a heavier run; pushes claimed before a
+stop are not retried. So 40 phones is not proven safe: measure a run with pushes (`npx wrangler tail
+svitlomap --format json`, `cpuTime` of the cron event), and pay at once if a cron run ends `exceededCpu`.
 Count phones, from `apps/worker`: `npx wrangler d1 execute svitlomap --remote --command "SELECT COUNT(DISTINCT device_hash) FROM alerts"`.
 Next: the user tests the link from a Threads post on a real iPhone and Android (preview, guide, copy
 button). Step 5 (Google, beta wording) only when the user says the launch is on.
