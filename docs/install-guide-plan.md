@@ -1,4 +1,4 @@
-# Install guide (approved and built 2026-12-15, not deployed)
+# Install guide (live 2026-12-15 as version `7fa36642`)
 
 Requested 2026-12-15: help people put SvitloMap on the home screen, on Android and iPhone, with
 the guide chosen by the phone's system and real screenshots.
@@ -78,7 +78,7 @@ Steps 1 to 4 can be built before the iPhone retakes arrive.
 No subagents: one small feature. No Worker, database or cost changes.
 
 ## Result (2026-12-15)
-Steps 1 to 6 are built; nothing is committed or deployed. 653 tests, type check and build pass.
+Steps 1 to 6 are built, committed (`441b624`) and live. 653 tests, type check and build pass.
 Changes from the plan: phone detection is in `state/platform.ts` (features do not import each
 other), the browser's offer is caught in `app/catch-install-offer.ts`, and «Про застосунок» hides
 its link inside the installed app.
@@ -87,7 +87,7 @@ Checked in headless Edge with faked phones, 375 and 320 px: both guides, the swi
 browser, a computer, a faked install offer, closing the button for good, `/install` in the installed
 app. The link from the iPhone alert hint works too. Not checked: a real iPhone or Android, real Telegram.
 
-**Before going live**
+**Still to do**
 1. A look at the iPhone guide by someone with an iPhone in Ukrainian. To change a picture, edit
    the scripts and run `python scripts/install-guide/pictures.py` from the project root; cut and
    ring positions are fixed, so a screenshot from another phone needs new numbers.

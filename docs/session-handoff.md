@@ -1,17 +1,20 @@
 # Session handoff
 
-**Live since 2026-12-15: Worker version `d34e15cb`, the code of commit `88991fc` on branch
+**Live since 2026-12-15: Worker version `7fa36642`, the code of commit `441b624` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
-button, UX round 7, review emails, performance).
+button, UX round 7, review emails, performance, install guide).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## Install guide (built 2026-12-15 on `ux-fixes`, not committed or deployed)
+## Install guide (live 2026-12-15 as `7fa36642`, `441b624` on `ux-fixes`, not pushed)
 [install-guide-plan.md](install-guide-plan.md): «На головний екран» button and `/install`, with iPhone or
 Android steps by phone. Files: `features/install/`, `state/{platform,install-prompt,install-hint}.ts`,
 `app/{InstallButton.tsx,catch-install-offer.ts,use-install-link.ts}`, `scripts/install-guide/pictures.py`.
-The Russian labels on two iPhone pictures are redrawn in Ukrainian. Next: commit, then deploy on
-the user's word.
+The Russian labels on two iPhone pictures are redrawn in Ukrainian. Live files match
+the build and the live guide opens for a faked iPhone, Android and Instagram. Not checked: a real
+iPhone or Android, real Telegram. The original screenshots are only on this PC (gitignored).
+To go back: `npx wrangler rollback d34e15cb-aaa3-41f5-9bbd-1c7b706de0c1` in `apps/worker`.
+Next: try `svitlomap.online/install` on real phones.
 
 ## Reviews to Gmail (live 2026-12-15, `da22519` on `ux-fixes`, not pushed)
 Went live as Worker version `6d9a0840` (commit `da22519`, deployed from a clean worktree).
