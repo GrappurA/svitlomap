@@ -2,6 +2,8 @@
 // calls skip D1. Only 200 answers marked `public, max-age` are kept, for that long.
 // The key holds only the parameters the route reads, and request headers never skip the cache:
 // otherwise a script could reach D1 on every call by adding junk to the URL or `no-cache`.
+// Cloudflare may rewrite the kept copy's cache-control (4 hours by the zone's Browser Cache TTL),
+// so the real max-age is kept in a header of our own.
 
 export interface EdgeCache {
   match(request: Request): Promise<Response | undefined>;
@@ -10,6 +12,7 @@ export interface EdgeCache {
 }
 
 const STORED_AT = "x-stored-at";
+const KEPT_MAX_AGE = "x-kept-max-age";
 
 function maxAge(response: Response): number | null {
   const control = response.headers.get("cache-control") ?? "";
@@ -38,14 +41,15 @@ export async function cachedAnswer(
 ): Promise<Response | null> {
   const kept = cache ? await cache.match(key) : undefined;
   if (!kept) return null;
-  const age = maxAge(kept);
+  const age = Number(kept.headers.get(KEPT_MAX_AGE) ?? NaN);
   const storedAt = Date.parse(kept.headers.get(STORED_AT) ?? "");
-  if (age === null || Number.isNaN(storedAt)) return null;
+  if (Number.isNaN(age) || Number.isNaN(storedAt)) return null;
   const left = age - Math.floor((now.getTime() - storedAt) / 1000);
   if (left <= 0) return null;
   const answer = new Response(kept.body, kept);
   answer.headers.set("cache-control", `public, max-age=${left}`);
   answer.headers.delete(STORED_AT);
+  answer.headers.delete(KEPT_MAX_AGE);
   return answer;
 }
 
@@ -57,6 +61,7 @@ export function keep(
   if (!cache || !waitUntil || !storable(response)) return response;
   const copy = new Response(response.clone().body, response);
   copy.headers.set(STORED_AT, now.toISOString());
+  copy.headers.set(KEPT_MAX_AGE, String(maxAge(response)));
   waitUntil(cache.put(key, copy).catch(() => {}));
   return response;
 }

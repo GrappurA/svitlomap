@@ -10,6 +10,7 @@ import { addPlaceLayer } from "./place-layer.ts";
 import { addZoneLayers } from "./zone-layer.ts";
 
 const BUILDINGS_URL = "/data/buildings.geojson";
+const UNLISTED_URL = "/data/buildings-unlisted.geojson";
 const ZONES_URL = "/data/zones.geojson";
 
 /** The map once its layers exist; null before that. */
@@ -34,7 +35,8 @@ export function useMaplibre(initialStatuses: SubqueueStatuses) {
         // Zones first, so the buildings fading in are drawn over them; both under the labels.
         const beforeId = buildingsBeforeId(created);
         addZoneLayers(created, absolute(ZONES_URL), statusesRef.current, beforeId);
-        addBuildingLayers(created, absolute(BUILDINGS_URL), statusesRef.current, beforeId);
+        const urls = { listed: absolute(BUILDINGS_URL), unlisted: absolute(UNLISTED_URL) };
+        addBuildingLayers(created, urls, statusesRef.current, beforeId);
         addPlaceLayer(created);
         addLoneLayer(created); // under the places
         setMap(created);

@@ -72,6 +72,25 @@ describe("edge cache", () => {
     expect((await get(later(3600))).status).toBe(500);
   });
 
+  it("keeps its own max-age when Cloudflare rewrites the kept copy to 4 hours", async () => {
+    const { db } = setup();
+    const { kept, background, settle } = fakeEdge();
+    const match = background.cache.match;
+    background.cache.match = async (request) => {
+      const found = await match(request);
+      found?.headers.set("cache-control", "public, max-age=14400");
+      return found;
+    };
+    const get = (now: Date) =>
+      handleRequest(new Request("https://x/api/reports"), { DB: db }, now, background);
+    await get(NOW);
+    await settle();
+    expect(kept.size).toBe(1);
+    const hit = await get(later(10));
+    expect(hit.headers.get("cache-control")).toBe("public, max-age=20");
+    expect(hit.headers.get("x-kept-max-age")).toBeNull();
+  });
+
   it("forgets the cached feed after an accepted report", async () => {
     const api = setupReports();
     const { kept, background, settle } = fakeEdge();

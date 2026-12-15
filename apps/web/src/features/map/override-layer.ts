@@ -2,7 +2,7 @@
 // the override stripes layer. No rules here; see override-rules.ts.
 import type { FilterSpecification, Map as MapLibre } from "maplibre-gl";
 import type { Subqueue } from "@svitlomap/shared";
-import { BUILDINGS_SOURCE, OVERRIDE_STRIPES } from "./building-layer.ts";
+import { BUILDINGS_SOURCE, OVERRIDE_STRIPES, UNLISTED_SOURCE } from "./building-layer.ts";
 import { diffOverrides } from "./override-rules.ts";
 import {
   OVERRIDE_KEY, overrideStripeFilter, overrideStripePattern, stripedKey, stripedOverrides,
@@ -23,7 +23,10 @@ export function sampleFilter(
   return (terms.length === 1 ? terms[0] : ["any", ...terms]) as FilterSpecification;
 }
 
-/** Pieces of loaded buildings that the filter above matches. */
+/**
+ * Pieces of loaded buildings that the filter above matches. Only those with a subqueue: the
+ * rules need nothing but the id of the others.
+ */
 export function queryBuildings(
   map: MapLibre, subqueues: readonly Subqueue[], ids: readonly number[],
 ): QueriedFeature[] {
@@ -38,9 +41,10 @@ export function applyOverrides(
 ): string {
   if (!map.getSource(BUILDINGS_SOURCE)) return shownStripes;
   const { set, clear } = diffOverrides(before, after);
-  for (const id of clear) map.removeFeatureState({ source: BUILDINGS_SOURCE, id }, OVERRIDE_KEY);
-  for (const [id, mask] of set) {
-    map.setFeatureState({ source: BUILDINGS_SOURCE, id }, { [OVERRIDE_KEY]: mask });
+  // A building is in one of the two sources; state for an id a source lacks does nothing.
+  for (const source of [BUILDINGS_SOURCE, UNLISTED_SOURCE]) {
+    for (const id of clear) map.removeFeatureState({ source, id }, OVERRIDE_KEY);
+    for (const [id, mask] of set) map.setFeatureState({ source, id }, { [OVERRIDE_KEY]: mask });
   }
   const groups = stripedOverrides(after);
   const key = stripedKey(groups);

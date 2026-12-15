@@ -1,6 +1,7 @@
 // The installable app: manifest, and what the service worker keeps for offline use.
 import type { VitePWAOptions } from "vite-plugin-pwa";
 import { basemapCaching } from "./basemap-cache.ts";
+import { dataCaching } from "./data-cache.ts";
 
 export const pwaOptions: Partial<VitePWAOptions> = {
   // A new version waits until the app is closed, so it never reloads over what someone is doing.
@@ -34,10 +35,10 @@ export const pwaOptions: Partial<VitePWAOptions> = {
       "**/*.{html,js,mjs,css,svg,png,woff2}",
       "data/{buildings.geojson,places.json,streets.json,zones.geojson}",
     ],
-    // buildings.geojson is about 15 MB.
+    // buildings.geojson is about 6 MB.
     maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
     navigateFallback: "index.html",
     navigateFallbackDenylist: [/^\/api\//, /^\/__scheduled/, /^\/data\//],
-    runtimeCaching: basemapCaching,
+    runtimeCaching: [...dataCaching, ...basemapCaching],
   },
 };

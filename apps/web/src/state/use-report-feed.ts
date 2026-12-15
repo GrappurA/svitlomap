@@ -11,7 +11,7 @@ const REFRESH_MS = 60 * 1000;
 export interface ReportFeedState {
   feed: ReportFeed;
   offline: boolean;   // the last fetch failed; the feed is the one kept on the phone
-  /** Fetch now. fresh: skip the browser's 30 s cache, as right after sending a report. */
+  /** Fetch now. fresh: also replace the browser's copy, as right after sending a report. */
   refresh(fresh?: boolean): Promise<void>;
 }
 
@@ -23,9 +23,8 @@ export function useReportFeed(): ReportFeedState {
   const refresh = useCallback(async (fresh = false) => {
     const order = ++held.current.started;
     try {
-      // "reload" goes to the network and also replaces the cached answer, so the next
-      // minute's ordinary fetch cannot bring back a copy from before the report.
-      const response = await fetch("/api/reports", { cache: fresh ? "reload" : "default" });
+      // Both always ask the server: a copy kept by the browser must never hide new reports.
+      const response = await fetch("/api/reports", { cache: fresh ? "reload" : "no-cache" });
       if (!response.ok) throw new Error(`reports: ${response.status}`);
       const next = parseFeed(await response.json());
       if (!next) throw new Error("reports: not a feed");

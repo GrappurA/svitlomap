@@ -1,5 +1,5 @@
 // On the first visit the service worker downloads the whole app, buildings file included.
-// Waiting for it, then reading the file from its cache, downloads those 15 MB once, not twice.
+// Waiting for it, then reading the file from its cache, downloads those 6 MB once, not twice.
 const WAIT_MS = 60_000;
 
 /** Resolves when the service worker controls the page: true if that had to be waited for. */

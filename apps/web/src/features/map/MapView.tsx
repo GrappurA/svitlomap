@@ -38,8 +38,9 @@ export function MapView(props: MapViewProps) {
   useReportOverrides(map, feed, groups, now);
   useLoneMarkers(map, feed, groups, now);
 
-  const features = placeFeatures(places, groups, feed, now);
-  const placesKey = statusKey(features);
+  const features = useMemo(
+    () => placeFeatures(places, groups, feed, now), [places, groups, feed, now]);
+  const placesKey = useMemo(() => statusKey(features), [features]);
   const featuresRef = useRef(features);
   featuresRef.current = features;
   useEffect(() => {

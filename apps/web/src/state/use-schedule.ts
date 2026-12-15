@@ -15,7 +15,7 @@ export function useSchedule(now: Date) {
     let cancelled = false;
     const load = async () => {
       try {
-        const response = await fetch("/api/schedule");
+        const response = await fetch("/api/schedule", { cache: "no-cache" }); // never an old copy
         if (!response.ok) throw new Error(`schedule: ${response.status}`);
         const next = (await response.json()) as ScheduleAnswer;
         if (cancelled) return;

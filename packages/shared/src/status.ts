@@ -25,8 +25,13 @@ function minutes(time: string): number {
   return hours * 60 + mins;
 }
 
+let lastMinute = { minute: NaN, value: 0 };
+
+/** The last answer is kept: one map update asks thousands of times, and formatting is slow. */
 export function kyivMinutes(now: Date): number {
-  return minutes(KYIV_TIME.format(now));
+  const minute = Math.floor(now.getTime() / 60_000);
+  if (minute !== lastMinute.minute) lastMinute = { minute, value: minutes(KYIV_TIME.format(now)) };
+  return lastMinute.value;
 }
 
 /** State by today's outages only; tomorrow is not considered. */

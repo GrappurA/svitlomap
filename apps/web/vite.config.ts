@@ -15,5 +15,13 @@ export default defineConfig({
     ...pwaOptions,
     workbox: { ...pwaOptions.workbox, importScripts: [`/push-handler.js?v=${pushVersion}`] },
   })],
+  // MapLibre is most of the code and rarely changes: in its own file an app update skips it.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: { groups: [{ name: "maplibre", test: /node_modules[\\/]maplibre-gl[\\/]/ }] },
+      },
+    },
+  },
   server: { proxy: { "/api": "http://localhost:8787" } },
 });

@@ -1,5 +1,6 @@
 // Pure rules that turn reports into a verdict.
 import { distanceM, type Point } from "./geo.ts";
+import { reportsOfSubqueue, socketsOfPlace } from "./report-index.ts";
 import { REPORT_RULES } from "./report-settings.ts";
 import type { PowerReport, ReportValue, SocketReport } from "./report-types.ts";
 import { kyivMinutes } from "./status.ts";
@@ -94,8 +95,9 @@ export function areaVerdict(
   reports: readonly PowerReport[], point: Point, subqueue: Subqueue,
   outages: readonly Outage[] | null, now: Date,
 ): Verdict {
-  const near = reports.filter((report) =>
-    report.subqueue === subqueue && distanceM(report, point) <= REPORT_RULES.radiusM);
+  const near = reportsOfSubqueue(reports, subqueue)
+    .filter((report) => distanceM(report, point) <= REPORT_RULES.radiusM);
+  if (!near.length) return NONE;
   return decide(near, outages, REPORT_RULES.quorum, now);
 }
 
@@ -113,9 +115,9 @@ export function socketState(
 ): { value: ReportValue; at: number } | null {
   const oldest = now.getTime() - REPORT_RULES.socketMaxAgeMs;
   let found: { value: ReportValue; at: number } | null = null;
-  for (const report of sockets) {
+  for (const report of socketsOfPlace(sockets, placeId)) {
     const at = Date.parse(report.at);
-    if (report.placeId !== placeId || !(at >= oldest)) continue;
+    if (!(at >= oldest)) continue;
     if (!found || at > found.at) found = { value: report.value, at };
   }
   return found;
