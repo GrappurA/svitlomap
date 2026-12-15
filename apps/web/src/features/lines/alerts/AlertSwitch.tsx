@@ -63,6 +63,7 @@ export function AlertSwitch({ line }: { line: SavedLine }) {
           </button>
         </div>
         {reason && <div className="line-meta">{reason}</div>}
+        {reason && blocker === "ios_install" && <a className="alert-guide" href="/install">{ALERT_TEXTS.installGuide}</a>}
       </>
     );
   }

@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App.tsx";
+import { catchInstallOffer } from "./app/catch-install-offer.ts";
 import { registerServiceWorker } from "./app/register-sw.ts";
 import { startAlerts } from "./features/lines/alerts/alert-controller.ts";
 import { writeLineNames } from "./features/lines/line-names.ts";
@@ -15,6 +16,7 @@ import "./app/theme.css";
 import "./app/home.css";
 import "./app/sheet.css";
 
+catchInstallOffer();
 registerServiceWorker();
 void writeLineNames(getLines());
 startAlerts();

@@ -1,8 +1,11 @@
+import { useState } from "react";
+import { currentPlatform } from "../../state/platform.ts";
 import { ABOUT, PRIVACY } from "./about-text.ts";
 import { FeedbackForm } from "./FeedbackForm.tsx";
 import "./about.css";
 
-export function AboutSheet({ onClose }: { onClose(): void }) {
+export function AboutSheet({ onInstall, onClose }: { onInstall(): void; onClose(): void }) {
+  const [{ installed }] = useState(currentPlatform);
   return (
     <>
     {/* Covers the map, so a tap outside the panel only closes it. */}
@@ -14,6 +17,7 @@ export function AboutSheet({ onClose }: { onClose(): void }) {
       </header>
       <div className="sheet-body about">
         {ABOUT.map((line) => <p key={line}>{line}</p>)}
+        {!installed && <button onClick={onInstall}>Додати на головний екран</button>}
         <h3>Відгук</h3>
         <FeedbackForm />
         <h3>Ваші дані</h3>

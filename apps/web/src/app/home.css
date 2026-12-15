@@ -45,6 +45,15 @@
   box-shadow: 0 4px 14px rgb(17 26 61 / 25%);
 }
 .update-button:disabled { opacity: 1; }
+/* «На головний екран» and its close button, as one pill. */
+.install-button {
+  align-self: center; display: flex; margin-top: 8px; border-radius: 22px; overflow: hidden;
+  background: var(--yellow); box-shadow: 0 4px 14px rgb(17 26 61 / 25%);
+}
+.install-button button { border: 0; border-radius: 0; background: none; font-size: 14px; }
+.install-button button:first-child { padding: 6px 4px 6px 18px; }
+.install-button button:last-child { min-width: 44px; padding: 6px 12px 6px 8px; }
+.install-button button:focus-visible { outline-offset: -4px; }
 /* «Відгук» bottom left and «Де я» bottom right, just above the main button. */
 .map-buttons {
   position: absolute; z-index: 2; left: 14px; right: 14px; pointer-events: none;

@@ -1,5 +1,6 @@
 // The browser side of alerts: support, permission and the push subscription.
 import type { PushSubscriptionData } from "@svitlomap/shared";
+import { currentPlatform } from "../../../state/platform.ts";
 import { type AlertEnv, isOutdated, keyBytes, type Permission, sameKey } from "./alert-model.ts";
 
 const READY_WAIT_MS = 15_000;
@@ -10,12 +11,8 @@ function supported(): boolean {
 }
 
 function iosBrowser(): boolean {
-  // An iPad says it is a Mac, but a Mac has no touch screen.
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
-  const installed = (navigator as { standalone?: boolean }).standalone === true ||
-    matchMedia("(display-mode: standalone)").matches;
-  return ios && !installed;
+  const { os, installed } = currentPlatform();
+  return os === "ios" && !installed;
 }
 
 export function permission(): Permission {

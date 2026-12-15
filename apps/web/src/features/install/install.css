@@ -1,0 +1,18 @@
+.install p { margin: 0 0 12px; }
+.install-systems { display: flex; gap: 8px; margin-bottom: 14px; }
+.install-systems button { flex: 1; }
+.install-systems button[aria-pressed="true"] {
+  background: var(--navy); border-color: var(--navy); color: #fff;
+}
+.install-now { width: 100%; min-height: 54px; font-size: 18px; font-weight: 800; }
+.install .install-before { padding: 10px 14px; border-radius: 14px; background: var(--surface); }
+.install-steps { margin: 0 0 12px; padding-left: 24px; }
+.install-steps li { margin-bottom: 16px; }
+.install-steps li::marker { font-weight: 800; }
+.install-steps img {
+  display: block; width: 100%; max-width: 360px; height: auto; margin-top: 8px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--line);
+}
+.install .install-after { margin: 0; color: var(--muted); font-size: 14px; }
+.install-link { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.install-address { font-weight: 700; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }

@@ -7,6 +7,9 @@ export const OPEN_LINES_MESSAGE = "svitlomap-open-lines";
 const asDay = (value: unknown): LinesDay | null =>
   value === "today" || value === "tomorrow" ? value : null;
 
+/** The shared link to the install guide. */
+export const isInstallPath = (path: string): boolean => /^\/install\/?$/.test(path);
+
 export function linesDayFromSearch(search: string): LinesDay | null {
   return asDay(new URLSearchParams(search).get("lines"));
 }

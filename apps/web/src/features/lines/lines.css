@@ -20,3 +20,4 @@
 .day-switch button[aria-pressed="true"] { background: var(--accent, #232f63); color: #fff; }
 .day-switch button:disabled { opacity: 0.5; }
 .day-hint { margin-top: 8px; }
+.alert-guide { color: inherit; font-weight: 700; }

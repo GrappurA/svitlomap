@@ -4,6 +4,7 @@ import { AboutSheet } from "../features/about/AboutSheet.tsx";
 import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
 import { homePoint } from "../features/lines/line-model.ts";
 import { getLines } from "../features/lines/line-store.ts";
+import { InstallSheet } from "../features/install/InstallSheet.tsx";
 import { MarkHouse } from "../features/lines/MarkHouse.tsx";
 import { useMarkHouse } from "../features/lines/use-mark-house.ts";
 import { SavedLines } from "../features/lines/SavedLines.tsx";
@@ -20,6 +21,8 @@ import { useSendReport } from "../state/use-send-report.ts";
 import type { LineDraft, Point } from "./contracts.ts";
 import { HomeTop } from "./HomeTop.tsx";
 import { type LinesDay } from "./open-link.ts";
+import { InstallButton } from "./InstallButton.tsx";
+import { startWithInstall, useInstallLink } from "./use-install-link.ts";
 import { useKeyboard } from "./use-keyboard.ts";
 import { startLinesDay, useOpenLinesMessage } from "./use-open-lines.ts";
 import { LocateButton } from "./LocateButton.tsx";
@@ -27,7 +30,7 @@ import { MapButtons } from "./MapButtons.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 import { UpdateButton } from "./UpdateButton.tsx";
 
-type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about" | "mark";
+type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about" | "mark" | "install";
 
 const NEW_PLACE = { point: null as Point | null, done: false };
 
@@ -41,7 +44,8 @@ export function App() {
   const addPlace = useAddPlace(reports.refresh);
   // A tapped notification opens the app on «Мої місця» with the day it is about.
   const [start] = useState(startLinesDay);
-  const [panel, setPanel] = useState<Panel>(start ? "lines" : "none");
+  const [panel, setPanel] = useState<Panel>(() =>
+    start ? "lines" : startWithInstall() ? "install" : "none");
   const [linesDay, setLinesDay] = useState<LinesDay>(start ?? "today");
   const [origin, setOrigin] = useState<Point | null>(null);
   const [focus, setFocus] = useState<Point | null>(null);
@@ -88,6 +92,7 @@ export function App() {
     setPanel("lines");
   }, []);
   useOpenLinesMessage(showLines);
+  useInstallLink(panel === "install");
 
   const pickNewPlace = (point: Point) => {
     setNewPlace({ point, done: false });
@@ -110,6 +115,7 @@ export function App() {
       <HomeTop onSearch={() => open("search")} onSaved={openLines}>
         <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
         {panel === "none" && <UpdateButton />}
+        {panel === "none" && <InstallButton onOpen={() => open("install")} />}
       </HomeTop>
       <MapView
         places={places} groups={groups} feed={reports.feed} now={now} onReport={sendReport}
@@ -158,7 +164,8 @@ export function App() {
           locate={<LocateButton origin={origin} onLocated={moveOrigin} />}
         />
       )}
-      {panel === "about" && <AboutSheet onClose={close} />}
+      {panel === "about" && <AboutSheet onInstall={() => open("install")} onClose={close} />}
+      {panel === "install" && <InstallSheet onClose={close} />}
       {panel === "none" && (
         <MapButtons origin={origin} onAbout={() => open("about")} onLocated={moveOrigin} />
       )}

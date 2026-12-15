@@ -6,6 +6,13 @@ button, UX round 7, review emails, performance).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## Install guide (built 2026-12-15 on `ux-fixes`, not committed or deployed)
+[install-guide-plan.md](install-guide-plan.md): «На головний екран» button and `/install`, with iPhone or
+Android steps by phone. Files: `features/install/`, `state/{platform,install-prompt,install-hint}.ts`,
+`app/{InstallButton.tsx,catch-install-offer.ts,use-install-link.ts}`, `scripts/install-guide/pictures.py`.
+The Russian labels on two iPhone pictures are redrawn in Ukrainian. Next: commit, then deploy on
+the user's word.
+
 ## Reviews to Gmail (live 2026-12-15, `da22519` on `ux-fixes`, not pushed)
 Went live as Worker version `6d9a0840` (commit `da22519`, deployed from a clean worktree).
 [feedback-email-plan.md](feedback-email-plan.md): the Worker emails a copy of each «Відгук» through
