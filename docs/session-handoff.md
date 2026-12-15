@@ -6,6 +6,18 @@ button, UX round 7).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## Reviews to Gmail (built and committed on `ux-fixes` 2026-12-15, not deployed, not pushed)
+[feedback-email-plan.md](feedback-email-plan.md): the Worker emails a copy of each «Відгук» through
+Cloudflare. Files: `apps/worker/src/feedback/{email,notify}.ts`, `routes/feedback.ts`, `env.ts`,
+`wrangler.toml` (`[[send_email]]`), `test/feedback-email.test.ts`; privacy line in `about-text.ts`.
+All tests, type check, build and a deploy dry run pass (in the shared folder, with the performance
+work in it). No real email sent yet.
+The user gave the go to deploy and `FEEDBACK_TO` is set (live version is now `c15845e1`, same code),
+but Cloudflare showed Email Routing off and no destination address, so the deploy is on hold.
+**Do not deploy this commit before step 1 is done**: `npx wrangler email routing settings
+svitlomap.online` and `npx wrangler email routing addresses list` show it. Then deploy from a clean
+worktree and have the user send one live test review.
+
 ## UX fixes, round 7 (built and live 2026-12-15, `5274d1a` on `ux-fixes`, not pushed)
 [ux-fixes-plan.md](ux-fixes-plan.md): all six points are built. Web app only, so no migration.
 - Keyboard: `app/keyboard-inset.ts`, `app/use-keyboard.ts`, `sheet.css`.

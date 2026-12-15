@@ -96,6 +96,12 @@ only its CREATE statements (from "Phase 5" in `schema.sql`).
     npm run feedback -- list [count] [--remote]
     npm run feedback -- delete <id> [--remote]
 
+PowerShell may drop the `--`; there, run `node scripts/admin/feedback.ts list --remote` instead.
+
+Each review is also emailed to the owner once two things are set: the address is verified in
+Cloudflare, and it is saved with `npx wrangler secret put FEEDBACK_TO` (in `apps/worker`).
+Without them reviews are only stored. See [feedback-email-plan.md](feedback-email-plan.md).
+
 ## Deploy (Cloudflare)
 Live at <https://svitlomap.online> (custom domain; `workers.dev` is off, see
 [custom-domain-plan.md](custom-domain-plan.md)). Never deploy with unfinished work in the tree.

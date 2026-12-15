@@ -26,5 +26,10 @@ name = "READ_LIMIT"
 namespace_id = "1001"
 simple = { limit = 120, period = 60 }
 
+# Emails each review to the owner (src/feedback/notify.ts). The address is the FEEDBACK_TO secret.
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["reviews@svitlomap.online"]
+
 [triggers]
 crons = ["*/10 * * * *"]

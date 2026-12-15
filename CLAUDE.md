@@ -24,4 +24,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/custom-domain-plan.md](docs/custom-domain-plan.md): move to svitlomap.online (done)
 - [docs/update-button-plan.md](docs/update-button-plan.md): "new version" button
 - [docs/ux-fixes-plan.md](docs/ux-fixes-plan.md): round 7 UX fixes
+- [docs/feedback-email-plan.md](docs/feedback-email-plan.md): reviews to Gmail (built, not live)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps
