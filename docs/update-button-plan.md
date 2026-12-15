@@ -1,4 +1,4 @@
-# Update button (approved and built 2026-12-15, not deployed)
+# Update button (approved and built 2026-12-15, live as version `2cc4d085`)
 
 Requested 2026-12-15: a small button that tells people a new version is ready and applies it.
 Grilling offered and declined.
@@ -43,7 +43,7 @@ The version live now has no button. People get it after one more full close and 
 button first appears to them at the deploy after that.
 
 ## Result (2026-12-15)
-Steps 1 to 6 done as planned, not deployed. 607 tests, type check and build pass. Checked in
+Steps 1 to 6 done as planned, then deployed at the user's request. 607 tests, type check and build pass. Checked in
 headless Edge by serving one build, then a changed one: no button on first install; it appears
 when the new build is waiting, hides under a panel, fits at 375 and 320 px; a double tap gives
 one reload into the new build with local storage kept; it also works with the server off.
