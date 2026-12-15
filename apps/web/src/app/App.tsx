@@ -20,6 +20,7 @@ import { type LinesDay } from "./open-link.ts";
 import { startLinesDay, useOpenLinesMessage } from "./use-open-lines.ts";
 import { MapButtons } from "./MapButtons.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
+import { UpdateButton } from "./UpdateButton.tsx";
 
 type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about";
 
@@ -94,6 +95,7 @@ export function App() {
     <main className="app">
       <HomeTop onSearch={() => open("search")} onSaved={openLines}>
         <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
+        {panel === "none" && <UpdateButton />}
       </HomeTop>
       <MapView
         places={places} groups={groups} feed={reports.feed} now={now} onReport={sendReport}

@@ -1,9 +1,30 @@
-// Installs the service worker. A new version is used from the next start of the app.
+// Installs the service worker. A new version is used from the next start of the app, or at
+// once when the user taps «Оновити застосунок» (UpdateButton.tsx).
 import { registerSW } from "virtual:pwa-register";
+import { appUpdate } from "../state/app-update.ts";
+
+let reloading = false;
+function reloadOnce(): void {
+  if (reloading) return;
+  reloading = true;
+  location.reload();
+}
+
+/** Lets the waiting version take over, then reloads into it. */
+async function switchToNewVersion(): Promise<void> {
+  const { serviceWorker } = navigator;
+  // The plugin's own reload is skipped when the page was opened without a service worker.
+  serviceWorker.addEventListener("controllerchange", reloadOnce, { once: true });
+  const waiting = (await serviceWorker.getRegistration())?.waiting;
+  if (waiting) waiting.postMessage({ type: "SKIP_WAITING" });
+  else reloadOnce(); // it has already taken over
+}
 
 export function registerServiceWorker(): void {
   registerSW({
     immediate: true,
+    onNeedRefresh: () => appUpdate.ready(() => void switchToNewVersion().catch(() => {})),
+    onNeedReload: reloadOnce,
     onRegisteredSW(_url, registration) {
       if (!registration) return;
       // An installed app can stay open for days, so look for updates when it is shown again.

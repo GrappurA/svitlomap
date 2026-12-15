@@ -34,6 +34,12 @@
   background: rgb(255 255 255 / 92%); font-size: 12px; text-align: center;
 }
 .schedule-bar strong { color: var(--danger); }
+/* «Оновити застосунок», only while a new version is waiting. */
+.update-button {
+  align-self: center; margin-top: 8px; padding: 6px 18px; border-radius: 22px; font-size: 14px;
+  box-shadow: 0 4px 14px rgb(17 26 61 / 25%);
+}
+.update-button:disabled { opacity: 1; }
 /* «Відгук» bottom left and «Де я» bottom right, just above the main button. */
 .map-buttons {
   position: absolute; z-index: 2; left: 14px; right: 14px; pointer-events: none;
