@@ -1,6 +1,6 @@
 # Оброшине plan
 
-Status: **approved, built and live 2026-12-15, Worker version `d34e15cb`, commit `88991fc` on branch `obroshyne`.**
+Status: **approved, built and live 2026-12-15, Worker version `d34e15cb`, commit `88991fc`, merged into `ux-fixes`.**
 Result at the end.
 The user chose to skip grilling. Points marked **(default)** were not discussed: they are my
 choice and easy to change.
@@ -139,5 +139,5 @@ In `apps/worker`, seeds first, then the build and deploy as in [running.md](runn
     npx wrangler d1 execute svitlomap --remote --file=../../data/seed/villages.sql
     npx wrangler d1 execute svitlomap --remote --file=../../data/seed/village_places.sql
 
-`data/` is not in git: run this from the folder that
-holds the new `data/seed` and `data/out` (the worktree `.claude/worktrees/obroshyne`).
+`data/` is not in git: run this from a folder that
+holds the new `data/seed` and `data/out`.
