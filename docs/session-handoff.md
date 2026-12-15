@@ -32,8 +32,7 @@ To go back before this work: `npx wrangler rollback 6d9a0840-b072-47cc-ad7a-7df7
 
 ## Оброшине (live 2026-12-15 as `d34e15cb`, merged into `ux-fixes`, not pushed)
 [obroshyne-plan.md](obroshyne-plan.md) has the result, what was not checked and how to go
-back. **Later deploys must include `88991fc` and this `data/out`, or the village disappears.** The new `data/` (gitignored) is in the main folder too, so
-the worktree `.claude/worktrees/obroshyne` is no longer needed.
+back. **Later deploys must include `88991fc` and this `data/out`, or the village disappears.** The new `data/` (gitignored) is in the main folder.
 - Import: `common/villages.py`, `villages/`, `addresses/village.py`, `places/villages.py`,
   `zones/village.py`. Lviv's output is identical to before.
 - App: `SERVICE_AREAS`; marking a house: `features/lines/{MarkHouse.tsx,mark-house.ts,
