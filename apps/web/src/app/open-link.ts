@@ -1,4 +1,4 @@
-// Which day «Мої лінії» opens on: from the address (`?lines=today|tomorrow`, set by a tapped
+// Which day «Мої місця» opens on: from the address (`?lines=today|tomorrow`, set by a tapped
 // notification) or from a message the service worker posts to an app that is already open.
 export type LinesDay = "today" | "tomorrow";
 

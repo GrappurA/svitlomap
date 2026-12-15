@@ -43,7 +43,7 @@ describe("push handler", () => {
     const { self, fire } = load({});
     await fire("push", push(message));
     expect(self.registration.showNotification.mock.calls[0]![1]).toMatchObject({
-      body: "За вашою лінією люди повідомляють, що світло є (черга 3.1)",
+      body: "За вашою адресою люди повідомляють, що світло є (черга 3.1)",
     });
   });
 

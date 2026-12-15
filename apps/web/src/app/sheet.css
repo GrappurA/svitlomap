@@ -9,3 +9,7 @@
 .sheet-body { overflow-y: auto; padding: 4px 14px 16px; }
 /* Above the map and its popups, under the top controls. */
 .sheet-backdrop { position: absolute; inset: 0; z-index: 1; }
+/* The on-screen keyboard is open (use-keyboard.ts): sit right above it, in the space left. */
+:root[data-keyboard] .sheet {
+  bottom: var(--keyboard-bottom); max-height: calc(var(--visible-height) - 8px); padding-bottom: 0;
+}

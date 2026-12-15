@@ -13,6 +13,7 @@ import { PlacePopup } from "./PlacePopup.tsx";
 import { useMapPopup } from "./use-map-popup.ts";
 import { useHighlightMarker } from "./use-highlight-marker.ts";
 import { useLoneMarkers } from "./use-lone-markers.ts";
+import { useMapHold } from "./use-map-hold.ts";
 import { type Selection, useMapTap } from "./use-map-tap.ts";
 import { useMaplibre } from "./use-maplibre.ts";
 import { useReportOverrides } from "./use-report-overrides.ts";
@@ -55,8 +56,13 @@ export function MapView(props: MapViewProps) {
   const building = selection?.kind === "building" ? selection.building : null;
   const buildingBody = useMapPopup(map, building, "270px", close);
 
-  useMapTap(map, selection !== null, setSelection, onPickPoint, onClearHighlight, onPlacePoint);
   const placing = onPlacePoint !== null;
+  const hold = (point: Point) => {
+    onClearHighlight();
+    searchFrom(point);
+  };
+  const held = useMapHold(map, placing ? null : hold);
+  useMapTap(map, held, setSelection, onClearHighlight, onPlacePoint);
   useEffect(() => {
     if (placing) close();
   }, [placing]);

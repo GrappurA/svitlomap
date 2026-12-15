@@ -109,7 +109,7 @@
   const KYIV_DATE = (() => {
     try { return kyivFormat("Europe/Kyiv"); } catch { return kyivFormat("Europe/Kiev"); }
   })();
-  /** Which «Мої лінії» day a message's date is when it is tapped; past days open today. */
+  /** Which «Мої місця» day a message's date is when it is tapped; past days open today. */
   function dayOf(date) {
     const today = KYIV_DATE.format(new Date());
     const next = new Date(Date.parse(`${today}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
@@ -132,7 +132,7 @@
       const at = Date.parse(message.at);
       return self.registration.showNotification("Світло повернулось", {
         ...options,
-        body: name ? `${name}: ${said}` : `За вашою лінією ${said}`,
+        body: name ? `${name}: ${said}` : `За вашою адресою ${said}`,
         tag: `return-${message.lineId}-${message.subqueue}`,
         data: {},
         ...(Number.isFinite(at) ? { timestamp: at } : {}),

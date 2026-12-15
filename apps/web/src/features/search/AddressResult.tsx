@@ -3,7 +3,7 @@ import type { AddressSearchProps } from "../../app/contracts.ts";
 import { placeReason, placeStatusLabel } from "../../app/report-text.ts";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import { addressState } from "./address-status.ts";
-import { addressLabel, answerPoint, outagesText } from "./address-text.ts";
+import { addressLabel, answerDraft, answerPoint, outagesText } from "./address-text.ts";
 
 type Props = Pick<AddressSearchProps, "groups" | "feed" | "now" | "onNearby" | "onSave"> & {
   answer: AddressAnswer;
@@ -15,6 +15,7 @@ export function AddressResult({ answer, groups, feed, now, onNearby, onSave }: P
   const label = addressLabel(answer.street, answer.house);
   const point = answerPoint(answer);
   const state = addressState(point, subqueues, groups, feed, now);
+  const draft = answerDraft(answer);
   const reason = placeReason(state, now);
   return (
     <div className="search-result">
@@ -33,7 +34,7 @@ export function AddressResult({ answer, groups, feed, now, onNearby, onSave }: P
         <p>За цією адресою кілька підчерг, показано найгірший стан із них.</p>
       )}
       <div className="search-buttons">
-        <button onClick={() => onSave({ subqueues, label, point })} disabled={!subqueues.length}>
+        <button onClick={() => draft && onSave(draft)} disabled={!draft}>
           Зберегти
         </button>
         <button className="primary" onClick={() => onNearby(point, answer)}>
@@ -42,8 +43,8 @@ export function AddressResult({ answer, groups, feed, now, onNearby, onSave }: P
       </div>
       {!point && (
         <p>
-          Цієї адреси немає на карті. Натисніть «Зарядитись поруч», торкніться свого місця на
-          карті, а потім «Де зарядитись».
+          Цієї адреси немає на карті. Натисніть «Зарядитись поруч», потім натисніть і утримуйте
+          своє місце на карті, а далі — «Де зарядитись».
         </p>
       )}
     </div>

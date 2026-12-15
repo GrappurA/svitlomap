@@ -9,10 +9,15 @@
   height: 54px; border: 0; border-radius: 18px; box-shadow: 0 6px 18px rgb(17 26 61 / 22%);
 }
 .home-row .home-search {
-  flex: 1; min-width: 0; padding: 0 20px; background: var(--navy); color: #fff; text-align: left;
+  flex: 3 1 0; min-width: 0; padding: 0 14px; background: var(--navy); color: #fff; text-align: left;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.home-row .home-saved { flex: none; width: 62px; padding: 0; font-weight: 800; }
+/* Search 60%, «Мої місця» 40%. */
+.home-row .home-saved { flex: 2 1 0; min-width: 0; padding: 0 6px; font-weight: 800; white-space: nowrap; }
+@media (max-width: 349px) {
+  .home-row button { font-size: 15px; }
+  .home-row .home-search { padding: 0 10px; }
+}
 .legend {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   height: 38px; margin: 12px 0 0; padding: 0 10px; list-style: none;

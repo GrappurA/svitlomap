@@ -1,7 +1,8 @@
 // Props each feature receives. App.tsx owns the state; features do not import each other.
+import type { ReactNode } from "react";
 import type {
   AddressAnswer, MapPlace, PlaceRequest, ReportError, ReportFeed, ReportTarget, ReportValue, ScheduleAnswer,
-  Subqueue,
+  Street, Subqueue,
 } from "@svitlomap/shared";
 
 export type Groups = ScheduleAnswer["groups"];
@@ -32,11 +33,15 @@ export type AddPlaceOutcome =
 /** Stores a new place and refreshes the feed so it shows at once. Never rejects. */
 export type AddPlace = (place: NewPlace) => Promise<AddPlaceOutcome>;
 
+/** The street and house number someone looked up. */
+export interface AskedAddress { street: Street; house: string }
+
 /** An address or manual choice about to be saved as a line. */
 export interface LineDraft {
   subqueues: Subqueue[];
   label: string;
   point: Point | null;             // the address's building; null when it is not on the map
+  asked: AskedAddress | null;      // to start from when it is changed; null: no address given
 }
 
 export interface MapViewProps {
@@ -49,7 +54,7 @@ export interface MapViewProps {
   focus: Point | null;             // fly here when it changes
   highlight: Point | null;         // the place picked in the nearest list, shown with a ring
   onClearHighlight(): void;        // any tap on the map
-  onPickPoint(point: Point): void; // tap on empty map, or «Шукати звідси» on a building
+  onPickPoint(point: Point): void; // press and hold, or «Шукати звідси» on a building
   /** While set, any tap only picks the point of a new place. */
   onPlacePoint: ((point: Point) => void) | null;
 }
@@ -91,6 +96,8 @@ export interface SavedLinesProps {
   now: Date;
   onReport: SendReport;            // «є світло» / «немає» on a line card
   draft: LineDraft | null;         // ask for a name and save it
-  onDraftDone(): void;
+  onDraft(draft: LineDraft | null): void;
+  /** The address fields of the search feature, starting from `start`. */
+  pickAddress(start: AskedAddress | null, onPick: (draft: LineDraft) => void): ReactNode;
   onClose(): void;
 }

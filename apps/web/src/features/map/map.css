@@ -9,6 +9,11 @@
 .map-view .maplibregl-ctrl-attrib { font-size: 11px; background: rgb(255 255 255 / 90%); }
 .map-view .maplibregl-ctrl-attrib, .map-view .maplibregl-ctrl-attrib a { color: var(--text); }
 
+/* No text menu or magnifier on an iPhone while a finger is held on the map. */
+.map-view .maplibregl-canvas-container {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+
 .origin-marker {
   width: 18px; height: 18px; border-radius: 50%;
   background: var(--navy); border: 3px solid #fff; box-shadow: 0 0 0 3px var(--focus);

@@ -8,6 +8,7 @@ import { SavedLines } from "../features/lines/SavedLines.tsx";
 import { MapView } from "../features/map/MapView.tsx";
 import { NearestSheet } from "../features/places/NearestSheet.tsx";
 import { AddressSearch } from "../features/search/AddressSearch.tsx";
+import { DraftPicker } from "../features/search/DraftPicker.tsx";
 import { useAddPlace } from "../state/use-add-place.ts";
 import { useNow } from "../state/use-now.ts";
 import { useReportFeed } from "../state/use-report-feed.ts";
@@ -17,6 +18,7 @@ import { useSendReport } from "../state/use-send-report.ts";
 import type { LineDraft, Point } from "./contracts.ts";
 import { HomeTop } from "./HomeTop.tsx";
 import { type LinesDay } from "./open-link.ts";
+import { useKeyboard } from "./use-keyboard.ts";
 import { startLinesDay, useOpenLinesMessage } from "./use-open-lines.ts";
 import { MapButtons } from "./MapButtons.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
@@ -27,13 +29,14 @@ type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about";
 const NEW_PLACE = { point: null as Point | null, done: false };
 
 export function App() {
+  useKeyboard();
   const now = useNow();
   const { answer, groups, tomorrow, offline } = useSchedule(now);
   const reports = useReportFeed();
   const places = usePlaces(reports.feed.places);
   const sendReport = useSendReport(reports.refresh);
   const addPlace = useAddPlace(reports.refresh);
-  // A tapped notification opens the app on «Мої лінії» with the day it is about.
+  // A tapped notification opens the app on «Мої місця» with the day it is about.
   const [start] = useState(startLinesDay);
   const [panel, setPanel] = useState<Panel>(start ? "lines" : "none");
   const [linesDay, setLinesDay] = useState<LinesDay>(start ?? "today");
@@ -41,6 +44,7 @@ export function App() {
   const [focus, setFocus] = useState<Point | null>(null);
   const [highlight, setHighlight] = useState<Point | null>(null);
   const [draft, setDraft] = useState<LineDraft | null>(null);
+  const [linesRun, setLinesRun] = useState(0); // a new number starts the panel afresh
   const [newPlace, setNewPlace] = useState(NEW_PLACE);
   const adding = panel === "add";
   // The ring of the new place stays after the form closes, until the next tap on the map.
@@ -48,8 +52,12 @@ export function App() {
     if (adding) setHighlight(newPlace.done ? newPlace.point : null);
     setPanel("none");
   };
-  // The top buttons also work while a panel is open, so a half-saved line is dropped.
-  const open = (next: Panel) => { setDraft(null); setPanel(next); };
+  // The top buttons also work while a panel is open, so a half-saved address is dropped.
+  const open = (next: Panel) => {
+    setDraft(null);
+    setLinesRun((run) => run + 1);
+    setPanel(next);
+  };
 
   const moveOrigin = (point: Point) => {
     setOrigin(point);
@@ -57,7 +65,7 @@ export function App() {
     setHighlight(null);
   };
 
-  // «Дім» also takes the map home, with a ring that stays after the panel closes.
+  // «Мої місця» also takes the map home, with a ring that stays after the panel closes.
   const openLines = () => {
     open("lines");
     setLinesDay("today");
@@ -70,6 +78,7 @@ export function App() {
   // Asked by the service worker when a notification is tapped while the app is open.
   const showLines = useCallback((day: LinesDay) => {
     setDraft(null);
+    setLinesRun((run) => run + 1);
     setLinesDay(day);
     setPanel("lines");
   }, []);
@@ -129,8 +138,9 @@ export function App() {
       )}
       {panel === "lines" && (
         <SavedLines
-          groups={groups} tomorrow={tomorrow} day={linesDay} onDay={setLinesDay}
-          now={now} onReport={sendReport} draft={draft} onDraftDone={() => setDraft(null)}
+          key={linesRun} groups={groups} tomorrow={tomorrow} day={linesDay} onDay={setLinesDay}
+          now={now} onReport={sendReport} draft={draft} onDraft={setDraft}
+          pickAddress={(start, onPick) => <DraftPicker start={start} onPick={onPick} />}
           onClose={() => { setDraft(null); close(); }}
         />
       )}

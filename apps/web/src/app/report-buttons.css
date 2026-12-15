@@ -2,6 +2,9 @@
 .report-ask { font-weight: 700; }
 .report-buttons { display: flex; gap: 8px; margin-top: 4px; }
 .report-buttons button { flex: 1; padding: 8px 10px; }
+/* Pale fills: white text on the map's green is too hard to read. */
+.report-buttons .report-on { background: #dcf3e4; border-color: #a9d9bb; color: #14532d; }
+.report-buttons .report-off { background: #fde5e4; border-color: #f0bab7; color: #8c1d18; }
 .report-buttons.stacked { flex-direction: column; }
 .report-message { margin-top: 4px; font-size: 13px; }
 .report-message.problem { color: var(--danger); }

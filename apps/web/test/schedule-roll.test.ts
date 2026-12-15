@@ -84,7 +84,7 @@ describe("mergeAnswer", () => {
   });
 });
 
-describe("opening «Мої лінії» on a day", () => {
+describe("opening «Мої місця» on a day", () => {
   it("reads the address and the service worker's message", () => {
     expect(linesDayFromSearch("?lines=tomorrow")).toBe("tomorrow");
     expect(linesDayFromSearch("?lines=today")).toBe("today");

@@ -2,7 +2,16 @@
 .line-card { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .line-meta { color: var(--muted); font-size: 14px; }
 .line-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.line-form h3 { margin: 16px 0 4px; font-size: 17px; }
+.line-card > .line-buttons { margin-top: 14px; }
+/* White, so it does not look like the pale red «немає». */
+.line-buttons .line-delete { border-color: #8c1d18; color: #8c1d18; }
+.line-buttons .line-delete-sure { background: #8c1d18; border-color: #8c1d18; color: #fff; }
+.line-buttons button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+.line-add { width: 100%; margin-top: 12px; }
+.line-chosen { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.line-chosen span { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.line-chosen button { flex: none; }
+.line-form h3 { margin: 4px 0; font-size: 17px; }
 .line-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
 .day-switch { display: flex; gap: 0; margin: 4px 0 8px; }
 .day-switch button { flex: 1; border-radius: 0; }

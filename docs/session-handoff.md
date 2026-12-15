@@ -5,6 +5,17 @@ which holds all work so far (round 6, schedule alerts, small fixes, custom domai
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## UX fixes, round 7 (built 2026-12-15 on branch `ux-fixes`, not committed, not deployed)
+[ux-fixes-plan.md](ux-fixes-plan.md): all six points are built. Web app only, so no migration.
+- Keyboard: `app/keyboard-inset.ts`, `app/use-keyboard.ts`, `sheet.css`.
+- Map: `features/map/credits-control.ts`, `press-hold.ts`, `use-map-hold.ts`.
+- Addresses: `features/search/AddressPicker.tsx`, `DraftPicker.tsx`, `use-address-lookup.ts`,
+  `lookup-rules.ts`; `App.tsx` hands the picker to `SavedLines` (features do not import each other).
+
+Checked: tests, type check, build, and the Browser pane at 375 and 320 px with a faked keyboard
+and faked touches. **Not checked: a real iPhone or Android (keyboard, hold, vibration).**
+Next: commit, try on phones, then deploy from a clean tree when the user says so.
+
 ## Update button (built 2026-12-15, live, `d4f68a6` on `schedule-alerts`, not pushed)
 [update-button-plan.md](update-button-plan.md): a small «Оновити застосунок» button on the home
 screen when a new version is waiting (`state/app-update.ts`, `app/register-sw.ts`,

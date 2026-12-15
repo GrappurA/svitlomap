@@ -36,8 +36,12 @@ export function ReportButtons(props: {
         <>
           <div className="report-ask">{props.question}</div>
           <div className={props.stacked ? "report-buttons stacked" : "report-buttons"}>
-            <button disabled={sending.busy} onClick={() => void report("on")}>{props.onText}</button>
-            <button disabled={sending.busy} onClick={() => void report("off")}>{props.offText}</button>
+            <button className="report-on" disabled={sending.busy} onClick={() => void report("on")}>
+              {props.onText}
+            </button>
+            <button className="report-off" disabled={sending.busy} onClick={() => void report("off")}>
+              {props.offText}
+            </button>
           </div>
         </>
       )}

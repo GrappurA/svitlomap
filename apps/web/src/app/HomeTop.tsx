@@ -8,10 +8,10 @@ export function HomeTop(props: {
   return (
     <div className="home-top">
       <div className="home-row">
-        <button className="home-search" onClick={props.onSearch}>Вулиця і номер будинку</button>
-        <button className="primary home-saved" onClick={props.onSaved} aria-label="Дім: мої лінії">
-          Дім
+        <button className="home-search" onClick={props.onSearch}>
+          <span aria-hidden="true">🔍 </span>Вулиця, будинок
         </button>
+        <button className="primary home-saved" onClick={props.onSaved}>Мої місця</button>
       </div>
       <Legend />
       {props.children}

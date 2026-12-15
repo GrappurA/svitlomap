@@ -1,4 +1,5 @@
-import type { SavedLinesProps } from "../../app/contracts.ts";
+import { useState } from "react";
+import type { AskedAddress, SavedLinesProps } from "../../app/contracts.ts";
 import { removeWithAlert } from "./alerts/alert-controller.ts";
 import { DaySwitch } from "./DaySwitch.tsx";
 import { LineCard } from "./LineCard.tsx";
@@ -6,25 +7,70 @@ import { LineForm } from "./LineForm.tsx";
 import { useLines } from "./use-lines.ts";
 import "./lines.css";
 
+/** The saved addresses; adding one takes the list's place: pick the address, then name it. */
 export function SavedLines(props: SavedLinesProps) {
-  const { groups, tomorrow, now, onReport, draft, onDraftDone, onClose } = props;
+  const { groups, tomorrow, now, onReport, draft, onDraft, onClose } = props;
   // «Завтра» is only shown once it is published, whatever day was asked for.
   const day = tomorrow ? props.day : "today";
   const { lines, failed, add } = useLines();
-  const form = (
-    <LineForm
-      key={draft ? draft.label : "manual"} draft={draft} onCancel={onDraftDone}
-      onAdd={(line) => { add(line); if (draft) onDraftDone(); }}
-    />
-  );
+  const [picking, setPicking] = useState(false);
+  const [asked, setAsked] = useState<AskedAddress | null>(null); // what «Змінити» starts from
+
+  const pick = (from: AskedAddress | null) => {
+    setAsked(from);
+    setPicking(true);
+    onDraft(null);
+  };
+  const toList = () => {
+    setAsked(null);
+    setPicking(false);
+    onDraft(null);
+  };
+
+  let body;
+  if (draft) {
+    body = (
+      <LineForm
+        draft={draft} onChange={() => pick(draft.asked)} onCancel={toList}
+        onAdd={(line) => { add(line); toList(); }}
+      />
+    );
+  } else if (picking || !lines.length) {
+    // With nothing saved there is no list to go back to.
+    body = (
+      <div className="line-form">
+        <h3>Додати адресу</h3>
+        {!lines.length && <p>Ще немає збережених адрес. Знайдіть свою.</p>}
+        {props.pickAddress(asked, onDraft)}
+        {lines.length > 0 && (
+          <div className="line-buttons"><button onClick={toList}>Скасувати</button></div>
+        )}
+      </div>
+    );
+  } else {
+    body = (
+      <>
+        <DaySwitch day={day} tomorrowReady={Boolean(tomorrow)} onDay={props.onDay} />
+        <ul className="line-list">
+          {lines.map((line) => (
+            <LineCard
+              key={line.id} line={line} groups={groups} tomorrow={tomorrow} day={day} now={now}
+              onReport={onReport} onRemove={() => void removeWithAlert(line.id)}
+            />
+          ))}
+        </ul>
+        <button className="primary line-add" onClick={() => pick(null)}>+ Додати адресу</button>
+      </>
+    );
+  }
 
   return (
     <>
     {/* Covers the map, so a tap behind the panel only closes it. */}
     <div className="sheet-backdrop" onClick={onClose} aria-hidden="true" />
-      <section className="sheet" aria-label="Мої лінії">
+      <section className="sheet" aria-label="Мої місця">
         <header className="sheet-header">
-          <h2>Мої лінії</h2>
+          <h2>Мої місця</h2>
           <button onClick={onClose}>Закрити</button>
         </header>
         <div className="sheet-body">
@@ -33,18 +79,7 @@ export function SavedLines(props: SavedLinesProps) {
               Не вдалося записати на телефон: після перезапуску зміни зникнуть.
             </p>
           )}
-          <DaySwitch day={day} tomorrowReady={Boolean(tomorrow)} onDay={props.onDay} />
-          {draft && form}
-          {!lines.length && !draft && <p>Ще немає збережених ліній.</p>}
-          <ul className="line-list">
-            {lines.map((line) => (
-              <LineCard
-                key={line.id} line={line} groups={groups} tomorrow={tomorrow} day={day} now={now} onReport={onReport}
-                onRemove={() => void removeWithAlert(line.id)}
-              />
-            ))}
-          </ul>
-          {!draft && form}
+          {body}
         </div>
       </section>
     </>

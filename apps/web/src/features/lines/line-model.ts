@@ -1,5 +1,6 @@
 // Pure rules for saved lines. Stored text may be damaged, so nothing in it is trusted.
 import { type Subqueue, SUBQUEUES } from "@svitlomap/shared";
+import type { LineDraft } from "../../app/contracts.ts";
 
 export interface SavedLine {
   id: string;
@@ -61,11 +62,16 @@ export function addLine(
   return [...lines, { ...line, id, name }];
 }
 
+/** «вул. Х, 5 · підчерга 3.1»; a підчерга chosen without an address is not said twice. */
+export function draftSummary({ label, subqueues, asked }: LineDraft): string {
+  return asked ? `${label} · підчерга ${subqueues.join(", ")}` : label;
+}
+
 export function removeLine(lines: SavedLine[], id: string): SavedLine[] {
   return lines.filter((line) => line.id !== id);
 }
 
-/** Where «Дім» takes the map: the line of that name, else the first with an address point. */
+/** Where «Мої місця» takes the map: the line of that name, else the first with an address point. */
 export function homePoint(lines: readonly SavedLine[]): { lat: number; lon: number } | null {
   const placed = lines.filter((line) => line.point);
   const home = placed.find((line) => line.name.trim().toLocaleLowerCase("uk") === "дім");

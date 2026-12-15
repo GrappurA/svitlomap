@@ -8,7 +8,7 @@ export function startLinesDay(): LinesDay | null {
   return day;
 }
 
-/** Calls `open` when the service worker asks an already open app to show «Мої лінії». */
+/** Calls `open` when the service worker asks an already open app to show «Мої місця». */
 export function useOpenLinesMessage(open: (day: LinesDay) => void): void {
   useEffect(() => {
     const worker = navigator.serviceWorker;

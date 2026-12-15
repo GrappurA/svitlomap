@@ -46,13 +46,18 @@ export function LineCard(props: {
       <div className="line-buttons">
         {confirming ? (
           <>
-            <button disabled={busy} onClick={() => { setConfirming(false); props.onRemove(); }}>
+            <button
+              className="line-delete-sure" disabled={busy}
+              onClick={() => { setConfirming(false); props.onRemove(); }}
+            >
               Так, видалити
             </button>
             <button onClick={() => setConfirming(false)}>Ні</button>
           </>
         ) : (
-          <button disabled={busy} onClick={() => setConfirming(true)}>Видалити</button>
+          <button className="line-delete" disabled={busy} onClick={() => setConfirming(true)}>
+            <span aria-hidden="true">🗑 </span>Видалити
+          </button>
         )}
       </div>
     </li>

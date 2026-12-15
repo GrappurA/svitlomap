@@ -26,7 +26,7 @@ export const SENT_MESSAGE = "Дякуємо! Повідомлення надіс
 
 /** «not_found» from a saved line: no house of its subqueue is near the phone. */
 export const LINE_NOT_FOUND =
-  "Поруч із вами (до 300 м) немає будинків із чергою цієї лінії, тож повідомлення не прийнято.";
+  "Поруч із вами (до 300 м) немає будинків із чергою цієї адреси, тож повідомлення не прийнято.";
 
 /** What to say once a report was sent or refused. */
 export function outcomeMessage(outcome: SendOutcome, notFound?: string): string {

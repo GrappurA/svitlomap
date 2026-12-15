@@ -52,5 +52,13 @@
 | One switch | «Сповіщати» covers return, tomorrow, warning and change pushes; no per-kind toggles |
 | Quiet hours | 23:00 to 07:00 Kyiv for tomorrow and change pushes (dropped, not delayed); warnings at any hour |
 
+## UX round 7 (agreed 2026-12-15, [ux-fixes-plan.md](ux-fixes-plan.md))
+| Area | Decision |
+|---|---|
+| Naming | «Мої місця» holds saved addresses; one item is «адреса», never «лінія» or «місце» («Додати місце» means a charging place). Code and stored data keep "line" |
+| Map point | Set by holding half a second (right click on a computer), so taps and drags never set it. Adding a charging place stays a single tap |
+| Map credits | Only the ⓘ, closed at the start. OpenStreetMap's guidelines ask for visible credit: if anyone objects, add a small «© OpenStreetMap» beside it |
+| Підчерга by hand | Offered only when the address lookup cannot answer |
+
 ## Abuse protection for MVP
 Rate limits, expiring reports, no stored location history.

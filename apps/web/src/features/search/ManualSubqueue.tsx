@@ -1,9 +1,11 @@
 import { type Subqueue, SUBQUEUES } from "@svitlomap/shared";
 import { useState } from "react";
-import type { LineDraft } from "../../app/contracts.ts";
+import type { AskedAddress, LineDraft } from "../../app/contracts.ts";
 
 /** Saving a subqueue chosen by hand, for addresses the lookup cannot answer. */
-export function ManualSubqueue(props: { label: string | null; onSave(draft: LineDraft): void }) {
+export function ManualSubqueue(props: {
+  label: string | null; asked: AskedAddress | null; onSave(draft: LineDraft): void;
+}) {
   const [subqueue, setSubqueue] = useState<Subqueue | "">("");
   return (
     <form
@@ -11,7 +13,10 @@ export function ManualSubqueue(props: { label: string | null; onSave(draft: Line
       onSubmit={(event) => {
         event.preventDefault();
         if (!subqueue) return;
-        props.onSave({ subqueues: [subqueue], label: props.label ?? `Підчерга ${subqueue}`, point: null });
+        props.onSave({
+          subqueues: [subqueue], label: props.label ?? `Підчерга ${subqueue}`, point: null,
+          asked: props.asked,
+        });
       }}
     >
       <label className="search-field">
@@ -21,7 +26,7 @@ export function ManualSubqueue(props: { label: string | null; onSave(draft: Line
           {SUBQUEUES.map((value) => <option key={value} value={value}>{value}</option>)}
         </select>
       </label>
-      <button type="submit" disabled={!subqueue}>Зберегти</button>
+      <button type="submit" disabled={!subqueue}>Далі</button>
     </form>
   );
 }

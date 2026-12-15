@@ -1,4 +1,4 @@
-// «Сьогодні | Завтра» at the top of «Мої лінії»; «Завтра» waits until LOE has published it.
+// «Сьогодні | Завтра» at the top of «Мої місця»; «Завтра» waits until LOE has published it.
 import type { LinesDay } from "../../app/open-link.ts";
 
 export function DaySwitch(props: {

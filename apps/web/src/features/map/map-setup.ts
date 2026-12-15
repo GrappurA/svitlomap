@@ -1,6 +1,7 @@
 // Creating the map: worker URL, background style with an offline fallback, attribution.
-import { AttributionControl, Map as MapLibre, type StyleSpecification, setWorkerUrl } from "maplibre-gl";
+import { Map as MapLibre, type StyleSpecification, setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import { addCredits } from "./credits-control.ts";
 import { firstVisitCache } from "./first-visit-cache.ts";
 
 export const LVIV: [number, number] = [24.0297, 49.8397];
@@ -50,8 +51,7 @@ export function createMap(container: HTMLElement, style: StyleSpecification): Ma
   if (firstVisit) map.once("remove", firstVisit.attach(map));
   // Credits come from the sources: the basemap TileJSON (OpenFreeMap, OpenMapTiles,
   // OpenStreetMap) and our own buildings and places, so they stay when offline.
-  // Compact: an ⓘ button, open at first and folded on the first drag (enough for OSM's terms).
-  map.addControl(new AttributionControl({ compact: true }), "bottom-right");
+  addCredits(map);
   return map;
 }
 

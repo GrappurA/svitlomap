@@ -7,6 +7,7 @@
 .search-reason { margin-top: -10px; color: var(--muted); font-size: 14px; }
 .search-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .search-manual { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
+.search-submit { width: 100%; margin-bottom: 8px; }
 .search-house-row { display: flex; gap: 8px; }
 .search-house-row input { flex: 1; min-width: 0; }
 .search-house-row button { flex: none; min-width: 56px; }

@@ -1,21 +1,19 @@
-import { type Subqueue, SUBQUEUES } from "@svitlomap/shared";
 import { useState } from "react";
 import type { LineDraft } from "../../app/contracts.ts";
-import { MAX_NAME, type SavedLine } from "./line-model.ts";
+import { draftSummary, MAX_NAME, type SavedLine } from "./line-model.ts";
 
 const SUGGESTIONS = ["Дім", "Робота"];
 
-/** With a draft only a name is asked; without one the subqueue is chosen by hand. */
+/** The last step of saving an address: it is known, only a name is asked. */
 export function LineForm(props: {
-  draft: LineDraft | null;
+  draft: LineDraft;
   onAdd(line: Omit<SavedLine, "id">): void;
+  onChange(): void;                // pick another address
   onCancel(): void;
 }) {
   const { draft } = props;
   const [name, setName] = useState("");
-  const [chosen, setChosen] = useState<Subqueue | "">("");
-  const subqueues = draft?.subqueues ?? (chosen ? [chosen] : []);
-  const ready = name.trim() !== "" && subqueues.length > 0;
+  const ready = name.trim() !== "";
 
   return (
     <form
@@ -23,38 +21,34 @@ export function LineForm(props: {
       onSubmit={(event) => {
         event.preventDefault();
         if (!ready) return;
-        const label = draft?.label ?? `Підчерга ${chosen}`;
-        props.onAdd({ name, subqueues, label, point: draft?.point ?? null });
-        setName("");
-        setChosen("");
+        const { subqueues, label, point } = draft;
+        props.onAdd({ name, subqueues, label, point });
       }}
     >
-      <h3>{draft ? "Зберегти лінію" : "Додати лінію"}</h3>
-      {draft && <p>{draft.label} (підчерга {draft.subqueues.join(", ")})</p>}
+      <h3>Зберегти адресу</h3>
+      <div className="line-chosen">
+        <span>{draftSummary(draft)}</span>
+        <button type="button" onClick={props.onChange}>Змінити</button>
+      </div>
       <label className="line-field">
         Назва
         <input
-          value={name} maxLength={MAX_NAME} placeholder="Дім, Робота…"
+          value={name} maxLength={MAX_NAME} placeholder="Дім, Робота…" autoComplete="off"
           onChange={(event) => setName(event.target.value)}
         />
       </label>
       <div className="line-buttons">
         {SUGGESTIONS.map((value) => (
-          <button type="button" key={value} onClick={() => setName(value)}>{value}</button>
+          <button
+            type="button" key={value} aria-pressed={name === value} onClick={() => setName(value)}
+          >
+            {value}
+          </button>
         ))}
       </div>
-      {!draft && (
-        <label className="line-field">
-          Підчерга
-          <select value={chosen} onChange={(e) => setChosen(e.target.value as Subqueue | "")}>
-            <option value="">Оберіть підчергу</option>
-            {SUBQUEUES.map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
-        </label>
-      )}
       <div className="line-buttons">
         <button type="submit" className="primary" disabled={!ready}>Зберегти</button>
-        {draft && <button type="button" onClick={props.onCancel}>Скасувати</button>}
+        <button type="button" onClick={props.onCancel}>Скасувати</button>
       </div>
     </form>
   );

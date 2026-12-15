@@ -1,10 +1,15 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { loadHouses } from "./houses-api.ts";
 import { matchHouses } from "./house-match.ts";
 
-/** House number input with the number keyboard, and the street's matching numbers to tap. */
+/**
+ * House number input with the number keyboard, and the street's matching numbers to tap.
+ * The submit button goes between them, so suggestions cannot push it away.
+ */
 export function HouseField(props: {
   streetId: number; value: string; onChange(value: string): void; onPick(house: string): void;
+  suggest: boolean;    // off once an address was asked about, so the answer is not pushed down
+  children: ReactNode;
 }) {
   const { streetId, value, onChange, onPick } = props;
   const [houses, setHouses] = useState<string[]>([]);
@@ -34,7 +39,8 @@ export function HouseField(props: {
           </button>
         </span>
       </label>
-      {found.length > 0 && !exact && (
+      {props.children}
+      {props.suggest && found.length > 0 && !exact && (
         <ul className="search-houses" aria-label="Будинки на цій вулиці">
           {found.map((house) => (
             <li key={house}><button type="button" onClick={() => onPick(house)}>{house}</button></li>
