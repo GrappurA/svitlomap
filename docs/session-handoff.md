@@ -1,27 +1,28 @@
 # Session handoff
 
-**Live since 2026-12-15: Worker version `7fa36642`, the code of commit `441b624` on branch
+**Live since 2026-12-15: Worker version `453337c8`, the code of commit `92b3fff` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
-button, UX round 7, review emails, performance, install guide).
+button, UX round 7, review emails, performance, install guide, launch steps 1-4).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## Public launch (plan approved 2026-12-15, steps 1-4 built, nothing committed or deployed)
+## Public launch (steps 1-4 live 2026-12-15 as `453337c8`, `92b3fff` on `ux-fixes`, not pushed)
 [public-launch-plan.md](public-launch-plan.md): the user wants to promote on Threads after the open
-beta. Plan: paid Cloudflare plan and higher alert caps, read limit, no refreshes in hidden tabs, link preview, Threads'
-browser, drop `noindex` last. User: no $5 plan until there are users; visits are not counted.
-Built 2026-12-15: caps 500 pushes a run and 2,500 alerts, 6 pushes at a time
-(`apps/worker/src/push/send-all.ts`), 600 calls a minute per IP, no refreshes while hidden
-(`apps/web/src/state/refresh-while-shown.ts`), preview tags in `index.html`, the picture
-`apps/web/public/share.png` (drawn by `node scripts/share-picture/make.mjs`, needs Edge or Chrome),
-Threads' browser in `platform.ts`. 662 tests, both type checks, build and a deploy dry run pass. In
-the Browser pane a hidden page made no calls for 70 s, then one of each when shown.
-**Do not deploy the code with the 500 and 2,500 caps on the free plan**: it allows 50 requests a run.
-The user approved the picture (2026-12-15). **Next: the user approves the free-plan change at the top of the
-plan** (caps back to 30 and 500, pay at about 40 phones with alerts); then commit, deploy on the user's go, measure CPU and duration of a run with pushes, and test the link from Threads on real
-phones. Step 5 (Google, beta wording) only at launch.
+beta, **on the free plan until there are users**. Visits are not counted.
+Live: pushes 6 at a time (`apps/worker/src/push/send-all.ts`), 600 calls a minute per IP, no refreshes
+while hidden (`apps/web/src/state/refresh-while-shown.ts`), preview tags and the approved picture
+`apps/web/public/share.png` (redraw: `node scripts/share-picture/make.mjs`, needs Edge or Chrome),
+Threads' browser in `platform.ts`. Alert caps are unchanged: 30 pushes a run, 500 alerts.
+Checked: 662 tests, live files match the build, preview tags, API, map in the Browser pane, service
+worker in headless Edge.
+**When to pay:** about 40 phones with alerts (6 phones, 7 alerts on 2026-12-15), or Worker requests near 100,000 a
+day. The user turns on Workers Paid first; then `pushesPerRun` 500 and `totalAlerts` 2,500, deploy, measure.
+Count phones, from `apps/worker`: `npx wrangler d1 execute svitlomap --remote --command "SELECT COUNT(DISTINCT device_hash) FROM alerts"`.
+Next: the user tests the link from a Threads post on a real iPhone and Android (preview, guide, copy
+button). Step 5 (Google, beta wording) only when the user says the launch is on.
+Rollback: `npx wrangler rollback 7fa36642-9020-48bf-aff5-31bdf85ccbcf` in `apps/worker`.
 
-## Install guide (live 2026-12-15 as `7fa36642`, `441b624` on `ux-fixes`, not pushed)
+## Install guide (went live 2026-12-15 as `7fa36642`, `441b624` on `ux-fixes`, not pushed)
 [install-guide-plan.md](install-guide-plan.md): «На головний екран» button and `/install`, with iPhone or
 Android steps by phone. Files: `features/install/`, `state/{platform,install-prompt,install-hint}.ts`,
 `app/{InstallButton.tsx,catch-install-offer.ts,use-install-link.ts}`, `scripts/install-guide/pictures.py`.

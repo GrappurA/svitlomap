@@ -1,4 +1,4 @@
-# Public launch plan (approved 2026-12-15; free plan for now)
+# Public launch plan (steps 1-4 live 2026-12-15 as `453337c8`, on the free plan)
 
 ## Change 2026-12-15: launch on the free plan, pay when users come
 The user has not paid and will once there are users. Approved 2026-12-15:
