@@ -6,6 +6,20 @@ button, UX round 7, review emails, performance, install guide, launch steps 1-4,
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## Missed push, 2026-12-17 (investigated, nothing changed)
+The user got no push when the schedule changed. Live data at 18:24 UTC: LOE cancelled every outage for
+today at 20:09 Kyiv (all groups «Електроенергія є»), and tomorrow is not published yet. The 18:10 UTC run
+claimed a «today changed» push for all five 5.1 phones (their 3rd today, the daily cap) and the queue
+cleared the claims, so each went to Apple. The 3.1/4.1 phone (`f46611`) had already had its 3rd at 15:50
+UTC, when its outages were cancelled. Phone `8b42dc` (5.1) opened the app at 18:21 UTC.
+Cannot tell "sent" from "refused" afterwards: `deliver.ts` settles both, and the Worker keeps no logs
+(no `[observability]` in `wrangler.toml`). Unchecked suspects: Apple refused it (would log
+`push refused <status>`); the same tag `today-changed-<date>` as the day's earlier change push replaced
+it quietly; Focus or notification settings on the phone. The user confirmed: their phone is on 5.1, the missed push is the 20:10 one.
+Fix approved and **built, not committed or deployed**: [missed-push-plan.md](missed-push-plan.md) (logs, a
+summary line per group, a tag of its own for each change push). 686 tests pass. Next: deploy on the user's go,
+from a clean worktree, web build and Worker together; then read the next change push in the Logs page.
+
 ## Public launch (steps 1-4 live 2026-12-15 as `453337c8`, `92b3fff` on `ux-fixes`, not pushed)
 [public-launch-plan.md](public-launch-plan.md): the user wants to promote on Threads after the open
 beta, **on the free plan until there are users**. Visits are not counted.

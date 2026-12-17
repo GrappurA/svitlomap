@@ -59,7 +59,9 @@ function tomorrowPlan(
   if (changed && record.sentCount < SCHEDULE_ALERTS.tomorrowPerDate) {
     plan.pushes.push({
       device, rank: 2, expiresAt,
-      message: { type: "tomorrow_changed", date: tomorrow.date, lines: periods },
+      message: {
+        type: "tomorrow_changed", date: tomorrow.date, lines: periods, count: record.sentCount + 1,
+      },
       writes: [{ ...base, fingerprint, sentCount: record.sentCount + 1, expect }],
     });
   } else if (!changed) {
@@ -94,7 +96,7 @@ function todayPlan(
   }
   plan.pushes.push({
     device, rank: 1, expiresAt: changeExpiry(old, changed, now),
-    message: { type: "today_changed", date: today.date, lines: changed },
+    message: { type: "today_changed", date: today.date, lines: changed, count: record.sentCount + 1 },
     writes: [{ ...base, fingerprint, sentCount: record.sentCount + 1, expect }],
   });
 }

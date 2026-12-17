@@ -30,4 +30,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/install-guide-plan.md](docs/install-guide-plan.md): home screen install guide (live)
 - [docs/public-launch-plan.md](docs/public-launch-plan.md): Threads promotion (steps 1-4 live, free plan)
 - [docs/cron-cpu-plan.md](docs/cron-cpu-plan.md): less CPU per scheduled run, push queue (live)
+- [docs/missed-push-plan.md](docs/missed-push-plan.md): missed change push, tags and logs (draft)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

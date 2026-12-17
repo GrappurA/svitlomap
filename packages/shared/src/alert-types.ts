@@ -40,6 +40,7 @@ export interface TomorrowMessage {
   type: "tomorrow" | "tomorrow_changed";
   date: string;           // YYYY-MM-DD, the day the periods are for
   lines: LinePeriods[];
+  count?: number;         // changes only: which push this is for the date, so each gets its own tag
 }
 
 /** An outage starts soon on these lines; `until` is its end, `nextDay` when it ends after midnight. */
@@ -55,6 +56,7 @@ export interface TodayChangedMessage {
   type: "today_changed";
   date: string;
   lines: LinePeriods[];
+  count: number;          // which change push this is today, so each gets its own tag
 }
 
 export type ScheduleMessage = TomorrowMessage | WarningMessage | TodayChangedMessage;

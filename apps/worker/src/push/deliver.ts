@@ -10,6 +10,31 @@ import { loadVapid } from "./vapid.ts";
 
 const MIN_TTL_S = 60;
 
+const kindOf = (payload: unknown) => {
+  const type = (payload as { type?: unknown } | null)?.type;
+  return typeof type === "string" ? type : "unknown";
+};
+
+/**
+ * One line per delivered group, so a missed push can be traced in the logs: «pushes: sent 4,
+ * refused 1 · today_changed 5». Counts and message kinds only, never a phone or a line.
+ */
+export function summaryLine(
+  jobs: readonly PushJob[], results: readonly PushResult[],
+  skipped: { expired: number; done: number },
+): string {
+  const counts = new Map<string, number>();
+  const add = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
+  for (const result of results) add(counts, result);
+  if (skipped.expired) counts.set("expired", skipped.expired);
+  if (skipped.done) counts.set("already sent", skipped.done);
+  const kinds = new Map<string, number>();
+  for (const job of jobs) add(kinds, kindOf(job.payload));
+  const list = (map: Map<string, number>) =>
+    [...map].map(([key, n]) => `${key} ${n}`).join(", ") || "none";
+  return `pushes: ${list(counts)} · ${list(kinds)}`;
+}
+
 /**
  * Sends the pushes whose claim is still held and whose time has not passed. Throws only before
  * anything is sent, so the queue may safely deliver the group again.
@@ -20,7 +45,11 @@ export async function deliverPushes(
   const current = jobs.filter((job) => job.expiresAt > now.getTime());
   const held = await heldClaims(env.DB, current.map((job) => job.claim));
   const sending = current.filter((_, index) => held[index]);
-  if (!sending.length) return;
+  const skipped = { expired: jobs.length - current.length, done: current.length - sending.length };
+  if (!sending.length) {
+    console.log(summaryLine(jobs, [], skipped));
+    return;
+  }
 
   const vapid = await loadVapid(env);
   const results: PushResult[] = vapid
@@ -36,6 +65,7 @@ export async function deliverPushes(
     return settleStatements(env.DB, job.claim);
   });
   statements.push(...[...gone].flatMap((endpoint) => deleteEndpointStatements(env.DB, endpoint)));
+  console.log(summaryLine(jobs, results, skipped));
   try {
     await env.DB.batch(statements);
   } catch (cause) {

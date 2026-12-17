@@ -44,5 +44,10 @@ simple = { limit = 600, period = 60 }
 name = "EMAIL"
 allowed_sender_addresses = ["reviews@svitlomap.online"]
 
+# Keeps console lines for 3 days (Workers Logs; the free plan allows 200,000 a day). They never hold
+# an endpoint, key or line (docs/missed-push-plan.md).
+[observability]
+enabled = true
+
 [triggers]
 crons = ["*/10 * * * *"]

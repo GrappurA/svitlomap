@@ -67,6 +67,13 @@
       .join(" · ");
   }
 
+  /**
+   * A change push's own tag: with the same tag as an earlier push still shown, iOS may replace it
+   * with no banner or sound (docs/missed-push-plan.md). Older servers sent no count.
+   */
+  const changeTag = (base, count) =>
+    Number.isInteger(count) && count > 0 ? `${base}-${count}` : null;
+
   /** Title, body and tag of a schedule message; the body is empty when no line name is found. */
   function scheduleText(message, names) {
     const kind = message.type;
@@ -81,11 +88,13 @@
     if (kind === "today_changed") {
       return {
         title: "Графік на сьогодні змінено", body: listLines(message.lines, names),
-        tag: `today-changed-${message.date}`,
+        tag: changeTag(`today-changed-${message.date}`, message.count)
+          ?? `today-changed-${message.date}`,
       };
     }
     const changed = kind === "tomorrow_changed";
-    const tag = `tomorrow-${message.date}`;
+    const tag = (changed && changeTag(`tomorrow-changed-${message.date}`, message.count))
+      || `tomorrow-${message.date}`;
     // Sent late in the evening, it may arrive (or be sent) after midnight: then it is today's.
     const today = message.date === KYIV_DATE.format(new Date());
     const day = today ? "сьогодні" : "завтра";

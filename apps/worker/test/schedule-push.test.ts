@@ -32,7 +32,7 @@ describe("tomorrow pushes", () => {
     api.store(TOMORROW, groups({ "1.1": [off("09:00", "12:00")] }), kyiv("14:35"));
     const [changed] = await api.run(kyiv("14:40"));
     expect(changed).toMatchObject({
-      type: "tomorrow_changed", date: TOMORROW,
+      type: "tomorrow_changed", date: TOMORROW, count: 2,
       lines: [{ lineId: "A", periods: [off("09:00", "12:00")] }, { lineId: "B", periods: [] }],
     });
 
@@ -166,7 +166,7 @@ describe("today changed", () => {
 
     api.store(TODAY, groups({ "1.1": [off("19:00", "21:00")] }), kyiv("14:10"));
     expect(await api.run(kyiv("14:10"))).toEqual([{
-      type: "today_changed", date: TODAY, ttl: (20 - 14) * 3600 - 10 * 60, // the old period's end
+      type: "today_changed", date: TODAY, count: 1, ttl: (20 - 14) * 3600 - 10 * 60, // the old period's end
       lines: [{ lineId: "A", periods: [off("19:00", "21:00")] }],
     }]);
     expect(await api.run(kyiv("14:20"))).toEqual([]);

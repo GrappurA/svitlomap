@@ -75,7 +75,8 @@ describe("push handler", () => {
     const shown = async (value: unknown, known: Record<string, string> = names) => {
       const { self, fire } = load(known);
       await fire("push", push(value));
-      return self.registration.showNotification.mock.calls[0]! as [string, { body: string; data: unknown }];
+      return self.registration.showNotification.mock.calls[0]! as
+        [string, { body: string; data: unknown; tag: string }];
     };
     const day = [{ from: "08:00", to: "12:00" }, { from: "16:00", to: "20:00" }];
     const lines = [{ lineId: "a", periods: day }, { lineId: "b", periods: [] }];
@@ -127,6 +128,22 @@ describe("push handler", () => {
       expect(title).toBe("Графік на сьогодні змінено");
       expect(options.body).toBe("Дім 16:00–20:00");
       expect(options.data).toEqual({ date: expect.any(String) });
+    });
+
+    it("gives each change push a tag of its own, so it alerts again", async () => {
+      const today = { type: "today_changed", date: "2026-12-17", lines: [{ lineId: "a", periods: [] }] };
+      expect((await shown({ ...today, count: 2 }))[1].tag).toBe("today-changed-2026-12-17-2");
+      expect((await shown({ ...today, count: 3 }))[1].tag).toBe("today-changed-2026-12-17-3");
+      expect((await shown({ type: "tomorrow_changed", date: "2026-12-18", lines, count: 2 }))[1].tag)
+        .toBe("tomorrow-changed-2026-12-18-2");
+      expect((await shown({ type: "tomorrow", date: "2026-12-18", lines }))[1].tag).toBe("tomorrow-2026-12-18");
+    });
+
+    it("keeps the old tags for a message without a usable count", async () => {
+      const today = { type: "today_changed", date: "d", lines: [{ lineId: "a", periods: [] }] };
+      expect((await shown(today))[1].tag).toBe("today-changed-d");
+      expect((await shown({ ...today, count: "2" }))[1].tag).toBe("today-changed-d");
+      expect((await shown({ type: "tomorrow_changed", date: "d", lines }))[1].tag).toBe("tomorrow-d");
     });
 
     it("skips lines without a name, and falls back to a generic text", async () => {
