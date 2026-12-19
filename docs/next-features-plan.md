@@ -631,3 +631,5 @@ refused); saved lines show the city name and a line of another city opens that c
 With the test city off a first open writes nothing to the phone and shows no chip or ask.
 Not checked: a real phone, a real geolocation prompt (the pane fakes it), the real second city.
 Deploy: nothing visible changes for users; deploy only on your go.
+
+**Deployed 2026-12-19:** LIVE as Worker version `93958b4e-579e-4b11-9cb7-690bf5750586` (commit `426fa05`); rollback `npx wrangler rollback d077be90-00dc-4579-afb2-e147fac4256a` in `apps/worker`. Live files match the build; `/api/houses` gives houses for `city=lviv`, `[]` for `city=test`.
