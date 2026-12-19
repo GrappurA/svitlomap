@@ -10,7 +10,7 @@ or "not pushed" are history.
 [next-features-plan.md](next-features-plan.md): six requests (offline schedule, location once,
 several cities, Вінниця + Стрижавка, faster loading, support button). Order 4 → 6 → 1 → 5 → 2 → 3.
 Feature 4 grilled and its plan drafted; feature 6 (monobank jar in «Про застосунок», link later)
-planned. Both approved 2026-12-19. **Built 2026-12-19, committed on `ux-fixes`, not deployed:** see "Result" in the plan. Next: deploy only on the user's go (clean tree); `SUPPORT_URL` is set (jar link, 2026-12-19); then feature 1.
+planned. Both approved 2026-12-19. **Built 2026-12-19 and LIVE as Worker version `d5fd7176-2f04-4ce9-9bc5-7e96d99182b2` (commit `726fdf9`, deployed from the clean main folder with `data/out`; rollback: `npx wrangler rollback 5927bec2` in `apps/worker`). Live checks: index.html, sw.js, main JS, zones and places match the build; `/api/schedule` answers; the bundle holds the jar link. Not checked live: the offline case with `/api/schedule` blocked, a real phone. Not pushed. Details:** see "Result" in the plan. Next: `SUPPORT_URL` is set (jar link, 2026-12-19); then feature 1.
 
 ## Missed push, 2026-12-17 (investigated, nothing changed)
 The user got no push when the schedule changed. Live data at 18:24 UTC: LOE cancelled every outage for
