@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import migration from "../migrations/0002_vinnytsia_compare.sql?raw";
 import type { Fetcher } from "../src/schedule/loe-client.ts";
 import { runVinnytsiaCompare } from "../src/vinnytsia/compare-job.ts";
+import { sqliteD1 } from "../../../scripts/vinnytsia-compare/sqlite-d1.ts";
 import { fakeD1 } from "./fake-d1.ts";
 
 const fixture = (name: string) => readFileSync(
@@ -84,6 +85,20 @@ describe("runVinnytsiaCompare", () => {
     expect(rows(sqlite)).toHaveLength(3);
     await runVinnytsiaCompare(db, sources().fetcher, new Date("2026-12-19T11:00:00Z"));
     expect(rows(sqlite).map((r) => r.day)).toEqual(["2026-12-19", "2026-12-20"]);
+  });
+});
+
+describe("PC runner database", () => {
+  it("runs the job over node:sqlite with only migration 0002, deduplicating", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const sqlite = new DatabaseSync(":memory:");
+    sqlite.exec(migration);
+    await runVinnytsiaCompare(sqliteD1(sqlite), sources().fetcher, NOW);
+    await runVinnytsiaCompare(sqliteD1(sqlite), sources().fetcher, new Date("2026-12-19T11:00:00Z"));
+    expect(rows(sqlite).map((r) => [r.day, r.summary, r.last_seen_at])).toEqual([
+      ["2026-12-19", "differ", "2026-12-19T11:00:00.000Z"],
+      ["2026-12-20", "none", "2026-12-19T11:00:00.000Z"],
+    ]);
   });
 });
 

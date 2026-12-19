@@ -133,8 +133,45 @@ the trigger is removed on the user's go.
   disguise the request or route around the block. The job keeps running and storing error rows (few
   writes, deduplicated) until the user decides.
 
+## PC runner (user chose 2026-12-19: «Run it from my PC»; approved «Approve, local file»; built)
+**Built 2026-12-19:** `scripts/vinnytsia-compare/{run.ts,sqlite-d1.ts,schedule.ps1}`, report `--pc`,
+Worker `*/15` trigger and dispatch removed in the code (`wrangler.toml`, `index.ts`). 750 tests pass,
+type check clean. Real runs from the PC work, also through `conhost --headless` (no window); first
+rows in `data/vinnytsia/compare.sqlite`. `schedule.ps1` is ASCII only (Windows PowerShell 5.1 misreads
+UTF-8 without BOM). **Not done yet:** the task is not created (user's go: run `schedule.ps1`), and the
+Worker without the trigger is not deployed: another session's unfinished feature 5 work is in the same
+folder (`wrangler.toml` assets binding, `env.ts`, `router.ts`, `http/data-files.ts`), and running.md
+forbids deploying unfinished work. Until then the Worker keeps storing deduplicated 403 error rows.
+Checked: the Worker's own clients (`apps/worker/src/vinnytsia/*-client.ts`) run unchanged under plain
+Node 24 on the user's PC, and svitlo.live answers them there (both sources read, 2026-12-19).
+- **Runner** `scripts/vinnytsia-compare/run.ts`: calls the same `runVinnytsiaCompare()` with Node's
+  `fetch` and a small D1 stand-in over `node:sqlite` (`scripts/vinnytsia-compare/sqlite-d1.ts`), so the
+  comparison, dedup and 21-day cleanup are the tested Worker code, not a copy.
+- **Storage: a local SQLite file** `data/vinnytsia/compare.sqlite` (gitignored), the same
+  `vinnytsia_compare` table, created on first run from migration 0002. Nothing is written to the live
+  database, no wrangler login is needed per run. (Alternative: write to live D1 through wrangler; two
+  wrangler calls per run, fails quietly when the login expires. Not recommended.)
+- **Log:** each run appends its `vinnytsia compare:` line with the time to `data/vinnytsia/compare.log`.
+- **Schedule:** Windows Task Scheduler task `SvitloMap Vinnytsia compare`, every 15 min, only while the
+  user is logged in, no visible window. Created by a script the user can read first
+  (`scripts/vinnytsia-compare/schedule.ps1`, with `-Remove` to delete the task). Runs are missed while
+  the PC is off or asleep; the report's hours per day show how much was covered.
+- **Report:** `npm run vinnytsia-report -- --pc` reads the local file (same summary and stop rule);
+  `--remote` stays for the live table.
+- **Worker:** remove the `*/15` trigger and its dispatch in `index.ts` (deploy on the user's go), so it
+  stops storing error rows. The job code stays (tests keep covering it; feature 3 will need the
+  Svitlobot client). The 2 error rows in the live table stay; they are harmless.
+- **Tests:** the D1 stand-in against the job's existing test cases; the report's `--pc` argument.
+- **Stop rule unchanged:** 3 agreeing days in a row, or 7 days; then `schedule.ps1 -Remove`.
+
+### Consequence for feature 3 itself
+svitlo.live refuses the Worker, so the round-3 rule «switch to svitlo.live when Svitlobot fails» cannot
+work from the Worker either. That needs a new decision before feature 3 is planned (another backup,
+svitlo.live's permission, or no backup). The comparison still answers which source is right.
+
 ## Open questions for the user
 - Deployed on its own (user, 2026-12-19: «Commit and deploy»).
+- PC runner: local SQLite file (recommended) or the live table?
 - svitlo.live blocks the Worker: ask svitlo.live for access, run the comparison from somewhere svitlo.live
   allows (e.g. the user's PC on a schedule), compare Svitlobot against another backup, or drop the
   comparison and the trigger.

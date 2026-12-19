@@ -90,6 +90,12 @@ rows per stored alert.
 that has the `*/15` trigger. Run the job locally with `/__scheduled?cron=*/15+*+*+*+*`, then read the
 summary: `npm run vinnytsia-report` (add `-- --remote` for the live database).
 
+The comparison itself runs on the user's PC (svitlo.live refuses Workers): one run is
+`node scripts/vinnytsia-compare/run.ts` (stores into `data/vinnytsia/compare.sqlite`, log
+`compare.log`); the Windows task is made by
+`powershell -ExecutionPolicy Bypass -File scripts\vinnytsia-compare\schedule.ps1` (`-Remove` deletes it);
+the summary is `npm run vinnytsia-report -- --pc`.
+
 ## Run the Worker
 The Worker serves the built web app, so build it first (and again after an import):
 

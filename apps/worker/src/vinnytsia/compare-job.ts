@@ -1,5 +1,6 @@
 // Every 15 minutes: read both Вінниця hours sources, compare today and tomorrow, keep the result
-// (docs/vinnytsia-compare-plan.md). Nothing here reaches users or the Lviv run.
+// (docs/vinnytsia-compare-plan.md). Run on the user's PC by scripts/vinnytsia-compare/run.ts, since
+// svitlo.live refuses Workers. Nothing here reaches users or the Lviv run.
 import {
   compareDay, countMatches, kyivDate, svitlobotGroups, svitlobotUpdatedAt, worstMatch,
 } from "@svitlomap/shared";
@@ -8,8 +9,7 @@ import type { Fetcher } from "../schedule/loe-client.ts";
 import { fetchSvitlobot } from "./svitlobot-client.ts";
 import { fetchSvitloLive } from "./svitlolive-client.ts";
 
-export const COMPARE_CRON = "*/15 * * * *"; // wrangler.toml
-const COMPARE_EVERY_MIN = 15;
+const COMPARE_EVERY_MIN = 15; // scripts/vinnytsia-compare/schedule.ps1
 
 const nextDay = (day: string) =>
   new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
