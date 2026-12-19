@@ -464,7 +464,33 @@ Update (zones renamed in `dist`, same profile): saved map at 2.8-4.2 s, only zon
 «Завантажую карту… 10%» at 8 s, 48% at 15 s, gone when done; under the schedule line, above
 «На головний екран» (screenshot in the session scratchpad only).
 Not checked: a real phone, Safari/iOS, the live site with Brotli.
-Next: deploy on the user's go (step 8); measure live with the same script.
+**LIVE 2026-12-19 as Worker version `af66895d-dc82-47a9-9dcd-bbcb56370265`** (deployed from the
+main folder at `8d8a18f`, the rewritten history's copy of `9df578b`; 778 tests, type check, build and
+dry run passed first; only cron `*/10`). Rollback: `npx wrangler rollback
+8b8ee081-2f4a-4e41-b70c-8e8111f935f8` in `apps/worker`. Live checks: `/`, `sw.js` and
+`data/lviv/manifest.json` match the build; zones served with `Content-Encoding: br`, 469,022 bytes,
+byte-identical to the build's `.br`, `immutable` cache header; `/api/schedule` 200; the old
+`/data/zones.geojson` is 404 (old app versions read their precached copy until they update). Browser
+pane: zones coloured over Lviv, all five files in the `city-data` cache, each downloaded once.
+Not done: a real phone, Safari/iOS.
+
+**Live slow-4G measurement (2026-12-19, version `af66895d`).** Same setup as before (headless Edge,
+fresh profile, 1.6 Mbit/s 150 ms, 4x slower CPU; script rebuilt in a session scratchpad only). The
+data files now come one after another, so the page's single emulated link is a fair stand-in for a
+real shared one. MapLibre's worker could not be throttled (CDP "Not supported"), so OpenFreeMap tiles
+(~0.6 MB) are not in the numbers.
+
+| | Before (live `96017e00`) | Estimate in plan | Live now |
+|---|---|---|---|
+| Colour (zones in) | ~14 s | ~8 s | 7.8 s |
+| Coloured buildings | ~20 s | ~11 s | 11.6 s |
+| Everything | ~32 s | ~16 s | 16.6 s |
+| Downloaded (without tiles) | 5.1 MB | 1.9 MB data | 2.5 MB in all (data 2.0 MB, JS 0.4) |
+| Second visit | 2.8 / 3.2 / 5.6 s | | network done at 0.9 s, only manifest, schedule, reports (7 KB) |
+
+All data files Brotli (`zones` 459 KB, `buildings` 586, `unlisted` 853, `places` 55, `streets` 21);
+JS comes as zstd from Cloudflare. Badge «Завантажую карту…» from 5.3 s (0%) to 16.7 s, rising
+steadily, then gone. All five files in `city-data` afterwards. The «Done when» targets are met.
 
 ### Not in this plan (later, only if the numbers ask for it)
 - Compact coordinate format (another ~0.6 MB off, but decoding on the phone).

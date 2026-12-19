@@ -8,6 +8,11 @@
 }
 .map-view .maplibregl-ctrl-attrib { font-size: 11px; background: rgb(255 255 255 / 90%); }
 .map-view .maplibregl-ctrl-attrib, .map-view .maplibregl-ctrl-attrib a { color: var(--text); }
+/* The credits sit outside the canvas: a long press near the corner must not highlight them. */
+.map-view .maplibregl-ctrl-attrib {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* No text menu or magnifier on an iPhone while a finger is held on the map. */
 .map-view .maplibregl-canvas-container {
