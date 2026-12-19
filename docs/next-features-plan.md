@@ -309,3 +309,47 @@ Round 3 (user, 2026-12-19, «yes»):
 - Grill frontier empty after round 2; next: measure, then draft the plan.
 - Shared understanding confirmed by the user (2026-12-19). Comparison job plan drafted:
   [vinnytsia-compare-plan.md](vinnytsia-compare-plan.md), waiting for approval.
+
+## Measurement, feature 5 (2026-12-19, live version `96017e00`, nothing changed)
+How: headless Edge with a fresh profile, driven over CDP (script kept only in the session
+scratchpad), simulated slow 4G (1.6 Mbit/s, 150 ms) and a 4x slower CPU; first visit, then a
+second visit. Each target (page, MapLibre worker, service worker) gets its own 1.6 Mbit/s in the
+emulation, so overlapping downloads look faster than on a real shared link. The Browser pane
+cannot run service workers, so it was not used for timing.
+
+**First visit, what happens (ms from start):**
+- 0-2700: JavaScript (MapLibre 302 KB is the slowest). 3900: app runs, background style, places.
+- 8700-14300: MapLibre fetches `zones.geojson` (1011 KB) itself. **First colour about 14 s**
+  (start zoom is 13, where zones show; buildings fade in from zoom 14).
+- 7900-19700: the service worker saves everything: buildings 1034 KB, places, streets, and
+  **zones a second time** (1011 KB). Places is also fetched twice (73 KB).
+- **Coloured buildings about 20 s**: `precached-url.ts` waits until the service worker has saved
+  all files, so buildings wait for the second zones download too.
+- 23100-31200: grey buildings (1534 KB). Everything in place about 32 s.
+- Downloaded in all: about 5.7 MB (zones and places twice), of which OpenFreeMap 0.6 MB.
+- On a real shared 1.6 Mbit/s link, by bytes: colour ~14 s+, coloured buildings ~21-25 s, all ~29 s.
+
+**Second visit:** everything from the phone; zones at 2.8 s, coloured buildings 3.2 s, grey 5.6 s
+(4x slower CPU). Only `/api/schedule` and `/api/reports` go to the network. Saved opens are fine.
+
+**Risk found:** if a service worker exists but never takes control (registration fails, as in the
+Browser pane), coloured buildings wait the full 60 s timeout before loading.
+
+**Compression (KB, compressed):** Cloudflare serves Brotli at a low level. The same files at the
+highest Brotli level, and in a compact form (whole-number coordinates stored as differences):
+
+| File | Served today | Max Brotli, same file | Compact form + max Brotli |
+|---|---|---|---|
+| zones | 1011 | 458 | 283 |
+| buildings | 1034 | 586 | 416 |
+| buildings-unlisted | 1534 | 853 | 606 |
+| maplibre JS + worker | 302 + 150 | 239 + 122 | - |
+| own JS | 119 | 98 | - |
+| places | 73 | 54 | - |
+
+Coordinates already have 5 decimals and files hold only the properties the app reads, so the
+round 1 ideas "fewer decimals, drop properties" give nothing. Simpler zone outlines not measured.
+
+**Estimate on slow 4G with the duplicate removed, buildings not waiting for the full save, and max
+Brotli:** colour ~8 s (was ~14), coloured buildings ~11 s (was ~21-25), all ~16 s (was ~29). The
+compact form would take about 0.6 MB more off, at the cost of decoding on the phone.

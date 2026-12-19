@@ -1,7 +1,8 @@
 # Вінниця hours comparison job (feature 3 groundwork), drafted 2026-12-19
 
-Status: **approved 2026-12-19 (user: «Approve, stop early»), built 2026-12-19 (steps 1-5), not committed,
-not deployed.** Deploy only on the user's go. See «Result» at the end. Decisions behind it: «Grill, feature 3» in
+Status: **approved 2026-12-19 (user: «Approve, stop early»), built and LIVE 2026-12-19 as Worker version
+`ea168b80-16a6-4faf-bbe8-81f759f37306` (commit `b3ec8ef`, migration 0002 applied remote first).** Rollback:
+`npx wrangler rollback 96017e00-4cb4-4159-b69f-fd75c0625a2e` in `apps/worker` (the table can stay). Deploy only on the user's go. See «Result» at the end. Decisions behind it: «Grill, feature 3» in
 [next-features-plan.md](next-features-plan.md); sources in [data-sources.md](data-sources.md).
 
 ## Goal
@@ -122,6 +123,18 @@ the trigger is removed on the user's go.
   [running.md](running.md). Live check: the `vinnytsia compare:` line in Workers Logs and 2 rows
   within 15 minutes (`npm run vinnytsia-report -- --remote`).
 
+## Live result, 2026-12-19
+- The `*/15` trigger first fired at 08:45 UTC, about 19 min after the deploy (08:26); the 08:30 run did
+  not happen (Cloudflare: new cron triggers can take up to 15 min).
+- **Blocker: svitlo.live answers the Worker with HTTP 403**, while the same request (same user agent)
+  from the user's PC gets 200. Svitlobot loads fine. The log line: `vinnytsia compare: today error
+  (error 12) new, tomorrow error (error 12) new; svitlo.live: HTTP 403`. CPU 10 ms for that run
+  (the Lviv run 13 ms). Likely svitlo.live (behind Cloudflare) refuses requests from Workers. We do not
+  disguise the request or route around the block. The job keeps running and storing error rows (few
+  writes, deduplicated) until the user decides.
+
 ## Open questions for the user
-- Deploy the job on its own once built (feature 1 is already live, so nothing else is waiting), or
-  wait for the next deploy that carries other work?
+- Deployed on its own (user, 2026-12-19: «Commit and deploy»).
+- svitlo.live blocks the Worker: ask svitlo.live for access, run the comparison from somewhere svitlo.live
+  allows (e.g. the user's PC on a schedule), compare Svitlobot against another backup, or drop the
+  comparison and the trigger.
