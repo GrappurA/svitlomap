@@ -164,14 +164,56 @@ Node 24 on the user's PC, and svitlo.live answers them there (both sources read,
 - **Tests:** the D1 stand-in against the job's existing test cases; the report's `--pc` argument.
 - **Stop rule unchanged:** 3 agreeing days in a row, or 7 days; then remove the task (replaced by the GitHub Actions runner below; `schedule.ps1` is deleted).
 
+## GitHub Actions runner (user 2026-12-19: «not local», chose GitHub Actions; approved «Approve»)
+Replaces the PC task (never created). Facts: the repo `GrappurA/svitlomap` is public (Actions minutes
+free); scheduled workflows run only from the default branch `main`, which stops at `2a2b1cf`, 40
+commits behind `ux-fixes` (`main` can fast-forward). Unknown until the first run: whether svitlo.live
+answers GitHub's servers (it refuses Workers, answers the user's PC).
+- **Storage: the live D1 table** `vinnytsia_compare` (exists since migration 0002), written through
+  Cloudflare's D1 HTTP API (`POST /accounts/{account}/d1/database/{id}/query`). New
+  `scripts/vinnytsia-compare/http-d1.ts`: the same small D1 surface as `sqlite-d1.ts`, one HTTP call per
+  statement (about 5 per run). The comparison, dedup and 21-day cleanup stay the tested Worker code.
+  The report reads it with `npm run vinnytsia-report -- --remote` (as before).
+- **Runner:** `run.ts --d1` uses `http-d1.ts` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+  from the environment and the database id from `wrangler.toml`; without `--d1` it keeps the local
+  SQLite file (for manual tests). Prints its result line; on error exits non-zero (the run shows red in
+  GitHub). `schedule.ps1` is deleted.
+- **Ends by itself:** the workflow sets `COMPARE_UNTIL` (7 days after the first run); later runs print
+  «comparison period over» and do nothing. Disabled for good (or deleted) after the result is written.
+- **Workflow** `.github/workflows/vinnytsia-compare.yml`: `schedule: */15 * * * *` plus a manual
+  «Run workflow» button; `ubuntu-latest`, Node 24, `npm ci` with npm cache, then `node
+  scripts/vinnytsia-compare/run.ts --d1`; `timeout-minutes: 5`, `permissions: contents: read`, one run
+  at a time. GitHub may start scheduled runs late or skip some under load; the report shows hours covered.
+- **Secrets (the user makes them; Claude never types tokens):** a Cloudflare API token with only
+  «Account → D1 → Edit», saved as GitHub secret `CLOUDFLARE_API_TOKEN`, and the account id as
+  `CLOUDFLARE_ACCOUNT_ID`.
+- **The Worker must stop writing first**, or its 403 error rows and GitHub's rows alternate in the same
+  table. Deploy commit `0447ed4` and later (no `*/15`) from a clean worktree with `data/out` copied in, as
+  in earlier deploys, so the other session's unfinished feature 5 work is not shipped.
+- **Clean start:** delete the Worker's error rows from the live table (`DELETE FROM vinnytsia_compare`,
+  2-3 rows, all 403 errors) just before the first GitHub run.
+
+### Steps
+1. `http-d1.ts`, `run.ts --d1`, `COMPARE_UNTIL`, workflow file, delete `schedule.ps1`; tests for
+   `http-d1.ts` with a fake fetch (request shape, params, errors) and for the end date. Commit.
+2. Deploy without `*/15` from a clean worktree (user's go), check the trigger list says only `*/10`.
+3. Push `ux-fixes` and fast-forward `main` to it (user's go; `main` then equals what is live plus this
+   job). Nothing else changes on GitHub.
+4. User creates the token and the two secrets.
+5. Delete the error rows; start one run by hand («Run workflow»); check the log line and 2 rows
+   (`npm run vinnytsia-report -- --remote`). If svitlo.live answers 403 here too: stop and report.
+6. Read the report daily; at 3 agreeing days or after 7, write the result into data-sources.md and
+   disable the workflow (user's go).
+
+
 ### Consequence for feature 3 itself
 svitlo.live refuses the Worker, so the round-3 rule «switch to svitlo.live when Svitlobot fails» cannot
 work from the Worker either. That needs a new decision before feature 3 is planned (another backup,
 svitlo.live's permission, or no backup). The comparison still answers which source is right.
 
 ## GitHub Actions runner: step 1 built (2026-12-19, not pushed, not deployed)
-Replaces the PC task (the user wanted it not local). The full plan text (facts, storage, secrets, steps 1-6)
-is drafted in the main folder's copy of this file and merges with it; this section records what exists.
+Built in its own session (branch `claude/vinnytsia-gh-runner-5e1479`, commit `b850fb5`, fast-forwarded into
+`ux-fixes`); the plan is the section «GitHub Actions runner» above. What exists:
 - `scripts/vinnytsia-compare/http-d1.ts`: D1 surface (`prepare/bind/first/all/run`) over
   `POST /accounts/{id}/d1/database/{db}/query`; rows from `result[0].results`; errors for non-ok HTTP and
   `success:false`; the token only in the header, never in a message.
@@ -189,7 +231,7 @@ is drafted in the main folder's copy of this file and merges with it; this secti
 
 ## Open questions for the user
 - Deployed on its own (user, 2026-12-19: «Commit and deploy»).
-- PC runner: local SQLite file (recommended) or the live table?
+- PC runner: local file chosen, then replaced by GitHub Actions (user: «not local»; plan approved).
 - svitlo.live blocks the Worker: ask svitlo.live for access, run the comparison from somewhere svitlo.live
   allows (e.g. the user's PC on a schedule), compare Svitlobot against another backup, or drop the
   comparison and the trigger.

@@ -28,9 +28,9 @@ remote; rollback `npx wrangler rollback 96017e00-4cb4-4159-b69f-fd75c0625a2e` in
 (cron dispatch), `wrangler.toml` (`*/15` trigger), `schema.sql`, `package.json`, `test/shims.d.ts`, running.md.
 749 tests pass, type check clean, local run works (0.7 ms CPU estimate). First finding: on 19 Dec Svitlobot
 says no outages, svitlo.live shows outages in all 12 subqueues. **Live blocker (08:45 UTC run): svitlo.live answers the Worker with HTTP 403** (200 from the user's PC),
-so every row is `error`; see «Live result» in the plan. User chose to run it from their PC; «PC runner» approved and built (see the plan): the task
-(`schedule.ps1`, now deleted) was never created, and the Worker without `*/15` is not deployed
-(feature 5 work from another session is in the folder). **GitHub Actions runner step 1 built 2026-12-19** (`http-d1.ts`, `run.ts --d1`, `COMPARE_UNTIL`, workflow file; not pushed or deployed, no secrets, live DB untouched; see the plan). Then: read the report daily
+so every row is `error`; see «Live result» in the plan. User chose to run it from their PC; «PC runner» approved and built (see the plan), then the user
+wanted it not local: «GitHub Actions runner» plan approved; the PC task (`schedule.ps1`, now deleted) was never created, and the Worker without `*/15` is not deployed
+(feature 5 work from another session is in the folder). **GitHub Actions runner step 1 built 2026-12-19** (`http-d1.ts`, `run.ts --d1`, `COMPARE_UNTIL`, workflow file; merged into `ux-fixes` as `b850fb5`; not pushed or deployed, no secrets, live DB untouched; see the plan). Then: read the report daily
 (`npm run vinnytsia-report -- --remote`); when it says the stop rule is met, or after 7 days, disable the
 workflow on the user's go and write the result into data-sources.md (plan step 7). Still open: «Grill, feature 5» in
 next-features-plan.md holds feature 3's round 2-3 answers; move them on the user's OK.
