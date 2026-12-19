@@ -5,6 +5,7 @@ import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
 import { homePoint } from "../features/lines/line-model.ts";
 import { getLines } from "../features/lines/line-store.ts";
 import { InstallSheet } from "../features/install/InstallSheet.tsx";
+import { LocationHelpSheet } from "../features/location-help/LocationHelpSheet.tsx";
 import { MarkHouse } from "../features/lines/MarkHouse.tsx";
 import { useMarkHouse } from "../features/lines/use-mark-house.ts";
 import { SavedLines } from "../features/lines/SavedLines.tsx";
@@ -23,6 +24,8 @@ import { HomeTop } from "./HomeTop.tsx";
 import { type LinesDay } from "./open-link.ts";
 import { InstallButton } from "./InstallButton.tsx";
 import { startWithInstall, useInstallLink } from "./use-install-link.ts";
+import { startWithLocationHelp, useLocationLink } from "./use-location-link.ts";
+import { LocationHint } from "./LocationHint.tsx";
 import { useKeyboard } from "./use-keyboard.ts";
 import { startLinesDay, useOpenLinesMessage } from "./use-open-lines.ts";
 import { LocateButton } from "./LocateButton.tsx";
@@ -30,7 +33,7 @@ import { MapButtons } from "./MapButtons.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 import { UpdateButton } from "./UpdateButton.tsx";
 
-type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about" | "mark" | "install";
+type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about" | "mark" | "install" | "location";
 
 const NEW_PLACE = { point: null as Point | null, done: false };
 
@@ -45,7 +48,7 @@ export function App() {
   // A tapped notification opens the app on «Мої місця» with the day it is about.
   const [start] = useState(startLinesDay);
   const [panel, setPanel] = useState<Panel>(() =>
-    start ? "lines" : startWithInstall() ? "install" : "none");
+    start ? "lines" : startWithInstall() ? "install" : startWithLocationHelp() ? "location" : "none");
   const [linesDay, setLinesDay] = useState<LinesDay>(start ?? "today");
   const [origin, setOrigin] = useState<Point | null>(null);
   const [focus, setFocus] = useState<Point | null>(null);
@@ -93,6 +96,7 @@ export function App() {
   }, []);
   useOpenLinesMessage(showLines);
   useInstallLink(panel === "install");
+  useLocationLink(panel === "location");
 
   const pickNewPlace = (point: Point) => {
     setNewPlace({ point, done: false });
@@ -135,6 +139,7 @@ export function App() {
           origin={origin}
           onOrigin={moveOrigin} onShow={showPlace} onClose={close}
           onAddPlace={() => { setNewPlace(NEW_PLACE); open("add"); }}
+          onHelp={() => open("location")}
         />
       )}
       {adding && (
@@ -169,16 +174,25 @@ export function App() {
           locate={<LocateButton origin={origin} onLocated={moveOrigin} />}
         />
       )}
-      {panel === "about" && <AboutSheet onInstall={() => open("install")} onClose={close} />}
+      {panel === "about" && (
+        <AboutSheet
+          onInstall={() => open("install")} onLocationHelp={() => open("location")} onClose={close}
+        />
+      )}
       {panel === "install" && <InstallSheet onClose={close} />}
+      {panel === "location" && <LocationHelpSheet onClose={close} />}
       {panel === "none" && (
-        <MapButtons origin={origin} onAbout={() => open("about")} onLocated={moveOrigin} />
+        <MapButtons
+          origin={origin} onAbout={() => open("about")} onLocated={moveOrigin}
+          onHelp={() => open("location")}
+        />
       )}
       {panel === "none" && (
         <div className="cta">
           <button className="primary" onClick={() => setPanel("nearby")}>Де зарядитись</button>
         </div>
       )}
+      <LocationHint onOpen={() => open("location")} />
     </main>
   );
 }

@@ -75,6 +75,7 @@ export interface NearestSheetProps {
   onOrigin(point: Point): void;    // the phone's location
   onShow(point: Point): void;      // show a place on the map
   onAddPlace(): void;
+  onHelp(): void;                  // the guide that stops the phone asking every time
   onClose(): void;
 }
 

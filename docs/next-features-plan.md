@@ -1,6 +1,6 @@
 # Next features (round 8), drafted 2026-12-19
 
-Status: **features 4 and 6 built 2026-12-19 (committed on `ux-fixes`, not deployed, not pushed).** One feature at a time.
+Status: **features 4 and 6 live (d5fd7176); feature 1 built 2026-12-19 (committed on `ux-fixes`, not deployed, not pushed).** One feature at a time.
 
 ## The five requests (user, 2026-12-19)
 1. Location permission once: the app asks again from time to time.
@@ -121,3 +121,108 @@ Built as planned, web app only. New: `state/last-hours-store.ts`, `state/hours-f
   has none, hours of days before it are no longer kept.
 - Support link: the user sent the jar link 2026-12-19; `SUPPORT_URL` is now
   https://send.monobank.ua/jar/APv9NzLv6b, so the button shows in «Про застосунок». Deploy on the user's go.
+
+## Grill, feature 1: location permission once (in progress 2026-12-19)
+Decided so far (user, 2026-12-19; anything the user does not mention counts as a yes):
+- The user only uses the installed home-screen app (PWA), and it asks again there.
+- The app cannot stop the phone's own popup for good; the goal is to ask the browser as rarely as
+  possible and give clear help when the phone forgets.
+- Keep the last position on the phone only (local storage, with its time); feature 2 reuses it.
+- «Де я» keeps asking for a fresh position on each tap.
+- Reports always ask for a fresh position; the saved one is never used for them.
+- Help: a short note before the popup, plus steps for iPhone and Android **with pictures**, picked by
+  phone, like the install guide.
+- Fact found: Safari's permission check (`navigator.permissions`) is unreliable (it says "prompt"
+  even when allowed or blocked), so "already allowed → refresh quietly" cannot be known on iPhone.
+  Sources disagree whether an iPhone home-screen app remembers the permission at all.
+- Round 2 (user, 2026-12-19): a saved position can be stale within 5 minutes when moving, so a long
+  max age is out (open: how to stay fresh). Save every fresh position: one point and its time,
+  overwritten, so storage does not grow. iPhone: **Settings → Privacy → Location Services → Safari
+  Websites → «While Using the App» worked** on the user's phone (the Safari «аА» per-site setting was
+  not needed). Pictures: the user's iPhone screenshots plus Android screenshots taken by me in the
+  Android Studio emulator, both cropped and marked like the install guide. Help sheet `/location`
+  (from the "blocked" message, a «Чому знову питає?» link, «Про застосунок») and a line always shown
+  under the location button: yes.
+- Round 3 (user, 2026-12-19), all yes: «Де зарядитись» uses a saved position under 5 minutes old,
+  otherwise asks on opening as today (the iPhone setting is the fix for the popup); while waiting it
+  shows the list from an older saved position with its age («Ваше місце 20 хв тому…»), and keeps it
+  with the help link if the request is blocked or fails. While the list is open it follows the phone
+  (`watchPosition`), re-sorting at most every 50 m, stopped on close. Guide: iPhone shows only
+  Settings → Privacy & Security → Location Services (on) → Safari Websites → «While Using the App»;
+  Android shows Chrome site settings → Location → Allow, and Settings → Apps → Chrome → Permissions →
+  Location → only while using (emulator in Ukrainian). iPhone home-screen app only: a hint card
+  shown once on first location use, «Щоб телефон не питав щоразу — налаштуйте один раз», closable,
+  remembered. iPhone screenshots go to `docs/location-screenshots/` (gitignored, like the install
+  guide's).
+- Grill confirmed by the user 2026-12-19 («yes»). Plan below.
+
+## Plan, feature 1: ask for location less (approved 2026-12-19)
+Web app only: no Worker, database or service worker change. I build it myself, no subagent (small
+files; the tricky part is the one hook, easier to keep in one head). Feature 2 later reuses step 1.
+
+1. **Saved position** (`state/last-position.ts`, new): `{ lat, lon, at }` under one local-storage key,
+   overwritten by every fresh fix. `phone-position.ts` (reports) and `use-location.ts` («Де я»,
+   «Де зарядитись») save each fix they get. Never read for reports.
+2. **What to start from** (`features/places/start-point.ts`, new, pure): saved under 5 minutes →
+   use it, ask nothing; saved 5 min to 24 h old → show it while asking («Ваше місце 20 хв тому…»);
+   older or none → ask only. *(The 24 h cap for showing an old point is my proposal: past a day it may
+   be another town; say if you want another limit.)*
+3. **`use-location.ts`**: on opening «Де зарядитись» with no chosen point, follow step 2. The old
+   point is kept apart from the app's chosen point (only shown, never set as `origin`), so the fresh
+   fix still replaces it; a point the user picks while waiting still wins. If the request is blocked
+   or fails, the old point stays with its age and the help link.
+4. **Follow while open** (`features/places/use-follow.ts`, new): after the sheet got a phone fix,
+   `watchPosition` while «Де зарядитись» is open; move the point only after 50 m (distance helper
+   from `nearest.ts`); stop on close. Not started when the sheet opened on an address or a map point.
+5. **Help sheet** (`features/location-help/`: `LocationHelpSheet.tsx`, `location-help-text.ts`,
+   `pictures/`, CSS): iPhone / Android switch picked by phone, like the install guide. iPhone: Settings
+   → Конфіденційність і безпека → Служби локації (on) → Веб-сайти Safari → «Під час використання
+   програми». Android: Chrome site setting Location → Дозволити, and Settings → Apps → Chrome →
+   Дозволи → Місцезнаходження → лише під час використання (exact path read off the emulator). Shared
+   link `/location` (`open-link.ts`, a `use-location-link.ts` like `use-install-link.ts`, new panel in
+   `App.tsx`).
+6. **Ways in**: the "blocked" message gets «Як дозволити» (in «Де зарядитись» and under «Де я»); a
+   small «Чому знову питає?» link under «Моє місцезнаходження»; a line in «Про застосунок». A line
+   always under that button: «Телефон може спитати дозвіл — оберіть «Дозволити»».
+7. **iPhone hint, once** (`state/location-hint.ts` like `install-hint.ts`, `app/LocationHint.tsx`):
+   only on an iPhone home-screen app, the first time any location request starts: a small card
+   «Щоб телефон не питав щоразу — налаштуйте один раз» → opens the help sheet; a close button; never
+   shown again after either.
+8. **Pictures** (`scripts/location-guide/pictures.py`, like the install one): iPhone from your 5 shots
+   in `docs/location-screenshots/` (gitignored); Android shots I take in the `Pixel_10a` emulator set
+   to Ukrainian (`adb exec-out screencap`). Cropped, the tap ringed, English labels redrawn if any.
+9. **Tests** (Vitest): saved position (save, read, broken storage), step 2 (4 min, 6 min, 25 h, none),
+   follow (49 m no move, 51 m move), `/location` path, hint once and iPhone-home-screen only, help
+   text per phone. Then type check and build.
+10. **Check in the Browser pane** at 375 px with a faked position: open «Де зарядитись» with a 2-min
+    saved point (no request), a 20-min one (old list with age, then fresh), blocked (old list, help
+    link), `/location` on a faked iPhone and Android, the hint once on a faked iPhone home-screen app.
+11. **Commit** on `ux-fixes`; update the handoff. **Deploy only on your go.**
+
+Not covered: an iPhone that keeps «Запитувати» / «Ask» in Safari Websites still gets the popup when
+the app asks; the guide is the fix. The pictures wait for your iPhone screenshots; the rest can be
+built before them (the sheet shows text steps until the pictures exist).
+
+## Result, feature 1 (built 2026-12-19, not deployed)
+Built as planned, web app only. New: `state/last-position.ts`, `state/location-hint.ts`,
+`features/places/start-point.ts`, `features/places/use-follow.ts`, `features/location-help/`
+(sheet, texts, CSS, 5 Android pictures), `app/LocationHint.tsx`, `app/use-location-link.ts`,
+`scripts/location-guide/pictures.py`, `test/location-once.test.ts`. Changed: `use-location.ts`,
+`phone-position.ts`, `NearestSheet`, `LocateButton`, `MapButtons`, `App` (panel `location`),
+`open-link.ts`, `contracts.ts`, `AboutSheet` + `about-text.ts` (a line, and a privacy line: the last
+position stays on the phone), CSS (`link-button`, hint card).
+- Android labels as read off the emulator (Android 17, Settings in Ukrainian): Налаштування →
+  Додатки → Chrome → Дозволи → **Геодані** → «Дозволяти, лише коли додаток використовується».
+  Raw shots in `docs/location-screenshots/android-*.png` (gitignored).
+- Checked: 719 Vitest tests, type check, build. Browser pane at 375 px on the local Worker with a faked
+  position: 2-min saved point → list, no request; 20-min → «Показано за вашим місцем 20 хв тому.
+  Уточнюємо…», then the fresh point, following on, an 80 m move re-sorts, closing stops following;
+  3 h old + blocked → old list, «Доступ … заборонено. Як дозволити» → guide (Android picked, pictures);
+  `/location` opens the guide and the address goes back to `/`; faked iPhone home-screen app → hint
+  card once, closing remembers it, the card opens the guide on iPhone; «Про застосунок» line opens it.
+- Not checked: a real phone; the hint under a real iPhone; the iPhone step names (my guess of the
+  Ukrainian iOS labels: «Параметри» → «Приватність і безпека» → «Служби локації» → «Вебсайти Safari» →
+  «Коли використовується програма»), to fix from the user's screenshots.
+- Waiting on the user: 5 iPhone screenshots in `docs/location-screenshots/` (`iphone-1-settings.png` …
+  `iphone-5-safari-websites.png`); then add them to `scripts/location-guide/pictures.py` and the iPhone
+  steps. Deploy on the user's go.

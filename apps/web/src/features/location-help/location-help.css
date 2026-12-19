@@ -1,0 +1,14 @@
+.location-help p { margin: 0 0 12px; }
+.location-help-systems { display: flex; gap: 8px; margin-bottom: 14px; }
+.location-help-systems button { flex: 1; }
+.location-help-systems button[aria-pressed="true"] {
+  background: var(--navy); border-color: var(--navy); color: #fff;
+}
+.location-help-steps { margin: 0 0 12px; padding-left: 24px; }
+.location-help-steps li { margin-bottom: 16px; }
+.location-help-steps li::marker { font-weight: 800; }
+.location-help-steps img {
+  display: block; width: 100%; max-width: 360px; height: auto; margin-top: 8px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--line);
+}
+.location-help .location-help-after { margin: 0; color: var(--muted); font-size: 14px; }

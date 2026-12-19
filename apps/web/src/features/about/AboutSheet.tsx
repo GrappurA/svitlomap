@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { currentPlatform } from "../../state/platform.ts";
-import { ABOUT, PRIVACY, SUPPORT_BUTTON, SUPPORT_LINE, supportLink } from "./about-text.ts";
+import { ABOUT, LOCATION_BUTTON, LOCATION_LINE, PRIVACY, SUPPORT_BUTTON, SUPPORT_LINE, supportLink } from "./about-text.ts";
 import { FeedbackForm } from "./FeedbackForm.tsx";
 import "./about.css";
 
-export function AboutSheet({ onInstall, onClose }: { onInstall(): void; onClose(): void }) {
+export function AboutSheet(
+  { onInstall, onLocationHelp, onClose }: { onInstall(): void; onLocationHelp(): void; onClose(): void },
+) {
   const [{ installed }] = useState(currentPlatform);
   const support = supportLink();
   return (
@@ -19,6 +21,10 @@ export function AboutSheet({ onInstall, onClose }: { onInstall(): void; onClose(
       <div className="sheet-body about">
         {ABOUT.map((line) => <p key={line}>{line}</p>)}
         {!installed && <button onClick={onInstall}>Додати на головний екран</button>}
+        <p>
+          {LOCATION_LINE}{" "}
+          <button className="link-button" onClick={onLocationHelp}>{LOCATION_BUTTON}</button>
+        </p>
         {support && (
           <>
             <p>{SUPPORT_LINE}</p>

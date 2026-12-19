@@ -8,3 +8,4 @@ data/
 __pycache__/
 *.pyc
 docs/install-screenshots/
+docs/location-screenshots/

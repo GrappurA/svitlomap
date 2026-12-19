@@ -17,6 +17,11 @@ button {
 }
 button.primary { background: var(--yellow); border-color: var(--yellow); }
 button:disabled { opacity: .5; cursor: default; }
+/* A button that reads as a link inside a sentence. */
+button.link-button {
+  min-height: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  color: inherit; text-decoration: underline; font-weight: 700;
+}
 button, .press { transition: transform .25s var(--spring); }
 button:not(:disabled):active, .press:active { transform: scale(.93); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

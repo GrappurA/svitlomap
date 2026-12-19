@@ -96,3 +96,14 @@
   margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: #fff1e0; color: #a85a00;
   border: 1px solid #f08a24; font-size: 13px; font-weight: 600;
 }
+/* The once-only iPhone hint, over everything near the top until closed or opened. */
+.location-hint {
+  position: absolute; z-index: 4; left: 14px; right: 14px;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  display: flex; align-items: stretch; border-radius: 18px; overflow: hidden;
+  background: var(--yellow); box-shadow: 0 4px 14px rgb(17 26 61 / 25%);
+}
+.location-hint button { border: 0; border-radius: 0; background: none; font-size: 15px; }
+.location-hint button:first-child { flex: 1; padding: 10px 6px 10px 16px; text-align: left; }
+.location-hint button:last-child { min-width: 48px; }
+.location-hint button:focus-visible { outline-offset: -4px; }
