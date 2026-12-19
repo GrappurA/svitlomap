@@ -203,6 +203,25 @@ plus a Worker error log. Reader kept: `packages/shared/src/{hour-slots,svitlobot
 - Others seen, not checked: alerts.energy, kolybude.com/vinnytsia, bezsvitla.com.ua,
   fastiuk/ukraine-energy-monitor (Home Assistant library, `vinnytsia-oe`) and its status repo.
 
+### More address data for the grey share (checked 2026-12-19, nothing downloaded into the project)
+Вінниця is 58.7% grey after the import (bar ≤25%). Looked for more address → підчерга data:
+- **VOE PDF 2026-27:** used up. Чикаленка, Миргородського, Садовського and other private-house
+  districts are not in it at all; district lines («р-н Тяжилів …») are already read.
+- **VOE PDF 2025-26 (winter):** its Cyrillic has no text layer (only digits extract); the numbers
+  match the 2026-27 list line by line, so it is the same list. Not worth OCR.
+- **VOE's address lookup** (`voe.com.ua/disconnection/detailed`): now redirects (301) to
+  `disconnection.voe.com.ua`, behind Cloudflare's bot check. Not usable without VOE's permission; we do
+  not get around it. (The bot 2pasha/lighter used its read_city/read_street/read_house endpoints before.)
+- **Aggregators** (alerts.energy, bezsvitla.com.ua, kolybude.com, vb.ua): address search over their own
+  partial databases, no terms or licence found. Not a source.
+- **GitHub:** no public VOE address → підчерга dataset (vn-progr and OE_OUTAGE_DATA hold hours only).
+- **Our own data:** grey addressed buildings inside an already coloured zone are 1,602 of 21,670; giving
+  them the zone's підчерга would only reach 52.7% grey. Most grey buildings are whole districts with no
+  coloured neighbour.
+Left: ask VOE for the full list or access to its lookup; let users share the підчерга they pick by
+hand (a new feature); or launch with the grey share as a named exception (choosing the підчерга by
+hand already works). User to decide.
+
 ### More address data (checked 2026-12-19)
 - Overture addresses: Ukraine not covered (41 countries, no UA).
 - City geoportal map.vmr.gov.ua (Leaflet, address search); its API folder `gisapi.vmr.gov.ua/OpenData/`
