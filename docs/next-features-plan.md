@@ -1,6 +1,6 @@
 # Next features (round 8), drafted 2026-12-19
 
-Status: **features 4 and 6 live (d5fd7176); feature 1 built 2026-12-19 (committed on `ux-fixes`, not deployed, not pushed).** One feature at a time.
+Status: **features 4, 6 and 1 live (feature 1 as Worker version `96017e00`, 2026-12-19); not pushed.** One feature at a time.
 
 ## The five requests (user, 2026-12-19)
 1. Location permission once: the app asks again from time to time.
@@ -203,7 +203,7 @@ Not covered: an iPhone that keeps «Запитувати» / «Ask» in Safari W
 the app asks; the guide is the fix. The pictures wait for your iPhone screenshots; the rest can be
 built before them (the sheet shows text steps until the pictures exist).
 
-## Result, feature 1 (built 2026-12-19, not deployed)
+## Result, feature 1 (built and LIVE 2026-12-19)
 Built as planned, web app only. New: `state/last-position.ts`, `state/location-hint.ts`,
 `features/places/start-point.ts`, `features/places/use-follow.ts`, `features/location-help/`
 (sheet, texts, CSS, 5 Android pictures), `app/LocationHint.tsx`, `app/use-location-link.ts`,
@@ -224,4 +224,16 @@ position stays on the phone), CSS (`link-button`, hint card).
   Ukrainian): «Параметри» → «Приватність і безпека» → «Служби локації» (switch on) → «Вебсайти Safari» →
   «За використання програми», «Точна геопозиція» on. Cuts leave out the user's other apps. Checked
   in the Browser pane: 5 iPhone steps, all pictures load.
-- Not checked: a real phone; the hint under a real iPhone. Deploy on the user's go.
+- **Live 2026-12-19 as Worker version `96017e00-4cb4-4159-b69f-fd75c0625a2e`** (commit `161f555`, on the
+  user's go). Live checks: `/` and `sw.js` match the build, the main JS holds the new code, the guide
+  pictures and `/location` answer 200, `/api/schedule` answers. Rollback: `npx wrangler rollback
+  d5fd7176-2f04-4ce9-9bc5-7e96d99182b2` in `apps/worker`.
+- Not checked: a real phone; the hint under a real iPhone.
+
+## Hours source, feature 3 (user, 2026-12-19)
+- VOE's own site stays blocked by Cloudflare (does not open even in the browser pane), so the user
+  chose **svitlo.live/vinnitsya** for Вінниця + Стрижавка hours. Findings in
+  [data-sources.md](data-sources.md) («Hours source chosen: svitlo.live»).
+- Open questions before the plan: how often to read it (suggest every 10-15 min, not LOE's pace);
+  credit line in «Про застосунок»; email svitlo.live to ask; what to show for hour cells when VOE
+  uses quarter hours (whole hours only); «Оновлено о» uses our check time for these towns.
