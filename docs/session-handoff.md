@@ -1,6 +1,6 @@
 # Session handoff
 
-**Live since 2026-12-15: Worker version `99cd0ec7`, the code of commit `aabf2da` on branch
+**Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
@@ -16,9 +16,9 @@ Cannot tell "sent" from "refused" afterwards: `deliver.ts` settles both, and the
 (no `[observability]` in `wrangler.toml`). Unchecked suspects: Apple refused it (would log
 `push refused <status>`); the same tag `today-changed-<date>` as the day's earlier change push replaced
 it quietly; Focus or notification settings on the phone. The user confirmed: their phone is on 5.1, the missed push is the 20:10 one.
-Fix approved and **built, not committed or deployed**: [missed-push-plan.md](missed-push-plan.md) (logs, a
-summary line per group, a tag of its own for each change push). 686 tests pass. Next: deploy on the user's go,
-from a clean worktree, web build and Worker together; then read the next change push in the Logs page.
+Fix **live as `5927bec2`** (commit `217ed04`): [missed-push-plan.md](missed-push-plan.md) (logs, a summary
+line per group, a tag of its own for each change push). 686 tests pass. Next: at the next change push, read
+the `pushes:` line in the Worker's Logs page; see whether the iPhone shows it.
 
 ## Public launch (steps 1-4 live 2026-12-15 as `453337c8`, `92b3fff` on `ux-fixes`, not pushed)
 [public-launch-plan.md](public-launch-plan.md): the user wants to promote on Threads after the open

@@ -1,4 +1,4 @@
-# Plan: missed «today changed» push (approved and built 2026-12-17, not deployed)
+# Plan: missed «today changed» push (live 2026-12-17 as `5927bec2`)
 
 **What happened (2026-12-17):** LOE cancelled all outages at 20:09 Kyiv. At 20:10 the Worker queued a
 «Графік на сьогодні змінено» push for all five 5.1 phones (their 3rd change push today), and the queue
@@ -34,7 +34,13 @@ change pushes a day (it did not block anything this time).
 
 No subagents: the change is small and touches linked files.
 
-## Built 2026-12-17 (uncommitted, not deployed)
+## Live 2026-12-17
+Commit `217ed04` on `ux-fixes`, deployed from the main folder right after the commit (clean tree, with
+`data/out`) as Worker version `5927bec2`. Live `/`, `sw.js`, `push-handler.js` and data files match the
+build; `/api/schedule` answers 200; Оброшине is in `streets.json`.
+To go back: `npx wrangler rollback 99cd0ec7` in `apps/worker` (the push queue version).
+
+## Built 2026-12-17
 - `wrangler.toml`: `[observability] enabled = true`.
 - `push/deliver.ts`: `summaryLine`, logged once per group, also when nothing was left to send. Example:
   `pushes: sent 4, refused 1, expired 1 · today_changed 5, warning 1`.
