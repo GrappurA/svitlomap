@@ -8,6 +8,7 @@ import { cacheFor, error, json, MAX_AGE } from "../http/responses.ts";
 export async function getHouses(params: URLSearchParams, env: Env): Promise<Response> {
   const streetId = positiveInteger(params.get("street"));
   if (streetId === null) return error(400, "street is required");
-  if (!hasSearchData(searchCity(params))) return json([], 200, cacheFor(MAX_AGE.lists));
-  return json(await listHouses(env.DB, streetId), 200, cacheFor(MAX_AGE.lists));
+  const city = searchCity(params);
+  if (!hasSearchData(city)) return json([], 200, cacheFor(MAX_AGE.lists));
+  return json(await listHouses(env.DB, streetId, city), 200, cacheFor(MAX_AGE.lists));
 }

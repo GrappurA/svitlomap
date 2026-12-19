@@ -29,7 +29,7 @@ const ROUTES = new Map<string, Route>([
   ["/api/address", { GET: getAddress, params: ["street", "house", "city"] }],
   ["/api/houses", { GET: getHouses, params: ["street", "city"] }],
   ["/api/places", { POST: postPlace, drops: "/api/reports" }],
-  ["/api/schedule", { GET: getSchedule }],
+  ["/api/schedule", { GET: getSchedule, params: ["city"] }],
   ["/api/reports", { GET: getReports, POST: postReport, drops: "/api/reports" }],
   ["/api/push-key", { GET: getPushKey }],
   ["/api/alerts", { POST: postAlert }],

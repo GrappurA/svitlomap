@@ -29,7 +29,7 @@ describe("pushEndpoint", () => {
 describe("parseAlertRequest", () => {
   it("accepts a full request and lowercases the device", () => {
     const parsed = parseAlertRequest(alertBody({ device: DEVICE.toUpperCase() }));
-    expect(parsed).toEqual({ device: DEVICE, subscription: SUBSCRIPTION, line: LINE });
+    expect(parsed).toEqual({ device: DEVICE, subscription: SUBSCRIPTION, line: { ...LINE, city: "lviv" } });
   });
 
   it.each([
@@ -54,7 +54,7 @@ describe("parseAlertRequest", () => {
   it("accepts a line without a building (both coordinates null)", () => {
     const line = { ...LINE, lat: null, lon: null };
     expect(parseAlertRequest(alertBody({ line }))).toEqual({
-      device: DEVICE, subscription: SUBSCRIPTION, line,
+      device: DEVICE, subscription: SUBSCRIPTION, line: { ...line, city: "lviv" },
     });
   });
 

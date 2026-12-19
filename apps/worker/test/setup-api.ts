@@ -6,10 +6,10 @@ export const NOW = new Date("2026-12-13T12:00:00Z");
 export function setup() {
   const { db, sqlite } = fakeD1();
   sqlite.exec(`
-    INSERT INTO streets VALUES (1, 'Городоцька', 'вулиця', 'городоцька'),
+    INSERT INTO streets (id, name, type, search) VALUES (1, 'Городоцька', 'вулиця', 'городоцька'),
       (2, 'Шевченка Т.', 'проспект', 'шевченка'),
       (3, 'Крушельницького М.', 'вулиця', 'крушельницького мар''яна');
-    INSERT INTO houses VALUES (1, '39-Б', '39Б', '2.1', NULL, NULL),
+    INSERT INTO houses (street_id, house, house_key, subqueue, lat, lon) VALUES (1, '39-Б', '39Б', '2.1', NULL, NULL),
       (1, '39-Б', '39Б', '1.1', 49.83, 24.0), (2, '7', '7', '6.1', NULL, NULL);
     INSERT INTO places VALUES
       ('osm:node/1', 'A', 'cafe', 49.84, 24.03, NULL, 'osm'),
@@ -27,7 +27,7 @@ export function setup() {
 export function setupSchedule() {
   const api = setup();
   const addSchedule = (date: string, json: string) =>
-    api.sqlite.prepare("INSERT INTO schedules VALUES (?, ?, ?, ?)")
+    api.sqlite.prepare("INSERT INTO schedules (date, source_updated_at, fetched_at, groups_json) VALUES (?, ?, ?, ?)")
       .run(date, `${date} 14:01`, NOW.toISOString(), json);
   const succeededAt = (at: string) =>
     api.sqlite.prepare("INSERT INTO fetch_state VALUES (1, ?, ?, NULL)").run(at, at);

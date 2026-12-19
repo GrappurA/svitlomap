@@ -4,6 +4,7 @@ import type {
   AddressAnswer, MapPlace, PlaceRequest, ReportError, ReportFeed, ReportTarget, ReportValue, ScheduleAnswer,
   Street, Subqueue,
 } from "@svitlomap/shared";
+import type { CitySchedules } from "../state/use-city-schedules.ts";
 
 export type Groups = ScheduleAnswer["groups"];
 export interface Point { lat: number; lon: number }
@@ -98,6 +99,8 @@ export interface AddressSearchProps {
 }
 
 export interface SavedLinesProps {
+  /** Each city's schedule (state/use-city-schedules.ts): a line reads its own city's. */
+  schedules: CitySchedules;
   groups: Groups;
   hoursDate?: string | null;
   tomorrow: Groups;                // null until LOE has published tomorrow

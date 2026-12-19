@@ -1,7 +1,7 @@
 // Pure, strict parsing of POST /api/alerts and /api/alerts/off bodies.
 import {
-  type AlertLine, type AlertOffRequest, type AlertRequest, inServiceArea,
-  type PushSubscriptionData,
+  type AlertLine, type AlertOffRequest, type AlertRequest, cityForPoint, DATA_CITIES,
+  dataCityById, inServiceArea, type Point, type PushSubscriptionData,
 } from "@svitlomap/shared";
 import { fromBase64url } from "../push/base64url.ts";
 import { pushEndpoint } from "../push/endpoint.ts";
@@ -25,16 +25,25 @@ function parseSubscription(value: unknown): PushSubscriptionData | null {
   return endpoint && keyOk && authOk ? { endpoint, p256dh: data.p256dh, auth: data.auth } : null;
 }
 
+const LINE_KEYS = ["id", "lat", "lon", "subqueues"];
+
+/** The city named in the body, else the one the point is in, else Lviv (older app copies). */
+function lineCity(named: unknown, point: Point | null): string | null {
+  if (named !== undefined) return dataCityById(named)?.id ?? null;
+  return (point && cityForPoint(point, DATA_CITIES)?.id) || "lviv";
+}
+
 /** A line without a mapped building sends both lat and lon as null: schedule pushes only. */
 function parseLine(value: unknown): AlertLine | "bad_request" | "outside_area" {
-  const line = object(value, ["id", "lat", "lon", "subqueues"]);
+  const line = object(value, LINE_KEYS) ?? object(value, [...LINE_KEYS, "city"]);
   const id = parseLineId(line?.id);
   const noPoint = line?.lat === null && line?.lon === null;
   const point = line && !noPoint ? parsePoint({ lat: line.lat, lon: line.lon }) : null;
   const subqueues = line && parseSubqueues(line.subqueues, 1);
-  if (!id || !(point || noPoint) || !subqueues) return "bad_request";
+  const city = line && lineCity(line.city, point);
+  if (!id || !(point || noPoint) || !subqueues || !city) return "bad_request";
   if (point && !inServiceArea(point)) return "outside_area";
-  return { id, lat: point?.lat ?? null, lon: point?.lon ?? null, subqueues };
+  return { id, lat: point?.lat ?? null, lon: point?.lon ?? null, subqueues, city };
 }
 
 export function parseAlertRequest(body: unknown): AlertRequest | "bad_request" | "outside_area" {

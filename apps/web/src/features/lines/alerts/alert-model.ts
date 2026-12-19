@@ -1,6 +1,8 @@
 // Pure rules for return alerts on saved lines: what is stored, when the switch is unavailable,
 // and what to do with an alert when the app starts.
 import { ALERT_LIMITS, type AlertLine } from "@svitlomap/shared";
+import { dataCityOf } from "../../../city-data/current-city.ts";
+import { lineCity } from "../line-city.ts";
 import type { SavedLine } from "../line-model.ts";
 
 /** A line without an entry has alerts off. */
@@ -56,9 +58,10 @@ export function dueNow(record: AlertRecord, now: number): AlertRecord {
 }
 
 /** What is sent to the server; the name and address stay here. Without a building the point is
- *  null: schedule pushes only, no return alerts. */
-export function alertLine({ id, point, subqueues }: SavedLine): AlertLine {
-  return { id, lat: point?.lat ?? null, lon: point?.lon ?? null, subqueues };
+ *  null: schedule pushes only, no return alerts. `city`: whose schedule its pushes use. */
+export function alertLine(line: SavedLine): AlertLine {
+  const { id, point, subqueues } = line;
+  return { id, lat: point?.lat ?? null, lon: point?.lon ?? null, subqueues, city: dataCityOf(lineCity(line)) };
 }
 
 export interface AlertEnv {

@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 import type { AddPlaceSheetProps } from "../../app/contracts.ts";
 import { CATEGORY_NAMES } from "../../app/place-labels.ts";
 import {
-  ADD_PLACE_MESSAGES, ADDED, BAD_NAME, OUTSIDE_AREA,
+  ADD_PLACE_MESSAGES, ADDED, BAD_NAME, outsideArea,
 } from "./add-place-text.ts";
 import "./add-place.css";
 
@@ -58,7 +58,7 @@ export function AddPlaceSheet(props: AddPlaceSheetProps) {
               {busy ? "Надсилаємо…" : "Додати місце"}
             </button>
             {(outside || problem) && (
-              <p className="add-place-problem" role="alert">{outside ? OUTSIDE_AREA : problem}</p>
+              <p className="add-place-problem" role="alert">{outside ? outsideArea() : problem}</p>
             )}
           </form>
         )}

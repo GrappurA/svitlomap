@@ -50,7 +50,9 @@ describe("migration 0001", () => {
     migrated.exec(OLD_ALERTS);
     migrated.exec(migration);
     const shape = (sqlite: typeof fresh, table: string) =>
-      sqlite.prepare(`PRAGMA table_info(${table})`).all().map((c) => [c.name, c.type, c.notnull, c.pk]);
+      sqlite.prepare(`PRAGMA table_info(${table})`).all()
+        .filter((c) => c.name !== "city") // added later by 0004 (migration-city.test.ts)
+        .map((c) => [c.name, c.type, c.notnull, c.pk]);
     for (const table of ["alerts", "schedule_sent"]) {
       expect(shape(migrated, table)).toEqual(shape(fresh, table));
     }

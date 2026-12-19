@@ -32,7 +32,8 @@ export function addBuildingLayers(
   map.addSource(BUILDINGS_SOURCE, {
     type: "geojson",
     data: EMPTY(), // the file follows, below
-    attribution: "© OpenStreetMap contributors; адреси: Львівська міська рада (CC BY)",
+    // One source for every city, set once: the register credit says whose addresses it is.
+    attribution: "© OpenStreetMap contributors; адреси Львова: Львівська міська рада (CC BY)",
     maxzoom: 16,
     tolerance: 0.5,
   });

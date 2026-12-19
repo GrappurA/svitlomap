@@ -1,6 +1,7 @@
 // Pure Ukrainian texts about reports, shared by every screen that shows or sends them.
 import type { PowerState, ReportedPlace, ReportValue, Verdict } from "@svitlomap/shared";
 import type { SendOutcome, SendProblem } from "./contracts.ts";
+import { areaNames } from "../city-data/city-texts.ts";
 import { duration } from "./return-countdown.ts";
 import { statusLabel } from "./status-style.ts";
 
@@ -11,7 +12,7 @@ export const SEND_MESSAGES: Record<SendProblem, string> = {
   too_large: "Сервер не прийняв повідомлення. Оновіть застосунок і спробуйте ще раз.",
   too_far: "Ви надто далеко. Повідомити можна, лише коли ви ближче ніж за 300 м.",
   not_found: "Цієї адреси чи місця немає в наших списках, тож повідомлення не прийнято.",
-  outside_area: "Ця точка за межами Львова та села Оброшине.",
+  get outside_area() { return `Ця точка за межами ${areaNames()}.`; },
   rate_limited: "Забагато повідомлень: про це місце ви вже повідомляли нещодавно " +
     "або надіслали багато за годину. Спробуйте пізніше.",
   location_insecure: "Місцезнаходження доступне лише через захищене з’єднання (HTTPS).",

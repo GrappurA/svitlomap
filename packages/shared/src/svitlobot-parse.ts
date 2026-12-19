@@ -2,6 +2,7 @@
 // slots: 24 hours, 0 power, 1 off, 2 off the first half hour, 3 off the second; null not published.
 // Anything not understood is null (unknown).
 import { DAY_SLOTS, maskOutages } from "./hour-slots.ts";
+import { KYIV_ZONE } from "./kyiv.ts";
 import type { ScheduleGroups } from "./schedule-parse.ts";
 import { SUBQUEUES } from "./subqueues.ts";
 import type { Outage, Subqueue } from "./types.ts";
@@ -52,4 +53,15 @@ export function svitlobotGroups(files: readonly SvitlobotFile[], date: string): 
 export function svitlobotUpdatedAt(files: readonly SvitlobotFile[]): string | null {
   const times = files.map((f) => f.sourceUpdatedAt).filter((t): t is string => t !== null);
   return times.length ? times.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a)) : null;
+}
+
+/** An ISO time with offset as "YYYY-MM-DD HH:MM" in Kyiv (the app's «Оновлено о» form), or null. */
+export function kyivStamp(iso: string | null): string | null {
+  const time = iso === null ? NaN : Date.parse(iso);
+  if (Number.isNaN(time)) return null;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+    timeZone: KYIV_ZONE, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit",
+    minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(new Date(time)).map((p) => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }

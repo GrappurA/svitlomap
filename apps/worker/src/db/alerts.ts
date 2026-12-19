@@ -27,15 +27,15 @@ export function alertStatement(
     .prepare(
       `INSERT INTO alerts
        (device_hash, line_id, lat, lon, subqueues, endpoint, p256dh, auth, created_at,
-         confirmed_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)
+         confirmed_at, city)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10)
        ON CONFLICT (device_hash, line_id) DO UPDATE SET
          lat = excluded.lat, lon = excluded.lon, subqueues = excluded.subqueues,
          endpoint = excluded.endpoint, p256dh = excluded.p256dh, auth = excluded.auth,
-         confirmed_at = excluded.confirmed_at`,
+         confirmed_at = excluded.confirmed_at, city = excluded.city`,
     )
     .bind(deviceHash, line.id, line.lat, line.lon, JSON.stringify(line.subqueues),
-      subscription.endpoint, subscription.p256dh, subscription.auth, at);
+      subscription.endpoint, subscription.p256dh, subscription.auth, at, line.city ?? "lviv");
 }
 
 /** Removes one alert. Its sent rows hold no position and stay, so off and on cannot resend. */

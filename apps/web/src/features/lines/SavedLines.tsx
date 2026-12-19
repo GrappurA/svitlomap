@@ -5,6 +5,7 @@ import { removeWithAlert } from "./alerts/alert-controller.ts";
 import { DaySwitch } from "./DaySwitch.tsx";
 import { LineCard } from "./LineCard.tsx";
 import { LineForm } from "./LineForm.tsx";
+import { lineHours } from "./line-hours.ts";
 import type { SavedLine } from "./line-model.ts";
 import { useLines } from "./use-lines.ts";
 import "./lines.css";
@@ -56,7 +57,8 @@ export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): v
         <ul className="line-list">
           {lines.map((line) => (
             <LineCard
-              key={line.id} line={line} groups={groups} hoursDate={hoursDate} tomorrow={tomorrow} day={day} now={now}
+              key={line.id} line={line} {...lineHours(line, props.schedules, { groups, hoursDate, tomorrow })}
+              day={day} now={now}
               onReport={onReport} onMark={() => props.onMark(line)} onCity={props.onSwitchCity}
               onRemove={() => void removeWithAlert(line.id)}
             />

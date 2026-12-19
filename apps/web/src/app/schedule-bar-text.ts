@@ -1,4 +1,6 @@
-// Pure: the words of the status line and of the «old hours» tags.
+// The words of the status line and of the «old hours» tags. The source is the open city's.
+import { openSources } from "../city-data/city-texts.ts";
+
 const GENITIVE = [
   "січня", "лютого", "березня", "квітня", "травня", "червня",
   "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
@@ -65,7 +67,7 @@ export function barText(input: BarInput): BarText {
   const updated = hasHours && updatedAt ? updatedText(updatedAt, today) : "Графік на сьогодні невідомий";
   return {
     banner,
-    line: `${updated} · Джерело: ЛОЕ${offline && !hoursDate ? " · офлайн" : ""}`,
+    line: `${updated} · Джерело: ${openSources().hours}${offline && !hoursDate ? " · офлайн" : ""}`,
     warning: stale && !hoursDate ? "дані можуть бути застарілими" : null,
   };
 }

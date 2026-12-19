@@ -99,7 +99,7 @@ describe("POST /api/reports: limits", () => {
 
   it("treats other subqueues and other grey buildings as other spots", async () => {
     const { sqlite, post, report } = setupReports();
-    sqlite.exec("INSERT INTO houses VALUES (1, '2', '2', '6.2', 49.8402, 24.03)");
+    sqlite.exec("INSERT INTO houses (street_id, house, house_key, subqueue, lat, lon) VALUES (1, '2', '2', '6.2', 49.8402, 24.03)");
     expect((await post(report({ ...BUILDING, subqueues: ["1.1"] }))).status).toBe(201);
     expect((await post(report({ ...BUILDING, buildingId: 78, subqueues: ["6.2"] }))).status).toBe(201);
     expect((await post(report({ ...BUILDING, buildingId: 5, subqueues: [] }))).status).toBe(201);

@@ -4,7 +4,8 @@ CREATE TABLE streets (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL,   -- as LOE prints it
   type TEXT NOT NULL,   -- StreetType
-  search TEXT NOT NULL  -- space-separated key words, including matched OSM names
+  search TEXT NOT NULL, -- space-separated key words, including matched OSM names
+  city TEXT NOT NULL DEFAULT 'lviv'  -- cities.ts id; Lviv's seed leaves it out
 );
 
 DROP TABLE IF EXISTS houses;
@@ -15,6 +16,7 @@ CREATE TABLE houses (
   subqueue TEXT NOT NULL,   -- "1.1" to "6.2"
   lat REAL,                 -- centroid of a matched OSM building; NULL if none
   lon REAL,
+  city TEXT NOT NULL DEFAULT 'lviv',  -- as its street's
   PRIMARY KEY (street_id, house_key, subqueue)
 );
 
@@ -31,10 +33,12 @@ CREATE TABLE places (
 CREATE INDEX places_position ON places (lat, lon);
 
 CREATE TABLE IF NOT EXISTS schedules (
-  date TEXT PRIMARY KEY,         -- YYYY-MM-DD the schedule is for
-  source_updated_at TEXT,        -- LOE's "as of" time, "YYYY-MM-DD HH:MM" Kyiv
+  city TEXT NOT NULL DEFAULT 'lviv',  -- cities.ts id (migrations/0004_city.sql)
+  date TEXT NOT NULL,            -- YYYY-MM-DD the schedule is for
+  source_updated_at TEXT,        -- the source's "as of" time, "YYYY-MM-DD HH:MM" Kyiv
   fetched_at TEXT NOT NULL,      -- ISO 8601 UTC
-  groups_json TEXT NOT NULL      -- Record<Subqueue, Outage[] | null>
+  groups_json TEXT NOT NULL,     -- Record<Subqueue, Outage[] | null>
+  PRIMARY KEY (city, date)
 );
 
 CREATE TABLE IF NOT EXISTS fetch_state (
@@ -42,6 +46,19 @@ CREATE TABLE IF NOT EXISTS fetch_state (
   last_attempt_at TEXT,
   last_success_at TEXT,
   last_error TEXT
+);
+
+-- Hours sources of the other cities (Вінниця: Svitlobot). fail_count counts failed runs in a row;
+-- alarm_day is the Kyiv day the owner was last emailed about it; etags_json maps file → ETag.
+CREATE TABLE IF NOT EXISTS city_fetch_state (
+  city TEXT PRIMARY KEY,
+  last_attempt_at TEXT,
+  last_success_at TEXT,
+  last_error TEXT,
+  fail_count INTEGER NOT NULL DEFAULT 0,
+  failing_since TEXT,
+  alarm_day TEXT,
+  etags_json TEXT
 );
 
 -- Nearest-house lookups for reports. Dropped with houses above, so re-created after each import.
@@ -105,6 +122,7 @@ CREATE TABLE IF NOT EXISTS alerts (
   auth TEXT NOT NULL,       -- base64url
   created_at TEXT NOT NULL,  -- first sent
   confirmed_at TEXT NOT NULL,  -- last sent; the app re-sends active lines at most once a day
+  city TEXT NOT NULL DEFAULT 'lviv',  -- whose schedule its pushes use (migrations/0004_city.sql)
   PRIMARY KEY (device_hash, line_id)
 );
 CREATE INDEX IF NOT EXISTS alerts_position ON alerts (lat, lon);

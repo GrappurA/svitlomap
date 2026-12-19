@@ -52,10 +52,36 @@ with no matched buildings take their neighbour's subqueue (`zones/absorb.py`). A
 5 ha or more is not left out: the ground within 30 m of each house takes that house's subqueue,
 the nearer house winning (`zones/split.py`).
 
+### Вінниця + Стрижавка
+Inputs in `data/vinnytsia/` (gitignored): `voe-gpv.txt` (text of VOE's GPV PDF),
+`osm-buildings.json`, `osm-roads.json`, `osm-places.json` and `osm-boundaries.json` (Overpass
+`out geom` for relations 361818 Вінниця and 5257894 Стрижавка:
+`[out:json][timeout:120];(relation(361818);relation(5257894););out geom;`, fetched from the
+kumi.systems mirror when overpass-api.de gave 502). `register.xlsx` is not used (applicants' names).
+Run the address import first; places and zones read its buildings. Outputs:
+`data/out/vinnytsia/` (same four files as Lviv), `data/seed/vinnytsia_addresses.sql` (rows with
+`city = 'vinnytsia'`, street ids from 300000001) and `data/seed/vinnytsia_places.sql` (deletes the
+places in the Вінниця box first). The address import prints the coverage report (launch bar: at
+most 25% of addressed buildings grey).
+
+    ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/fetch_overture.py   # network, once
+    ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/run.py
+    ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py --city vinnytsia
+    ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py --city vinnytsia
+
+Parser: `scripts/import/voe/` (text -> rows; a subqueue label sits mid-cell, `voe/cells.py`).
+Matching: `scripts/import/vinnytsia/` (street names by `street_match.py`, hand fixes in
+`aliases.py`, Стрижавка by the nearest listed road within 40 m in `nearest_road.py`).
+
 ## Load the local database (in `apps/worker`)
     npx wrangler d1 execute svitlomap --local --file=schema.sql
     npx wrangler d1 execute svitlomap --local --file=../../data/seed/addresses.sql
     npx wrangler d1 execute svitlomap --local --file=../../data/seed/places.sql
+    npx wrangler d1 execute svitlomap --local --file=../../data/seed/vinnytsia_addresses.sql
+    npx wrangler d1 execute svitlomap --local --file=../../data/seed/vinnytsia_places.sql
+
+Each city's seed deletes only its own rows (addresses by `city`; places by box, since `places` has
+no city), so the files load in any order and one city can be re-imported alone.
 
 ## Push keys for return alerts (Phase 4)
 Writes `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` into `apps/worker/.dev.vars`
@@ -87,6 +113,12 @@ database created from the new `schema.sql`.
 At deploy, before `wrangler deploy` (the new Worker needs `schedule_sent`), the user runs it once
 on the live database: `npx wrangler d1 migrations apply svitlomap --remote`. It writes about two
 rows per stored alert.
+
+`0004_city.sql` (feature 3): a `city` column (default `'lviv'`) on `streets`, `houses` and `alerts`;
+`schedules` rebuilt with the key `(city, date)`, keeping its rows as Lviv's; new table
+`city_fetch_state` (the Вінниця hours job). ADD COLUMN writes no rows. Apply `--remote` before the
+deploy that carries feature 3 (the new Worker reads `city` everywhere), then load the two Вінниця seeds
+`--remote`. Run the Вінниця job locally with `/__scheduled?cron=5-59/10+*+*+*+*`.
 
 `0002_vinnytsia_compare.sql` adds only the table `vinnytsia_compare` of the Вінниця comparison job
 ([vinnytsia-compare-plan.md](vinnytsia-compare-plan.md)). Apply it `--remote` before the first deploy

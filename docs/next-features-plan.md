@@ -265,6 +265,122 @@ Svitlobot is the only hours source, with no backup. Wind-down plan in
 - Places (OSM + Overture), reports, saved lines, change and schedule pushes: as in Lviv.
 - User asked for more Вінниця data and sources (addresses, buildings) besides those found.
 
+## Re-grill, feature 3: after the switch to Svitlobot (rounds 1-2, user 2026-12-19, done)
+Replaces the svitlo.live answers in round 1 above where they differ (hours note, credit, cadence, backup).
+- **Hours:** half hours exactly as Svitlobot gives them (off whole hour / first half / second half), in
+  Lviv's hour strip; no «погодинно» note.
+- **Source line under hours:** none (user: «no line»). Вінниця hours look like Lviv's; no exception.
+- **Credit** in «Про застосунок» for Вінниця: «Графіки: Світлобот (svitlobot.in.ua), CC BY 4.0, формат
+  змінено. Адреси та черги: Вінницяобленерго», with links to Svitlobot and the licence.
+- **Reading:** the 12 Svitlobot files every 10 min on a Worker trigger of its own, 5 min after Lviv's run
+  (so they never share a run's CPU limit), with «only if changed» requests.
+- **Failure:** feature 4 rules for users (old hours up to 3 days, red banner, then grey) plus one email
+  to the owner by the review-email route after 1 h of Svitlobot failures in a row, at most one a day.
+- **More data sources:** stop searching. Import from the VOE PDF, OSM buildings and the city register,
+  measure how many buildings stay grey, look for more only if coverage is poor.
+- **Launch bar:** Вінниця is shown to users only if at most about 25% of its addressed buildings stay grey
+  (Lviv: 21.5%); above that, find more address data first. The parity check below still applies.
+
+## Parity check, feature 3 (user, 2026-12-19: «all cities must have same features»)
+Rule in [decisions.md](decisions.md) («Several cities»). Last step of feature 3, after the build and
+before Вінниця is shown to users: compare Вінниця (with Стрижавка) to Lviv for each row below, on the
+hidden test city first, then live. Write the result as a table (same / differs / why) under
+«Result, feature 3». A difference gets fixed, or the user approves it as a named exception.
+- Map: zones, building colours (green, red, mixed, grey), road strips, credits, map point by holding.
+- Address search, «Мої місця», підчерга by hand, «кілька черг», marking a house for an address.
+- Hours: today and tomorrow on saved addresses, «Оновлено о», cell size (Svitlobot gives half hours;
+  LOE's cells differ), the last known schedule offline with the red banner and grey after 3 days.
+- Pushes: schedule pushes (today changed, tomorrow's plan, late-night rule), missed change push, return
+  alerts, timers.
+- Reports and the majority override; places, «Додати місце», sockets and generators, closed place.
+- Location: auto city, ask less, location help, `/<city>` links, city chip and picker.
+- Data: progress badge, cached files, update button, read limits, edge cache.
+- «Про застосунок» (credits per city), install guide, review email, support button.
+- Likely gaps to look at first: whether Svitlobot gives tomorrow's hours as early as LOE does, how
+  many Вінниця buildings stay grey, Стрижавка's nearest-street rule.
+
+## Plan, feature 3: Вінниця + Стрижавка (approved 2026-12-19: «Approve, build it»)
+**Done when:** Вінниця (with Стрижавка) works on the hidden test switch with every Lviv feature
+(parity table filled), the coverage report shows the grey share, Lviv behaves exactly as before, tests
+pass. Showing Вінниця to users (`live: true`) is a separate go after the launch bar (≤25% grey) and
+the parity check.
+
+Facts from the code: every D1 table that holds a subqueue has **no city** (`schedules` keyed by date
+alone; `streets`, `houses`, `alerts`, `reports`, `user_places`). VOE uses the same labels 1.1-6.2,
+so without a city column Вінниця's 1.1 would overwrite or mix with Lviv's. The Lviv import
+(`scripts/import/addresses/run.py`) is built around LOE's PDF; zones and places read fixed paths under
+`data/`. `build-data.mjs` writes one set (`lviv`). Svitlobot reader exists
+(`svitlobot-client.ts`, `svitlobot-parse.ts`, output already in the app's `Outage[]` shape).
+
+### Steps
+1. **VOE PDF parser** (`scripts/import/voe/`, new, pure + tests): `voe-gpv.txt` → rows `(subqueue,
+   street, house list)` for «СО "ВМЕМ"» (Вінниця) and Стрижавка's lines in «СО "ВЦЕМ"». Handles
+   ranges («1-9а»), lists, `вул.`/`пров.` without spaces, lines broken mid-range (`2-\n4`), a subqueue
+   heading that comes after its lines (as on page 1). Named sites («ЗОШ№17», «ЖК …», «Педуніверситет»)
+   are matched to an OSM building by exact name when there is one, else listed in the report.
+2. **Вінниця houses** (`scripts/import/vinnytsia/run.py` + small modules, reusing `common/` and the
+   street-key code): PDF rows matched to the 21,965 OSM buildings with street + number. Streets that
+   OSM names differently go in a small alias list (`aliases.py`) that the report helps fill. Output:
+   `data/out/vinnytsia/` (`buildings.geojson`, `streets.json`, seed SQL with `city = 'vinnytsia'`).
+   The register is **not used**: it has no coordinates and holds applicants' names; at most its
+   street names could feed the alias list (your call, see open questions).
+3. **Стрижавка** (same folder): every building takes the subqueue of the nearest named road (OSM
+   roads file) within 40 m whose name is a Стрижавка street in the PDF; a street under two subqueues
+   → «кілька черг». Its streets join the search with no house numbers (search by street, then tap the
+   building).
+4. **Zones and places for Вінниця:** `zones/run.py` and `places/run.py` take a `--city` (input under
+   `data/<city>/`, output under `data/out/<city>/`); Lviv's paths stay the default. Places: the OSM
+   file already downloaded plus Overture for the box (download on your go).
+5. **Coverage report** (printed by step 2): addressed buildings with one subqueue / several / grey,
+   PDF streets not found, named sites not matched. This is the 25% launch bar.
+6. **City column in D1** (migration `0004_city.sql`, `schema.sql` follows): `city TEXT NOT NULL DEFAULT
+   'lviv'` on `streets`, `houses`, `alerts`, `reports`, `user_places`; `schedules` becomes keyed by
+   `(city, date)` and `fetch_state` by city (both rebuilt with copied rows, since the key changes).
+   Every query filters by city; reports, places and alerts take the city from their position
+   (`city-for-point.ts`). Applied remote first, on your go, before the deploy; Lviv rows keep working
+   unchanged.
+7. **Svitlobot job** (`apps/worker/src/vinnytsia/hours-job.ts`): second cron `5-59/10 * * * *`;
+   `scheduled()` picks the job by `controller.cron`. Reads the 12 files with «only if changed»
+   (ETag kept in `fetch_state`), turns today and tomorrow (Kyiv dates) into a schedule and saves it as
+   `city = 'vinnytsia'` with Svitlobot's `source_updated_at` as «Оновлено о»; a day it has not
+   published stays unstored (as LOE's tomorrow). Then the schedule pushes for Вінниця lines, same code
+   as Lviv with the city passed in. CPU checked with `wrangler dev --test-scheduled`.
+8. **Failure email** (`vinnytsia/hours-alarm.ts`): `fetch_state` counts failed runs in a row; at 6
+   (one hour) and if none sent this Kyiv day, one email via the `EMAIL` binding to `FEEDBACK_TO`
+   («Світлобот не відповідає з HH:MM: <reason>»). A good run resets the count.
+9. **API by city:** `/api/schedule?city=`, `/api/address`, `/api/houses` (`search-city.ts` adds
+   `vinnytsia`); missing `city` = Lviv, so old app copies keep working. Edge cache keys include the
+   city.
+10. **Web app:** `cities.ts` gets `vinnytsia` (name «Вінниця», `nameAcc` «Вінницю», centre, boxes for
+    Вінниця and Стрижавка, `live: false`); `?testcity=1` also makes not-yet-live cities count, so
+    Вінниця can be checked live before launch. `build-data.mjs` writes both sets. Schedule store and
+    the offline copy (`last-hours-store.ts`) per city; a saved line uses its own city's schedule
+    (closes the gap left in feature 2). «Про застосунок» shows the open city's credits (the approved
+    Svitlobot / VOE line for Вінниця). Hour strip: half cells already exist for LOE, checked with
+    Svitlobot's halves.
+11. **Tests** (Vitest + pytest): PDF parser cases from the real text, Стрижавка nearest-road rule
+    (39 m / 41 m, two subqueues), migration on a copy of Lviv rows, per-city queries (a Вінниця 1.1
+    never shows in Lviv), job with fake fetches (changed / unchanged / failure / 6 failures → one
+    email / day not published), API with and without `city`, web stores per city.
+12. **Check and parity:** Browser pane at 375 px on `wrangler dev`, `?testcity=1`, Вінниця opened by
+    link and by faked position; fill the parity table («Parity check, feature 3») from local, then from
+    live after the deploy. Commit on `ux-fixes`; handoff updated as each step lands.
+13. **Deploy on your go** (migration `0004` remote first, then deploy from the clean main folder with
+    both data sets). Вінниця stays hidden. **Launch** (`live: true` + deploy) only on a second go, once
+    the bar and parity are met.
+
+### Open questions in this plan (answered 2026-12-19: recommendations accepted, Overture download OK)
+- Register street names as aliases for OSM ↔ VOE names (names column never read)? My proposal: no,
+  start with a hand alias list from the report; add the register only if many streets miss.
+- Overture download for the Вінниця box: OK to fetch?
+- Named sites with no exact OSM name match: leave them out (listed in the report)? My proposal: yes.
+
+### Who builds
+Steps 1-5 (import, Python): a subagent on **Opus 5.5 (medium)**, because the PDF text is messy and
+matching rules are judgment calls. Steps 6-12 (D1, Worker, web): this session (Opus 5.5) since the
+city column touches many queries that must stay consistent. Steps 1-5 and 6-9 share no files and can
+run side by side; step 10 needs both.
+
 ## Grill, feature 5: faster loading (round 1, user 2026-12-19)
 Facts: only Lviv + Оброшине today. First visit waits for about 2.3 MB compressed (coloured
 buildings 0.9, zones 0.9, JS 0.4, places + streets 0.1), then grey buildings 1.3 MB in the
@@ -638,3 +754,95 @@ Not checked: a real phone, a real geolocation prompt (the pane fakes it), the re
 Deploy: nothing visible changes for users; deploy only on your go.
 
 **Deployed 2026-12-19:** LIVE as Worker version `93958b4e-579e-4b11-9cb7-690bf5750586` (commit `426fa05`); rollback `npx wrangler rollback d077be90-00dc-4579-afb2-e147fac4256a` in `apps/worker`. Live files match the build; `/api/houses` gives houses for `city=lviv`, `[]` for `city=test`.
+
+## Result, feature 3 import (steps 1-5, built 2026-12-19, not committed)
+Subagent (Opus 5.5). Commands in [running.md](running.md) («Вінниця + Стрижавка»).
+- **Code:** `scripts/import/voe/` (parser: `sections.py`, `cells.py` (label mid-cell, cut by
+  fewest lines off), `normalize.py`, `entries.py`, `house_list.py`, `stryzhavka.py`, `parse.py`,
+  tests), `scripts/import/vinnytsia/` (`run.py`, `area.py`, `street_match.py`, `aliases.py`,
+  `city.py`, `sites.py`, `nearest_road.py`, `stryzhavka.py`, `colour.py`, `seed.py`, `report.py`,
+  `fetch_overture.py`, tests). `zones/run.py` and `places/run.py` take `--city vinnytsia`; Lviv
+  outputs re-run byte-identical. Lviv seed now deletes `WHERE city = 'lviv'` (addresses.sql
+  regenerated: same rows, 1,257 PDF streets, 25,030 houses; villages.sql identical); village
+  seed test uses the 7-column tables. 137 Python tests pass.
+- **New input:** `data/vinnytsia/osm-boundaries.json` (Overpass, the two relations) and
+  `data/vinnytsia/overture.parquet` (5,864 places, release 2026-11-18.0, same route as Lviv).
+- **Outputs:** `data/out/vinnytsia/{buildings.geojson (61,038 outlines, 10,204 coloured),
+  streets.json (367: 321 Вінниця, 46 Стрижавка), places.json (740: 503 OSM + 237 Overture, 275
+  with a subqueue), zones.geojson (656 areas, 1,460 borders)}`, `data/seed/vinnytsia_addresses.sql`
+  (8,821 houses, 8,464 with coordinates), `data/seed/vinnytsia_places.sql`.
+- **Coverage (launch bar NOT met):** 20,654 addressed buildings in Вінниця: one subqueue 7,607
+  (36.8%), several 926 (4.5%), **grey 12,121 (58.7%)** vs the ≤25% bar (Lviv 21.5%). Of the grey,
+  9,277 are on streets VOE does not list (mostly private-house districts: Олеся Гончара,
+  Чикаленка, Миргородського...) and 2,844 on listed streets outside the listed numbers. Counting a
+  whole-street mention also on streets VOE lists with numbers would leave 50.4% grey (not done:
+  it risks wrong colours, e.g. «вул.Хм.Шосе» under 1.2). 205 VOE street names not in OSM's
+  addresses (renamed streets, typos, plural «провулки»); 133 named sites, 4 outlines coloured by
+  exact name, the rest listed in the report.
+- **Стрижавка:** 4,610 outlines, 1,669 coloured (36.2%), 148 with two subqueues (Київська,
+  Молодіжна: 1.1 and 4.1), 97 by their own addr:street. 25 VOE streets matched to OSM roads, 21
+  not (no named OSM road: Садова, Пушкіна, Сєдова, Чкалова...; listed in streets.json by VOE name).
+- **Open:** grey share far above the bar: needs more address data (or a looser rule) before
+  launch; `places.sql` for Lviv still starts with `DELETE FROM places;`, so loading it after
+  `vinnytsia_places.sql` wipes Вінниця's places (load Lviv first, or give Lviv a box delete).
+
+## Result, feature 3 (steps 6-12, built 2026-12-19, not deployed)
+- **Smaller than planned:** reports and added places got no `city` column: their rules match by
+  distance (300 m), so two cities never mix. Only `streets`, `houses`, `alerts` and `schedules` carry a
+  city (migration `0004_city.sql`); the Вінниця job keeps its state in a new `city_fetch_state`.
+- **Worker:** `vinnytsia/hours-job.ts` on cron `5-59/10` (`cron.ts` picks by `controller.cron`):
+  Svitlobot «only if changed» (ETags; all 304 → only `fetched_at` moves), a full read on the first run of
+  each Kyiv day (bug found by a test: otherwise the new tomorrow is never stored), today + tomorrow saved
+  as `vinnytsia` with Svitlobot's time in Kyiv; a day it has not published stays unstored. Failures
+  counted in a row; at 6 one email «SvitloMap: Світлобот не відповідає» via `EMAIL` to `FEEDBACK_TO`, at
+  most one a Kyiv day (`hours-alarm.ts`). Schedule pushes run over all cities in one plan
+  (`alerts/city-days.ts`: Вінниця subqueues keyed `vinnytsia:1.1`, Lviv's stay bare so stored baselines
+  still match), from both triggers; return alerts read the report's city. API: `city` on
+  `/api/schedule`, `/api/address`, `/api/houses` (missing = Lviv; `test` → 404 / empty). Alert lines
+  take an optional `city` (else from the point, else Lviv).
+- **App:** `vinnytsia` in `cities.ts` (`live: false`; `?testcity=1` now shows every hidden city);
+  `SERVICE_AREAS` = every city with data. Per-city schedule hooks (`use-city-schedules.ts`): only the open
+  city and cities of saved lines fetch; phone copies per city (Lviv keeps its old keys). A line card reads
+  its own city's hours (`line-hours.ts`); alert lines send `city`. Texts that named Lviv's sources now
+  follow the open city (`city-data/city-texts.ts`: «Джерело: Світлобот», «немає в списку
+  Вінницяобленерго», alert consent, «за межами …» lists the active cities, unchanged while only Lviv
+  counts). «Про застосунок» per city (`about-cities.ts`) with the approved Svitlobot credit and links.
+  The map's building credit now reads «адреси Львова: Львівська міська рада (CC BY)» (one source for
+  both cities). `build-data.mjs` builds `vinnytsia` when `data/out/vinnytsia/` exists.
+- **Import follow-up:** Lviv's `places.sql` now deletes only outside the Вінниця box (was `DELETE FROM
+  places;`), set in `places/run.py`; the seed file's first line was changed the same way.
+- **Checks:** 791 JS tests, 137 Python tests, type check, build. Local: migration 0004 kept 25,559 Lviv
+  houses and 4 schedules; Вінниця seeds loaded (9,844 house rows, 740 places); the local cron read real
+  Svitlobot (19 Dec, no outages, tomorrow not published) and the second run took the 304 path. Browser
+  pane on `wrangler dev`: `/vinnytsia?testcity=1` shows coloured zones, chip «Вінниця», «Джерело:
+  Світлобот»; «Соборна, 10» → 1.1 + 2.2 («кілька підчерг»), saved with `city: vinnytsia`; with Lviv
+  open that card shows «Вінниця · відкрити місто» and Вінниця's hours (both schedules fetched); «Про
+  застосунок» in Вінниця shows the credit with both links; `?testcity=0` with an empty phone: no chip,
+  «Джерело: ЛОЕ», only `city=lviv` fetched.
+- Not checked: a real phone; «Де зарядитись» and reports in Вінниця (same code, positions inside the new
+  area); schedule pushes on a device (unit tests only); half-hour cells on screen (no Вінниця outages on
+  19 Dec); remote database.
+
+### Parity check, feature 3 (local, 2026-12-19)
+| Area | Result | Note |
+|---|---|---|
+| Zones, building colours, road strips | same | zones 656 areas, 1,460 borders, same pipeline |
+| Grey buildings | **differs** | 58.7% of addressed buildings grey (Lviv 21.5%): **launch bar not met** |
+| Map credits | same | building credit names Lviv's register as Lviv's |
+| Address search, «кілька черг» | same | checked (Соборна 10) |
+| Стрижавка search | differs (approved) | streets only, no house numbers (grill round 1 rule); 21 streets with no OSM road |
+| «Мої місця», city on card, other-city hours | same | checked |
+| Підчерга by hand, marking a house | same code | not clicked in Вінниця |
+| Hours today/tomorrow, «Оновлено о», source | same | Svitlobot time; tomorrow as soon as Svitlobot publishes (timing unknown, watch live) |
+| Half-hour cells | same model | Svitlobot halves → the same `Outage` periods; not seen on screen yet |
+| Offline copy, red banner, grey after 3 days | same | per city, unit tested |
+| Schedule pushes, missed push, return alerts | same | unit tested across two cities |
+| Reports, places, «Додати місце» | same | 740 places; area includes Вінниця |
+| Auto city, `/vinnytsia` link, chip, picker | same | checked |
+| «Про застосунок» credits | same | per city, checked |
+| Page title and share preview | **differs** | `index.html` says «у Львові»: change at launch (one static page) |
+| Install guide, review email, support button | same | no city in them |
+
+**Before Вінниця can be shown:** the grey share (find more address data or decide on a looser rule),
+the page title at launch, and the user's go.
+

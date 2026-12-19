@@ -56,9 +56,11 @@ describe("saved line point", () => {
   });
 
   it("goes to the server without the name or address", () => {
-    expect(alertLine(line)).toEqual({ id: "a", lat: 49.8, lon: 24, subqueues: ["1.1"] });
+    expect(alertLine(line)).toEqual({ id: "a", lat: 49.8, lon: 24, subqueues: ["1.1"], city: "lviv" });
     expect(alertLine({ ...line, point: null }))
-      .toEqual({ id: "a", lat: null, lon: null, subqueues: ["1.1"] });
+      .toEqual({ id: "a", lat: null, lon: null, subqueues: ["1.1"], city: "lviv" });
+    expect(alertLine({ ...line, city: "vinnytsia" }).city).toBe("vinnytsia");
+    expect(alertLine({ ...line, city: "test" }).city).toBe("lviv"); // the test city shows Lviv
     expect(lineNames([line])).toEqual({ a: "Дім" });
   });
 });

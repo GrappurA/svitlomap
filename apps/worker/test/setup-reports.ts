@@ -14,7 +14,7 @@ export const minutes = (at: Date, n: number) => new Date(at.getTime() + n * 60_0
 export function setupReports() {
   const api = setup();
   api.sqlite.exec(`
-    INSERT INTO houses VALUES (1, '1', '1', '1.1', 49.84, 24.03), (1, '1', '1', '2.1', 49.84, 24.03),
+    INSERT INTO houses (street_id, house, house_key, subqueue, lat, lon) VALUES (1, '1', '1', '1.1', 49.84, 24.03), (1, '1', '1', '2.1', 49.84, 24.03),
       (1, '5', '5', '3.1', 49.842, 24.03), (2, '9', '9', '1.1', 49.86, 24.03);
     INSERT INTO user_places VALUES ('user:1', 'Нова', 'other', 49.8401, 24.0301, '["4.2"]',
       'h', '2026-12-13T11:00:00.000Z');

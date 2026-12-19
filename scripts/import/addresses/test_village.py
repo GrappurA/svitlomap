@@ -70,11 +70,15 @@ class VillageTest(unittest.TestCase):
 
     def test_seed_replaces_only_the_village(self):
         db = sqlite3.connect(":memory:")
-        db.executescript("CREATE TABLE streets (id INTEGER PRIMARY KEY, name, type, search);"
+        db.executescript("CREATE TABLE streets (id INTEGER PRIMARY KEY, name, type, search,"
+                         " city TEXT NOT NULL DEFAULT 'lviv');"
                          "CREATE TABLE houses (street_id, house, house_key, subqueue, lat, lon,"
+                         " city TEXT NOT NULL DEFAULT 'lviv',"
                          " PRIMARY KEY (street_id, house_key, subqueue));"
-                         "INSERT INTO streets VALUES (7, 'Львівська', 'вулиця', 'львівська');"
-                         "INSERT INTO houses VALUES (7, '1', '1', '1.1', NULL, NULL);")
+                         "INSERT INTO streets (id, name, type, search, city)"
+                         " VALUES (7, 'Львівська', 'вулиця', 'львівська', 'lviv');"
+                         "INSERT INTO houses (street_id, house, house_key, subqueue, lat, lon, city)"
+                         " VALUES (7, '1', '1', '1.1', NULL, NULL, 'lviv');")
         _, replace = village_seed(build_villages(ROWS, [(VILLAGE, DATA)]))
         db.executescript(replace)
         db.executescript(replace)   # loading it twice changes nothing

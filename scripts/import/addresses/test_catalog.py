@@ -38,6 +38,9 @@ class CatalogTest(unittest.TestCase):
         self.assertIn((sid, "3-А", "3А", "1.1", None, None), houses)
         self.assertEqual(len(houses), 6)
         self.assertIn("INSERT INTO houses", seed_sql(streets))
+        self.assertIn("DELETE FROM houses WHERE city = 'lviv';\n"
+                      "DELETE FROM streets WHERE city = 'lviv';\n", seed_sql(streets))
+        self.assertIn("INSERT INTO streets (id, name, type, search) VALUES", seed_sql(streets))
 
     def test_building_match(self):
         street_of = {"вулиця Тараса Шевченка": key_of("Шевченка Т."), "Інша": None}

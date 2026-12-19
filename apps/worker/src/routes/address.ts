@@ -1,7 +1,8 @@
 import {
-  type AddressAnswer, houseKey, isStale, kyivDate, subqueueSchedules,
+  type AddressAnswer, DEFAULT_CITY, houseKey, isStale, kyivDate, subqueueSchedules,
 } from "@svitlomap/shared";
 import { loadLastSuccess } from "../db/fetch-state.ts";
+import { loadCityFetchState } from "../db/city-fetch-state.ts";
 import { loadSchedule } from "../db/schedules.ts";
 import { findHouse, findStreet } from "../db/streets.ts";
 import { tryLoad } from "../db/try-load.ts";
@@ -19,19 +20,21 @@ export async function getAddress(
   const key = houseKey(params.get("house")?.slice(0, 30) ?? "");
   if (streetId === null || !key) return error(400, "street and house are required");
 
-  if (!hasSearchData(searchCity(params))) return error(404, "address not listed");
+  const city = searchCity(params);
+  if (!hasSearchData(city)) return error(404, "address not listed");
 
   const [street, house] = await Promise.all([
-    findStreet(env.DB, streetId),
-    findHouse(env.DB, streetId, key),
+    findStreet(env.DB, streetId, city),
+    findHouse(env.DB, streetId, key, city),
   ]);
   if (!street || !house) return error(404, "address not listed");
 
   const date = kyivDate(now);
   const [{ value: schedule, failed }, { value: lastSuccessAt, failed: stateFailed }] =
     await Promise.all([
-      tryLoad(loadSchedule(env.DB, date)),
-      tryLoad(loadLastSuccess(env.DB)),
+      tryLoad(loadSchedule(env.DB, date, city)),
+      tryLoad(city === DEFAULT_CITY ? loadLastSuccess(env.DB)
+        : loadCityFetchState(env.DB, city).then((state) => state.lastSuccessAt)),
     ]);
   // An old copy is not the current schedule, so it is reported as unknown.
   const stale = isStale(schedule?.fetchedAt ?? null, now);

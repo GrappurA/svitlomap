@@ -1,9 +1,11 @@
 """Zone import: OSM roads + matched buildings -> coloured blocks and their borders.
 
 Run from the project root, after the address import:
-    ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py
-Reads data/roads.json (Overpass `out geom`), data/villages and data/out/buildings.geojson,
-writes data/out/zones.geojson.
+    ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py [--city vinnytsia]
+Lviv (default): reads data/roads.json (Overpass `out geom`), data/villages and
+data/out/buildings.geojson, writes data/out/zones.geojson.
+--city vinnytsia: reads data/vinnytsia/osm-roads.json and data/out/vinnytsia/buildings.geojson
+(no villages), writes data/out/vinnytsia/zones.geojson.
 """
 import json
 import sys
@@ -26,6 +28,12 @@ from zones.split import REACH_M, split_blocks  # noqa: E402
 from zones.village import village_lines, zone_features  # noqa: E402
 
 DATA = ROOT / "data"
+# city -> (roads, buildings and zones folder, projection centre, with villages)
+CITIES = {
+    "lviv": (DATA / "roads.json", DATA / "out", (24.03, 49.84), True),
+    "vinnytsia": (DATA / "vinnytsia" / "osm-roads.json", DATA / "out" / "vinnytsia",
+                  (28.47, 49.25), False),
+}
 
 
 def read_json(path):
@@ -45,18 +53,28 @@ def matched_buildings(features, projection):
         polygon = Polygon(rings[0], rings[1:])
         if not polygon.is_valid:
             polygon = polygon.buffer(0)
+            if polygon.geom_type == "MultiPolygon":  # a self-crossing outline: keep its bulk
+                polygon = max(polygon.geoms, key=lambda part: part.area)
         if not polygon.is_empty:
             out.append((polygon, subqueues))
     return out
 
 
-def main():
-    projection = Projection()
-    blocks = city_blocks(road_lines(read_json(DATA / "roads.json")["elements"], projection))
-    features = read_json(DATA / "out" / "buildings.geojson")["features"]
-    villages = load_villages(DATA)
+def city_of(argv):
+    city = argv[argv.index("--city") + 1] if "--city" in argv else "lviv"
+    if city not in CITIES:
+        raise SystemExit(f"unknown city {city}: one of {', '.join(CITIES)}")
+    return city
+
+
+def main(argv):
+    roads, out, centre, with_villages = CITIES[city_of(argv)]
+    projection = Projection(*centre)
+    blocks = city_blocks(road_lines(read_json(roads)["elements"], projection))
+    features = read_json(out / "buildings.geojson")["features"]
+    villages = load_villages(DATA) if with_villages else []
     village_ids = [{e["id"] for e in data["buildings"]} for _, data in villages]
-    in_village = set().union(*village_ids)
+    in_village = set().union(set(), *village_ids)
     buildings = matched_buildings([f for f in features if f["id"] not in in_village], projection)
     totals, outside = block_totals(blocks, buildings)
     won = [winner(t) for t in totals]
@@ -72,7 +90,7 @@ def main():
         added, left = zone_features(village_lines(data, projection), houses, projection)
         everything += added
         print(f"{village.name}: {len(added)} features, {left} buildings outside every block")
-    path = DATA / "out" / "zones.geojson"
+    path = out / "zones.geojson"
     path.write_text(json.dumps({"type": "FeatureCollection", "features": everything},
                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -90,4 +108,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

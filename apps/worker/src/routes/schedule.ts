@@ -2,15 +2,21 @@ import { kyivDate, type ScheduleAnswer, type TomorrowSchedule } from "@svitlomap
 import { loadSchedule } from "../db/schedules.ts";
 import { tryLoad } from "../db/try-load.ts";
 import type { Env } from "../env.ts";
-import { cacheFor, json, MAX_AGE, NO_STORE } from "../http/responses.ts";
+import { cacheFor, error, json, MAX_AGE, NO_STORE } from "../http/responses.ts";
+import { hasSearchData, searchCity } from "../http/search-city.ts";
 import { nextDate } from "../schedule/next-date.ts";
 
-/** Today's copy however old (fetchedAt lets the app judge its age), and tomorrow once stored. */
-export async function getSchedule(_params: URLSearchParams, env: Env, now: Date): Promise<Response> {
+/**
+ * One city's copy for today however old (fetchedAt lets the app judge its age), and tomorrow once
+ * stored. `city` missing: Lviv (older app copies).
+ */
+export async function getSchedule(params: URLSearchParams, env: Env, now: Date): Promise<Response> {
+  const city = searchCity(params);
+  if (!hasSearchData(city)) return error(404, "unknown city");
   const date = kyivDate(now);
   const [today, next] = await Promise.all([
-    tryLoad(loadSchedule(env.DB, date)),
-    tryLoad(loadSchedule(env.DB, nextDate(date))),
+    tryLoad(loadSchedule(env.DB, date, city)),
+    tryLoad(loadSchedule(env.DB, nextDate(date), city)),
   ]);
   const schedule = today.value;
   const tomorrow: TomorrowSchedule | null = next.value

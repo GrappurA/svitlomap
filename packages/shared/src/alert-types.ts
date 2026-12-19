@@ -9,6 +9,8 @@ export interface AlertLine {
   lat: number | null;     // the saved address's building; null: schedule pushes only, no returns
   lon: number | null;
   subqueues: Subqueue[];
+  /** cities.ts id whose schedule its pushes use. Optional in the body (older app copies). */
+  city?: string;
 }
 
 /** POST /api/alerts, answered 201 {}. Sending the same line again replaces it. */

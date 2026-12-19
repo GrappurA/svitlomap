@@ -19,7 +19,8 @@ import { severalCities } from "../city-data/test-city.ts";
 import { useAddPlace } from "../state/use-add-place.ts";
 import { useNow } from "../state/use-now.ts";
 import { useReportFeed } from "../state/use-report-feed.ts";
-import { useSchedule } from "../state/use-schedule.ts";
+import { scheduleOf, useCitySchedules } from "../state/use-city-schedules.ts";
+import { useNeededCities } from "./use-needed-cities.ts";
 import { usePlaces } from "../state/use-places.ts";
 import { useSendReport } from "../state/use-send-report.ts";
 import type { LineDraft, Point } from "./contracts.ts";
@@ -46,7 +47,9 @@ export function App() {
   useKeyboard();
   useCityLink();
   const now = useNow();
-  const { answer, groups, hoursDate, updatedAt, tomorrow, offline, today } = useSchedule(now);
+  const { open: openCity, needed } = useNeededCities();
+  const schedules = useCitySchedules(now, needed);
+  const { answer, groups, hoursDate, updatedAt, tomorrow, offline, today } = scheduleOf(schedules, openCity);
   const reports = useReportFeed();
   const places = usePlaces(reports.feed.places);
   const sendReport = useSendReport(reports.refresh);
@@ -168,7 +171,7 @@ export function App() {
       {panel === "lines" && (
         <SavedLines
           key={linesRun} groups={groups} hoursDate={hoursDate} tomorrow={tomorrow} day={linesDay} onDay={setLinesDay}
-          now={now} onReport={sendReport} draft={draft} onDraft={setDraft}
+          now={now} onReport={sendReport} draft={draft} onDraft={setDraft} schedules={schedules}
           pickAddress={(start, onPick) => <DraftPicker start={start} onPick={onPick} />}
           onMark={(line) => { marking.start(line); open("mark"); }}
           onClose={() => { setDraft(null); close(); }}

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { currentPlatform } from "../../state/platform.ts";
-import { ABOUT, LOCATION_BUTTON, LOCATION_LINE, PRIVACY, SUPPORT_BUTTON, SUPPORT_LINE, supportLink } from "./about-text.ts";
+import { dataCityOf } from "../../city-data/current-city.ts";
+import { useCurrentCity } from "../../city-data/use-current-city.ts";
+import { aboutLines, type Piece } from "./about-cities.ts";
+import { LOCATION_BUTTON, LOCATION_LINE, PRIVACY, SUPPORT_BUTTON, SUPPORT_LINE, supportLink } from "./about-text.ts";
 import { FeedbackForm } from "./FeedbackForm.tsx";
 import "./about.css";
 
@@ -9,6 +12,7 @@ export function AboutSheet(
 ) {
   const [{ installed }] = useState(currentPlatform);
   const support = supportLink();
+  const lines = aboutLines(dataCityOf(useCurrentCity()));
   return (
     <>
     {/* Covers the map, so a tap outside the panel only closes it. */}
@@ -19,7 +23,7 @@ export function AboutSheet(
         <button onClick={onClose}>Закрити</button>
       </header>
       <div className="sheet-body about">
-        {ABOUT.map((line) => <p key={line}>{line}</p>)}
+        {lines.map((line, n) => <p key={n}>{line.map(piece)}</p>)}
         {!installed && <button onClick={onInstall}>Додати на головний екран</button>}
         <p>
           {LOCATION_LINE}{" "}
@@ -40,5 +44,11 @@ export function AboutSheet(
       </div>
     </section>
     </>
+  );
+}
+
+function piece(part: Piece, n: number) {
+  return typeof part === "string" ? part : (
+    <a key={n} href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
   );
 }

@@ -1,14 +1,7 @@
 // Texts of the «Про застосунок» panel. The privacy lines must match what the Worker stores.
 import type { FeedbackOutcome } from "../../state/feedback-api.ts";
 
-export const ABOUT = [
-  "SvitloMap — неофіційний застосунок, не пов’язаний з «Львівобленерго». Працює для Львова "
-    + "та села Оброшине.",
-  "Графік і адреси взяті з відкритих даних «Львівобленерго» і можуть бути неточними. "
-    + "Будинки — з OpenStreetMap та «Адресного реєстру» Львівської міської ради (CC BY). "
-    + "Місця — з OpenStreetMap та Overture Maps.",
-  "Зараз це бета-версія для невеликої групи.",
-];
+// The first lines, per city: about-cities.ts.
 
 export const PRIVACY = [
   "Без реєстрації. Телефон має випадковий номер, на сервері зберігається лише його хеш.",

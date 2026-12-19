@@ -1,9 +1,13 @@
 // Pure rules of an address lookup: what to say when it fails, and when choosing the підчерга
 // by hand is offered. A mistyped house number only asks to check it.
 import type { Lookup } from "./address-api.ts";
+import { openSources } from "../../city-data/city-texts.ts";
 
 export const LOOKUP_MESSAGES: Record<Exclude<Lookup["kind"], "found">, string> = {
-  missing: "Цієї адреси немає в списку ЛОЕ. Перевірте номер або оберіть підчергу вручну нижче.",
+  get missing() {
+    return `Цієї адреси немає в списку ${openSources().addresses}. Перевірте номер або оберіть ` +
+      "підчергу вручну нижче.";
+  },
   invalid: "Перевірте номер будинку.",
   busy: "Забагато запитів. Спробуйте за хвилину або оберіть підчергу вручну нижче.",
   offline: "Для пошуку адреси потрібен інтернет. Підчергу можна обрати вручну нижче.",

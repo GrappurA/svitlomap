@@ -18,16 +18,16 @@ export const off = (from: string, to: string): Outage => ({ from, to });
 
 export function setupSchedulePush() {
   const api = setupAlerts();
-  const store = (date: string, json: string, fetchedAt: Date) =>
-    api.sqlite.prepare("INSERT OR REPLACE INTO schedules VALUES (?, ?, ?, ?)")
-      .run(date, `${date} 10:00`, fetchedAt.toISOString(), json);
+  const store = (date: string, json: string, fetchedAt: Date, city = "lviv") =>
+    api.sqlite.prepare("INSERT OR REPLACE INTO schedules (city, date, source_updated_at, fetched_at, groups_json) VALUES (?, ?, ?, ?, ?)")
+      .run(city, date, `${date} 10:00`, fetchedAt.toISOString(), json);
   /** One saved line with alerts on; no building unless a position is given. */
   const addLine = (
     device: string, lineId: string, subqueues: Subqueue[], endpoint = ENDPOINT,
-    position: [number, number] | [null, null] = [null, null],
-  ) => api.sqlite.prepare("INSERT INTO alerts VALUES (?, ?, ?, ?, ?, ?, ?, ?, 't', 't')")
+    position: [number, number] | [null, null] = [null, null], city = "lviv",
+  ) => api.sqlite.prepare("INSERT INTO alerts (device_hash, line_id, lat, lon, subqueues, endpoint, p256dh, auth, created_at, confirmed_at, city) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 't', 't', ?)")
     .run(device, lineId, position[0], position[1], JSON.stringify(subqueues), endpoint,
-      SUBSCRIPTION.p256dh, SUBSCRIPTION.auth);
+      SUBSCRIPTION.p256dh, SUBSCRIPTION.auth, city);
   let seen = 0;
   /** Runs the sender at `at` and returns what it pushed (decrypted) with each TTL. */
   const run = async (at: Date) => {

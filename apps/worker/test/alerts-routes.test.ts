@@ -35,8 +35,21 @@ describe("POST /api/alerts", () => {
       device_hash: await hashDevice(DEVICE), line_id: LINE.id, lat: 49.841, lon: 24.03,
       subqueues: '["1.1","2.1"]', endpoint: ENDPOINT, p256dh: SUBSCRIPTION.p256dh,
       auth: SUBSCRIPTION.auth, created_at: NOW.toISOString(), confirmed_at: later.toISOString(),
+      city: "lviv", // no city in the body: taken from the point
     }]);
     expect(table("rate_hits").map((row) => row.action)).toEqual(["alert", "alert", "alert", "alert"]);
+  });
+
+  it("stores the city the line names, or the one its point is in", async () => {
+    const { call, table } = setupAlerts();
+    const vinnytsia = { ...LINE, lat: 49.2331, lon: 28.4682 };
+    expect((await call("/api/alerts", alertBody({ line: vinnytsia }))).status).toBe(201);
+    expect(table("alerts").map((row) => row.city)).toEqual(["vinnytsia"]);
+    const named = { ...LINE, lat: null, lon: null, city: "vinnytsia" };
+    expect((await call("/api/alerts", alertBody({ line: named }))).status).toBe(201);
+    expect(table("alerts").map((row) => row.city)).toEqual(["vinnytsia"]);
+    const unknown = { ...LINE, city: "test" };
+    expect((await call("/api/alerts", alertBody({ line: unknown }))).status).toBe(400);
   });
 
   it("is refused without push keys", async () => {
@@ -49,7 +62,7 @@ describe("POST /api/alerts", () => {
     ["not JSON", "{", 400, "bad_request"],
     ["an unknown push host", alertBody({ subscription: { ...SUBSCRIPTION, endpoint: "https://evil.example/x" } }), 400, "bad_request"],
     ["a key off the curve", alertBody({ subscription: { ...SUBSCRIPTION, p256dh: `BA${"A".repeat(85)}` } }), 400, "bad_request"],
-    ["a point outside Lviv", alertBody({ line: { ...LINE, lat: 50.45, lon: 30.52 } }), 422, "outside_area"],
+    ["a point outside every city", alertBody({ line: { ...LINE, lat: 50.45, lon: 30.52 } }), 422, "outside_area"],
     ["a huge body", alertBody({ line: { ...LINE, id: "x".repeat(4000) } }), 413, "too_large"],
   ])("refuses %s", async (_name, body, status, error) => {
     const { call, table } = setupAlerts();
@@ -79,7 +92,7 @@ describe("POST /api/alerts", () => {
   it(`stops at ${ALERT_LIMITS.totalAlerts} alerts in all`, async () => {
     const { call, sqlite } = setupAlerts();
     const insert = sqlite.prepare(
-      "INSERT INTO alerts VALUES (?, 'l', 49.84, 24.03, '[\"1.1\"]', 'e', 'p', 'a', 't', 't')");
+      "INSERT INTO alerts (device_hash, line_id, lat, lon, subqueues, endpoint, p256dh, auth, created_at, confirmed_at) VALUES (?, 'l', 49.84, 24.03, '[\"1.1\"]', 'e', 'p', 'a', 't', 't')");
     for (let n = 1; n < ALERT_LIMITS.totalAlerts; n++) insert.run(`h${n}`);
     expect((await call("/api/alerts", alertBody())).status).toBe(201);
     expect((await call("/api/alerts", alertBody({ device: OTHER }))).status).toBe(429);

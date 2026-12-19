@@ -74,7 +74,7 @@ describe("alerts already on when the house is marked", () => {
     const { held, post, run } = sync({ ok: true });
     await run();
     expect(post).toHaveBeenCalledWith(expect.objectContaining({
-      line: { id: "a", ...here, subqueues: ["4.2"] },
+      line: { id: "a", ...here, subqueues: ["4.2"], city: "lviv" },
     }));
     expect(held.records.a).toEqual({ endpoint: sub.endpoint, at: NOW });
   });

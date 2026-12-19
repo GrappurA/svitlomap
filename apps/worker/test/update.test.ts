@@ -17,7 +17,7 @@ function loe(today: () => Response, tomorrow: () => Response = item("")): Fetche
 
 function rows(sqlite: ReturnType<typeof fakeD1>["sqlite"]) {
   return {
-    schedules: sqlite.prepare("SELECT * FROM schedules ORDER BY date").all() as any[],
+    schedules: sqlite.prepare("SELECT date, source_updated_at, fetched_at, groups_json FROM schedules ORDER BY date").all() as any[],
     state: { ...sqlite.prepare("SELECT * FROM fetch_state").get() } as any,
   };
 }

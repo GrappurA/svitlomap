@@ -51,4 +51,5 @@ allowed_sender_addresses = ["reviews@svitlomap.online"]
 enabled = true
 
 [triggers]
-crons = ["*/10 * * * *"]
+# Lviv (LOE) every 10 min; Вінниця (Svitlobot) 5 min later each time (src/cron.ts VINNYTSIA_CRON).
+crons = ["*/10 * * * *", "5-59/10 * * * *"]

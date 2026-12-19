@@ -1,7 +1,8 @@
 // After an accepted «є» report: push a return message to alerts near it that it confirms.
 // Runs in the background; it never throws, and logs no endpoint, key or position.
 import {
-  isStale, kyivDate, REPORT_RULES, RETURN_RULES, type ScheduleGroups,
+  cityForPoint, DATA_CITIES, DEFAULT_CITY, isStale, kyivDate, type Point, REPORT_RULES,
+  RETURN_RULES, type ScheduleGroups,
 } from "@svitlomap/shared";
 import {
   type Claim, claimStatement, findAlertsIn, powerRowsIn, sentIn,
@@ -18,9 +19,13 @@ import type { PowerSpot } from "../reports/placement.ts";
 import { boxAroundAll, type Due, dueReturns, type NewSpot } from "./due.ts";
 import { ALERT_TIMES } from "./settings.ts";
 
-/** Today's outages, or null when the stored copy is missing or stale (unknown, as elsewhere). */
-async function currentGroups(db: D1Database, now: Date): Promise<ScheduleGroups | null> {
-  const { value: schedule } = await tryLoad(loadSchedule(db, kyivDate(now)));
+/**
+ * Today's outages in the city of the report, or null when the stored copy is missing or stale
+ * (unknown, as elsewhere). Reports of one run are at one spot, so one city.
+ */
+async function currentGroups(db: D1Database, at: Point, now: Date): Promise<ScheduleGroups | null> {
+  const city = cityForPoint(at, DATA_CITIES)?.id ?? DEFAULT_CITY;
+  const { value: schedule } = await tryLoad(loadSchedule(db, kyivDate(now), city));
   return schedule && !isStale(schedule.fetchedAt, now) ? schedule.groups : null;
 }
 
@@ -58,7 +63,7 @@ async function run(
   const [rows, sent, groups] = await Promise.all([
     powerRowsIn(db, boxAroundAll(fresh, 2 * REPORT_RULES.radiusM), since),
     sentIn(db, alertBox),
-    currentGroups(db, now),
+    currentGroups(db, fresh[0]!, now),
   ]);
   const reports = buildFeed({ power: rows, sockets: [], places: [] }).power;
   const claimed = await claimAll(db, dueReturns(alerts, fresh, reports, groups, sent, now), now);

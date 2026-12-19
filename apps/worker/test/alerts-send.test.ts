@@ -66,7 +66,7 @@ describe("sending return alerts", () => {
     const schedule = '{"1.1":[{"from":"12:00","to":"13:30"}]}'; // Kyiv; NOW is 14:00 there
     for (const [fetchedAt, sends] of [[NOW, 1], [minutes(NOW, -120), 0]] as const) {
       const api = await withAlert();
-      api.sqlite.prepare("INSERT INTO schedules VALUES ('2026-12-13', NULL, ?, ?)")
+      api.sqlite.prepare("INSERT INTO schedules (date, source_updated_at, fetched_at, groups_json) VALUES ('2026-12-13', NULL, ?, ?)")
         .run(fetchedAt.toISOString(), schedule);
       await report(api, DEVICE, "on", minutes(NOW, -5));
       await report(api, OTHER, "on", NOW);
@@ -86,7 +86,7 @@ describe("sending return alerts", () => {
 
   it("does nothing without push keys or on «немає» reports", async () => {
     const noKeys = setupAlerts({ keys: false });
-    noKeys.sqlite.prepare("INSERT INTO alerts VALUES ('h', ?, 49.84, 24.03, '[\"1.1\"]', ?, ?, ?, 't', 't')")
+    noKeys.sqlite.prepare("INSERT INTO alerts (device_hash, line_id, lat, lon, subqueues, endpoint, p256dh, auth, created_at, confirmed_at) VALUES ('h', ?, 49.84, 24.03, '[\"1.1\"]', ?, ?, ?, 't', 't')")
       .run(LINE.id, ENDPOINT, SUBSCRIPTION.p256dh, SUBSCRIPTION.auth);
     await outageThenReturn(noKeys);
     expect(noKeys.fetch).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe("sending return alerts", () => {
   it(`sends at most ${ALERT_LIMITS.pushesPerReport} pushes per report`, async () => {
     const api = setupAlerts();
     const insert = api.sqlite.prepare(
-      "INSERT INTO alerts VALUES (?, 'l', 49.84, 24.03, '[\"1.1\"]', ?, ?, ?, 't', 't')");
+      "INSERT INTO alerts (device_hash, line_id, lat, lon, subqueues, endpoint, p256dh, auth, created_at, confirmed_at) VALUES (?, 'l', 49.84, 24.03, '[\"1.1\"]', ?, ?, ?, 't', 't')");
     for (let n = 0; n < ALERT_LIMITS.pushesPerReport + 5; n++) {
       insert.run(`h${n}`, `${ENDPOINT}${n}`, SUBSCRIPTION.p256dh, SUBSCRIPTION.auth);
     }
@@ -151,7 +151,7 @@ describe("sending return alerts", () => {
 
   it("never fetches a stored endpoint that is not a known push service", async () => {
     const api = setupAlerts();
-    api.sqlite.prepare("INSERT INTO alerts VALUES ('h', 'l', 49.84, 24.03, '[\"1.1\"]', ?, ?, ?, 't', 't')")
+    api.sqlite.prepare("INSERT INTO alerts (device_hash, line_id, lat, lon, subqueues, endpoint, p256dh, auth, created_at, confirmed_at) VALUES ('h', 'l', 49.84, 24.03, '[\"1.1\"]', ?, ?, ?, 't', 't')")
       .run("https://evil.example/x", SUBSCRIPTION.p256dh, SUBSCRIPTION.auth);
     await outageThenReturn(api);
     expect(api.fetch).not.toHaveBeenCalled();
