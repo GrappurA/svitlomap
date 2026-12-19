@@ -226,7 +226,11 @@ Built in its own session (branch `claude/vinnytsia-gh-runner-5e1479`, commit `b8
   `COMPARE_UNTIL: "2026-12-26"`, 5 min timeout, `contents: read`, one run at a time.
 - `schedule.ps1` deleted. Tests: `http-d1.test.ts`, `compare-end-date.test.ts`, and the job over a fake D1
   API in `vinnytsia-compare.test.ts` (763 tests pass, type check clean, local run works).
-- **Not done (each waits for the user's go):** deploy without `*/15`, push and fast-forward `main`, the
+- **Step 2 done 2026-12-19:** deployed `72c7a59` from a clean worktree (with `data/out`) as Worker version
+  `8b8ee081-2f4a-4e41-b70c-8e8111f935f8`; triggers now only `*/10`; every live file matches the build;
+  site and `/api/schedule` answer. Rollback: `npx wrangler rollback ea168b80-16a6-4faf-bbe8-81f759f37306`
+  in `apps/worker` (that version has the `*/15` trigger again).
+- **Not done (each waits for the user's go):** push and fast-forward `main`, the
   token and two secrets, deleting the error rows, the first manual run. `--d1` was never run against the live database.
 
 ## Open questions for the user
