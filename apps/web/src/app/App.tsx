@@ -32,6 +32,7 @@ import { LocateButton } from "./LocateButton.tsx";
 import { MapButtons } from "./MapButtons.tsx";
 import { ScheduleBar } from "./ScheduleBar.tsx";
 import { UpdateButton } from "./UpdateButton.tsx";
+import { LoadingBadge } from "./LoadingBadge.tsx";
 
 type Panel = "none" | "nearby" | "search" | "lines" | "add" | "about" | "mark" | "install" | "location";
 
@@ -122,6 +123,7 @@ export function App() {
           offline={offline} today={today} now={now}
         />
         {panel === "none" && <UpdateButton />}
+        {panel === "none" && <LoadingBadge />}
         {panel === "none" && <InstallButton onOpen={() => open("install")} />}
       </HomeTop>
       <MapView

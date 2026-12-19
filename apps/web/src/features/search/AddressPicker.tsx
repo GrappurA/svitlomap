@@ -3,7 +3,7 @@
 import type { SearchStreet } from "@svitlomap/shared";
 import { type ReactNode, useState } from "react";
 import type { LineDraft } from "../../app/contracts.ts";
-import { useStaticJson } from "../../state/use-static-json.ts";
+import { useCityJson } from "../../city-data/use-city-file.ts";
 import type { Lookup } from "./address-api.ts";
 import { addressLabel, streetTitle } from "./address-text.ts";
 import { HouseField } from "./HouseField.tsx";
@@ -21,7 +21,7 @@ export function AddressPicker(props: {
 }) {
   const { lookup, onAnswer, onManual } = props;
   const { street, house, result, busy, asked } = lookup;
-  const streets = useStaticJson<SearchStreet[]>("/data/streets.json");
+  const streets = useCityJson<SearchStreet[]>("streets");
   const [streetUnknown, setStreetUnknown] = useState(false);
 
   const find = async (text: string) => {

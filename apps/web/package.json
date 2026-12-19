@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/copy-data.mjs && vite build"
+    "build": "node scripts/build-data.mjs && vite build"
   },
   "dependencies": {
     "@fontsource/onest": "^5.3.2",

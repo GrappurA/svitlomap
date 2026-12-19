@@ -2,6 +2,8 @@ import type { PushGroup } from "./push/queue.ts";
 
 export interface Env {
   DB: D1Database;
+  // The built web app (wrangler.toml [assets]); /data/* is read from it. Absent in most tests.
+  ASSETS?: Fetcher;
   // Per-IP cap on API calls (wrangler.toml [[ratelimits]]). Absent in tests: no cap.
   READ_LIMIT?: RateLimit;
   // Web push (apps/worker/.dev.vars locally). Without all three, return alerts are off.

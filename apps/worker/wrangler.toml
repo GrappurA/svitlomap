@@ -11,9 +11,10 @@ preview_urls = false
 # The built web app, served from the same origin as the API. Build apps/web before `wrangler dev`.
 [assets]
 directory = "../web/dist"
+binding = "ASSETS" # /data/* goes through the Worker, which picks the Brotli copy (src/http/data-files.ts)
 not_found_handling = "single-page-application"
 # Without this, opening these paths in a browser would get index.html instead of the Worker.
-run_worker_first = ["/api/*", "/__scheduled"]
+run_worker_first = ["/api/*", "/__scheduled", "/data/*"]
 
 [[d1_databases]]
 binding = "DB"

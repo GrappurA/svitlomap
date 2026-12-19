@@ -1,7 +1,8 @@
 // Block zones source and layers, shown when zoomed out. Schedule and time changes only replace
-// paint expressions and filters; the file is loaded once.
+// paint expressions and filters. The file is a city file, replaced only by a newer one.
 import type { Map as MapLibre } from "maplibre-gl";
 import type { SubqueueStatuses } from "./building-paint.ts";
+import { EMPTY, feedSource } from "./city-source.ts";
 import { FADE_END, fadeOut } from "./map-zoom.ts";
 import {
   BORDER_OFFSET, BORDER_WIDTH, type Side, ZONE_FILL_FILTER, borderColor, borderFilter, zoneFillColor,
@@ -14,12 +15,13 @@ const SIDES: Side[] = ["a", "b"];
 const FILL_OPACITY = 0.4;
 
 export function addZoneLayers(
-  map: MapLibre, url: string, statuses: SubqueueStatuses, beforeId?: string,
+  map: MapLibre, statuses: SubqueueStatuses, beforeId?: string,
 ): void {
   map.addSource(SOURCE, {
-    type: "geojson", data: url, tolerance: 0.5,
+    type: "geojson", data: EMPTY(), tolerance: 0.5,
     attribution: "© OpenStreetMap contributors",
   });
+  feedSource(map, SOURCE, "zones");
   map.addLayer({
     id: FILL, type: "fill", source: SOURCE, maxzoom: FADE_END,
     filter: ZONE_FILL_FILTER,

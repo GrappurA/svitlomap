@@ -1,14 +1,14 @@
-// Buildings sources and layers. Two files, each loaded once by MapLibre's worker: buildings with
-// a subqueue first, then the grey ones with none, which only reports can colour.
+// Buildings sources and layers. Two city files (src/city-data/): buildings with a subqueue
+// first, then the grey ones with none, which only reports can colour.
 // Schedule and time changes only replace two paint expressions. Report overrides are feature
 // state plus a small stripes layer (override-layer.ts); with none, nothing else changes.
-import type { GeoJSONSource, Map as MapLibre } from "maplibre-gl";
+import type { Map as MapLibre } from "maplibre-gl";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import {
   type SubqueueStatuses, colorExpression, patternExpression, stripeImages,
 } from "./building-paint.ts";
 import { FADE_START, fadeIn } from "./map-zoom.ts";
-import { precachedUrl } from "./precached-url.ts";
+import { EMPTY, feedSource } from "./city-source.ts";
 import {
   overrideStripeFilter, overrideStripePattern, scheduleStripeOpacity, withOverrideColor,
 } from "./override-paint.ts";
@@ -22,23 +22,8 @@ const STRIPES = "buildings-stripes";
 export const OVERRIDE_STRIPES = "buildings-stripes-reported";
 const OPACITY = 0.6;
 
-async function loadInto(map: MapLibre, source: string, url: string): Promise<void> {
-  const data = await precachedUrl(url);
-  // The map may have been removed meanwhile; then it has no sources to fill.
-  if (map.style) await map.getSource<GeoJSONSource>(source)?.setData(data);
-}
-
-/** The grey ones go second, and still load when the coloured ones fail. */
-async function loadBuildings(map: MapLibre, urls: BuildingUrls): Promise<void> {
-  const failed = (cause: unknown) => console.warn("buildings", cause);
-  await loadInto(map, BUILDINGS_SOURCE, urls.listed).catch(failed);
-  await loadInto(map, UNLISTED_SOURCE, urls.unlisted).catch(failed);
-}
-
-export interface BuildingUrls { listed: string; unlisted: string }
-
 export function addBuildingLayers(
-  map: MapLibre, urls: BuildingUrls, statuses: SubqueueStatuses, beforeId?: string,
+  map: MapLibre, statuses: SubqueueStatuses, beforeId?: string,
 ): void {
   for (const { name, statuses: bands } of stripeImages()) {
     if (map.hasImage(name)) continue;
@@ -46,15 +31,16 @@ export function addBuildingLayers(
   }
   map.addSource(BUILDINGS_SOURCE, {
     type: "geojson",
-    data: { type: "FeatureCollection", features: [] }, // the file follows, below
+    data: EMPTY(), // the file follows, below
     attribution: "© OpenStreetMap contributors; адреси: Львівська міська рада (CC BY)",
     maxzoom: 16,
     tolerance: 0.5,
   });
   map.addSource(UNLISTED_SOURCE, {
-    type: "geojson", data: { type: "FeatureCollection", features: [] }, maxzoom: 16, tolerance: 0.5,
+    type: "geojson", data: EMPTY(), maxzoom: 16, tolerance: 0.5,
   });
-  void loadBuildings(map, urls);
+  feedSource(map, BUILDINGS_SOURCE, "buildings");
+  feedSource(map, UNLISTED_SOURCE, "unlisted");
   // Fade in over the zones between FADE_START and FADE_END.
   map.addLayer({
     id: UNLISTED_FILL, type: "fill", source: UNLISTED_SOURCE, minzoom: FADE_START,

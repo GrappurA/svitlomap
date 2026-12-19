@@ -45,6 +45,13 @@
   box-shadow: 0 4px 14px rgb(17 26 61 / 25%);
 }
 .update-button:disabled { opacity: 1; }
+/* Map download progress: the update pill's size and spot, calm grey-blue, not a button. */
+.loading-badge {
+  align-self: center; display: flex; align-items: center; min-height: 44px; margin: 8px 0 0;
+  padding: 6px 18px; border-radius: 22px; background: #dfe4f2; color: var(--muted);
+  font-size: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px rgb(17 26 61 / 25%); pointer-events: none;
+}
 /* «На головний екран» and its close button, as one pill. */
 .install-button {
   align-self: center; display: flex; margin-top: 8px; border-radius: 22px; overflow: hidden;

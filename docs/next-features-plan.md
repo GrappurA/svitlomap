@@ -353,3 +353,125 @@ round 1 ideas "fewer decimals, drop properties" give nothing. Simpler zone outli
 **Estimate on slow 4G with the duplicate removed, buildings not waiting for the full save, and max
 Brotli:** colour ~8 s (was ~14), coloured buildings ~11 s (was ~21-25), all ~16 s (was ~29). The
 compact form would take about 0.6 MB more off, at the cost of decoding on the phone.
+
+## Plan, feature 5: faster loading (approved 2026-12-19: «build feature 5»)
+**Done when:** on the same simulated slow 4G, a first visit shows colour in about 8 s and coloured
+buildings in about 11 s (now 14 and 20). Every file is downloaded once, a saved open is no slower,
+and data lives in one set per city (`lviv` = Lviv + Оброшине).
+
+### How it works after the change
+- **City data leaves the service worker precache.** The app loads its city's files itself, saves
+  them in its own cache (`city-data`) and hands them to MapLibre. One download per file, and the
+  buildings no longer wait for the whole offline save (`precached-url.ts` and its 60 s wait go).
+  The service worker keeps only the app itself (HTML, JS, CSS, fonts, icons, ~0.5 MB).
+- **One set per city:** `/data/lviv/manifest.json` (tiny, always asked fresh, saved copy used
+  offline) names the files with a content hash in the name, for example
+  `zones.3f2a91c0.geojson`. A hashed file never changes, so it is kept for good once saved.
+  The city is a constant `lviv` in one module; feature 2 replaces it with the picker.
+- **Order:** zones and places first (start zoom 13 shows zones), then coloured buildings, then
+  streets, then grey buildings. Each map layer is drawn as soon as its file is there (Q6).
+- **Smaller downloads:** the build also writes each data file compressed at the highest Brotli
+  level (`.br`). The Worker answers `/data/*` itself and sends the `.br` copy with
+  `Content-Encoding: br` to browsers that accept it (all current ones), the plain file to others.
+  Hashed files get a one-year immutable cache header; the manifest gets `no-cache`.
+  Expected: data 3.6 MB -> 1.9 MB. JS is left to Cloudflare (gain only ~110 KB, and each JS request
+  through the Worker would count against the free plan's daily requests).
+- **Updates (Q8):** at start the saved files show at once. If the fresh manifest names other files,
+  the new ones download in the background, the map switches to them when each arrives, and the
+  old ones are deleted. If that fails (offline, error), the saved map stays, the badge hides, and
+  the next open tries again.
+- **Badge (Q7, Q12, Q13):** «Завантажую карту… 40%» on a first visit, «Оновлюю карту… 40%» while
+  an update downloads. Same size and spot as «Оновити застосунок», calm grey-blue, not tappable,
+  home screen only, hidden under panels, gone when done. Percent = bytes received of all files
+  still to fetch (sizes come from the manifest). If both show, the yellow update pill sits above it.
+- **Several cities later (Q9):** each opened city's files stay; only replaced versions of a city
+  are deleted.
+- **First visit with no network or a failed file:** what is saved is shown; a missing file is
+  retried at the next open (today's behaviour for a failed load).
+
+### Steps
+1. **Check first: Brotli copies through the Worker.** In `wrangler dev`, then once on a preview
+   check: the Worker reads `zones.<hash>.geojson.br` from the static assets and returns it with
+   `Content-Encoding: br` untouched (no double compression, right length). If Cloudflare will not
+   pass it untouched, drop the `.br` part and keep everything else (then data stays ~3.6 MB, still
+   once each instead of twice); I report back before going on.
+2. **Build script** (`apps/web/scripts/`, replaces `copy-data.mjs`): split buildings as today, write
+   `public/data/lviv/<name>.<hash>.<ext>` plus `.br` and `manifest.json` (file name, plain and
+   compressed size per file). Small files: `content-hash.mjs`, `brotli-copy.mjs`, `city-set.mjs`.
+   Old `public/data/*` files are removed by the script.
+3. **Worker** `apps/worker/src/http/data-files.ts`: `/data/*` route (`run_worker_first` gains
+   `/data/*`), picks `.br` or plain, sets content type and cache headers; tests for both cases and
+   for a missing file.
+4. **App data module** `apps/web/src/city-data/`: `current-city.ts` (the constant),
+   `manifest.ts` (fresh, else saved), `file-plan.ts` (pure: which files to fetch, keep, delete),
+   `city-cache.ts` (Cache Storage read/write, fetch with byte progress), `load-progress.ts` (pure
+   store: idle / first load / update, percent), `use-city-file.ts` (hook giving a file as an object
+   URL or parsed JSON). Each file under ~150 lines.
+5. **Use it:** zones and both building layers get their data from the module (`setData` per file
+   as it arrives); `use-places.ts` and `AddressPicker.tsx` read places and streets from it instead
+   of `useStaticJson`. Remove `precached-url.ts`, `pwa/data-cache.ts`, the data globs in
+   `pwa/options.ts`; the app deletes the old `app-data` cache once.
+6. **Badge** `app/LoadingBadge.tsx` with its style in `app/home.css`, shown in `HomeTop` next to
+   `UpdateButton`.
+7. **Checks:** tests for `file-plan`, `load-progress` and the Worker route; full test run, type
+   check, build. Then the measuring script against `wrangler dev` (service workers work on
+   localhost): first visit, second visit, and an update (change one file, rebuild). Browser pane at
+   375 px for the badge and colours. Numbers go into a "Result, feature 5" section.
+8. **Deploy only after a separate go-ahead**, from a clean tree; after deploy, measure the live site
+   with the same script. Rollback: `npx wrangler rollback ea168b80-16a6-4faf-bbe8-81f759f37306`
+   in `apps/worker` (the live version since the comparison job).
+
+## Result, feature 5 (built and committed 2026-12-19, not deployed)
+**Files.** New: `apps/web/scripts/{build-data,city-set,content-hash,brotli-copy}.mjs` (replaces
+`copy-data.mjs`), `apps/web/src/city-data/{current-city,manifest,file-plan,city-cache,city-files,
+load-city,load-progress,use-city-file}.ts`, `apps/web/src/features/map/city-source.ts`,
+`apps/web/src/app/LoadingBadge.tsx`, `apps/worker/src/http/data-files.ts`, tests
+`apps/web/test/city-data.test.ts`, `apps/worker/test/data-files.test.ts`. Changed: `building-layer.ts`,
+`zone-layer.ts`, `use-maplibre.ts`, `use-places.ts`, `AddressPicker.tsx`, `main.tsx`, `App.tsx`,
+`home.css`, `pwa/options.ts`, `apps/web/package.json`, worker `env.ts`, `router.ts`, `wrangler.toml`
+(`binding = "ASSETS"`, `/data/*` in `run_worker_first`), running.md. Removed: `precached-url.ts` and
+its test, `pwa/data-cache.ts`, `state/use-static-json.ts`.
+
+**Changes from the plan.**
+- No saved manifest: what is saved is read from the `city-data` cache's own file names (a file's
+  key is its name before the hash). Offline works the same, and a half-finished update cannot
+  leave a manifest naming files that are not there.
+- A downloaded file goes to the map first and is saved after, while the next file downloads; the
+  old copy is deleted only once the new one is saved.
+- The manifest request gives up after 10 s (a stuck network had kept it open for minutes in a test;
+  the saved map showed anyway).
+- Step 1's check on a Cloudflare preview was not possible (`preview_urls = false`); checked in
+  `wrangler dev` only (469 KB Brotli copy of zones passed byte for byte with `Content-Encoding: br`).
+  The live check comes with the deploy.
+
+**Checks.** 765 tests pass (10 new for the plan, manifest, hashing and badge, 6 for the Worker
+route), type check clean, build clean; the precache is 20 app files (2.1 MB before compression), no data.
+
+**Measured against `wrangler dev`** (headless Edge, slow 4G 1.6 Mbit/s 150 ms, 4x slower CPU,
+fresh profile). Caveat: Chrome asks for Brotli only over HTTPS, so locally data came gzipped
+(zones 875 KB instead of 458); live should be faster than this.
+
+| | Before (live `96017e00`) | After (local, gzip) |
+|---|---|---|
+| Colour (zones in) | ~14 s | 12.6 s |
+| Coloured buildings | ~20 s | 18.4 s |
+| Everything | ~32 s | 27.5 s |
+| Downloaded | 5.7 MB (zones, places twice) | 4.3 MB, each file once |
+| Second visit, data on the map | 2.8 / 3.2 / 5.6 s | 1.7 - 3.1 s |
+
+Update (zones renamed in `dist`, same profile): saved map at 2.8-4.2 s, only zones downloaded
+(875 KB), map switched at 9.3 s; afterwards one zones file in the cache. Badge seen at 375 px:
+«Завантажую карту… 10%» at 8 s, 48% at 15 s, gone when done; under the schedule line, above
+«На головний екран» (screenshot in the session scratchpad only).
+Not checked: a real phone, Safari/iOS, the live site with Brotli.
+Next: deploy on the user's go (step 8); measure live with the same script.
+
+### Not in this plan (later, only if the numbers ask for it)
+- Compact coordinate format (another ~0.6 MB off, but decoding on the phone).
+- Simpler zone outlines (not measured).
+- Saving OpenFreeMap tiles ahead of time (Q10).
+
+### Subagents
+None: steps 2-6 hang together (file names, manifest shape, cache), easier kept in one head. If you
+prefer, step 3 (Worker route and its tests) could go to a Sonnet 5.5 subagent (medium effort): one
+well-scoped file.

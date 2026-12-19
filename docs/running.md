@@ -32,9 +32,12 @@ The address import also reads `data/register.csv`, the city address register, if
 Download it by hand in a browser (the portal shows scripts a bot check) from
 <https://opendata.city-adm.lviv.ua/dataset/adreslviv> («register», «Завантажити»). Updated
 weekly. If the portal renames its columns, the import stops and names the missing ones.
-After an import, load the seeds into D1. The web build copies `data/out/` to `apps/web/public/data/`
-and splits the buildings: `buildings.geojson` (with a subqueue) and `buildings-unlisted.geojson`.
-For `npm run dev` without a build, run `node scripts/copy-data.mjs` in `apps/web`.
+After an import, load the seeds into D1. The web build (`scripts/build-data.mjs`, about 40 s) turns
+`data/out/` into the city set `apps/web/public/data/lviv/`: zones, places, buildings (with a
+subqueue), streets and unlisted (grey) buildings, each under a content-hashed name with a
+highest-level Brotli copy (`.br`), plus `manifest.json`. The Worker serves `/data/*` and sends the
+`.br` copy to browsers that accept Brotli (HTTPS only; plain http on localhost gets gzip).
+For `npm run dev` without a build, run `node scripts/build-data.mjs` in `apps/web`.
 
 The zones step needs `data/roads.json`: roads and railways for Lviv from Overpass. POST this
 query to `https://overpass-api.de/api/interpreter` (form field `data`) and save the response:
