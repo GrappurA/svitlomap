@@ -3,6 +3,8 @@
 import type { SearchStreet } from "@svitlomap/shared";
 import { type ReactNode, useState } from "react";
 import type { LineDraft } from "../../app/contracts.ts";
+import { severalCities } from "../../city-data/test-city.ts";
+import { openCityPicker } from "../../state/city-picker.ts";
 import { useCityJson } from "../../city-data/use-city-file.ts";
 import type { Lookup } from "./address-api.ts";
 import { addressLabel, streetTitle } from "./address-text.ts";
@@ -65,6 +67,12 @@ export function AddressPicker(props: {
         </form>
       )}
       {message && <p role="alert">{message}</p>}
+      {severalCities() && (result?.kind === "missing" || (!street && streetUnknown)) && (
+        <p>
+          Шукаєте в іншому місті?{" "}
+          <button type="button" className="link-button" onClick={openCityPicker}>Змінити місто</button>
+        </p>
+      )}
       {props.children}
       {manual && (
         <ManualSubqueue

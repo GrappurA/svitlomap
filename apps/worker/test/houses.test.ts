@@ -12,3 +12,11 @@ describe("GET /api/houses", () => {
     expect((await call("/api/houses?street=x")).status).toBe(400);
   });
 });
+
+describe("GET /api/houses for another city", () => {
+  it("answers Lviv's list for `lviv` or no city, and an empty one for any other", async () => {
+    const { call } = setup();
+    expect((await call("/api/houses?street=1&city=lviv")).body).toEqual(["39-Б"]);
+    expect((await call("/api/houses?street=1&city=test")).body).toEqual([]);
+  });
+});

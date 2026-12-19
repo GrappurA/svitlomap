@@ -22,7 +22,7 @@ describe("lookUpAddress", () => {
       throw new TypeError("offline");
     });
     expect(result.kind).toBe("offline");
-    expect(asked).toBe("/api/address?street=7&house=5%2F1+%D0%B0");
+    expect(asked).toBe("/api/address?street=7&house=5%2F1+%D0%B0&city=lviv");
   });
 });
 

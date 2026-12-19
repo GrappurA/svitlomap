@@ -26,8 +26,8 @@ interface Route {
 
 const ROUTES = new Map<string, Route>([
   ["/api/feedback", { POST: postFeedback }],
-  ["/api/address", { GET: getAddress, params: ["street", "house"] }],
-  ["/api/houses", { GET: getHouses, params: ["street"] }],
+  ["/api/address", { GET: getAddress, params: ["street", "house", "city"] }],
+  ["/api/houses", { GET: getHouses, params: ["street", "city"] }],
   ["/api/places", { POST: postPlace, drops: "/api/reports" }],
   ["/api/schedule", { GET: getSchedule }],
   ["/api/reports", { GET: getReports, POST: postReport, drops: "/api/reports" }],

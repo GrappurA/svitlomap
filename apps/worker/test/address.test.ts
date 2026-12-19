@@ -67,3 +67,11 @@ describe("GET /api/address", () => {
     expect(result.body.error).toBeTypeOf("string");
   });
 });
+
+describe("GET /api/address for another city", () => {
+  it("is not listed outside Lviv, and unchanged for `lviv`", async () => {
+    const { call } = setupSchedule();
+    expect((await call(`${address(1, "39 б")}&city=test`)).status).toBe(404);
+    expect((await call(`${address(1, "39 б")}&city=lviv`)).status).toBe(200);
+  });
+});

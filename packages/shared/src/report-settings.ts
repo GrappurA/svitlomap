@@ -13,12 +13,6 @@ export const REPORT_RULES = {
   placeNameMax: 60,
 } as const;
 
-/** Where a place may be added: the boxes the imports and zones cover. */
-export const SERVICE_AREAS = [
-  { minLat: 49.765, maxLat: 49.905, minLon: 23.89, maxLon: 24.13 },   // Lviv
-  { minLat: 49.771, maxLat: 49.798, minLon: 23.836, maxLon: 23.888 }, // Оброшине
-] as const;
-
 export const REPORT_LIMITS = {
   spotCooldownMs: 5 * MINUTE, // one power report per spot per device
   deviceReportsPerHour: 10,

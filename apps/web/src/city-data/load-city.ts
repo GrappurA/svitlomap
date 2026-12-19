@@ -2,30 +2,33 @@
 // which to download, one after the other in load order, each shown as soon as it is there.
 // A failed download keeps what is saved and is tried again at the next start.
 import { download, dropOldCache, readSaved, removeSaved, save, savedUrls } from "./city-cache.ts";
-import { deliverFile, failFile } from "./city-files.ts";
-import { cityFolder } from "./current-city.ts";
+import { clearFiles, deliverFile, failFile } from "./city-files.ts";
+import { cityFolder, dataCityOf } from "./current-city.ts";
 import { type FileStep, planFiles, savedNames } from "./file-plan.ts";
 import { loadProgress } from "./load-progress.ts";
 import { fetchManifest } from "./manifest.ts";
 
-const started = new Set<string>();
+// The data set on screen. A switch to another one clears the files; a download of the old one
+// that is still running is dropped when it arrives.
+let active: string | null = null;
+const isActive = (folder: string) => active !== null && cityFolder(active) === folder;
 
 async function showSaved(folder: string, step: FileStep): Promise<boolean> {
   if (!step.saved) return false;
   const blob = await readSaved(folder + step.saved).catch(() => null);
-  if (blob) deliverFile(step.key, blob);
+  if (blob && isActive(folder)) deliverFile(step.key, blob);
   return Boolean(blob);
 }
 
 async function fetchStep(folder: string, step: FileStep, shown: boolean): Promise<void> {
   if (!step.fetch) {
-    if (!shown) failFile(step.key);
+    if (!shown && isActive(folder)) failFile(step.key);
     return;
   }
   try {
     const url = folder + step.fetch.name;
     const blob = await download(url, loadProgress.add);
-    deliverFile(step.key, blob); // shown first, saved after
+    if (isActive(folder)) deliverFile(step.key, blob); // shown first, saved after
     // Saved while the next file downloads. The old copy goes only once the new one is saved,
     // so offline there is always one.
     void save(url, blob).then(async (saved) => {
@@ -33,7 +36,7 @@ async function fetchStep(folder: string, step: FileStep, shown: boolean): Promis
     });
   } catch (cause) {
     console.warn("city file", step.key, cause);
-    if (!shown) failFile(step.key);
+    if (!shown && isActive(folder)) failFile(step.key);
   }
 }
 
@@ -55,10 +58,12 @@ async function load(city: string): Promise<void> {
   loadProgress.finish();
 }
 
-/** Starts loading `city` unless it was started already. */
+/** Starts loading the data of `city`; for a city whose data is on screen already, nothing. */
 export function startCityLoad(city: string): void {
-  if (started.has(city)) return;
-  started.add(city);
-  dropOldCache();
-  void load(city);
+  const data = dataCityOf(city);
+  if (active === data) return;
+  if (active) clearFiles();
+  else dropOldCache();
+  active = data;
+  void load(data);
 }

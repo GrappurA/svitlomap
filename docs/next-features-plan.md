@@ -1,6 +1,6 @@
 # Next features (round 8), drafted 2026-12-19
 
-Status: **features 4, 6 and 1 live (feature 1 as Worker version `96017e00`, 2026-12-19); not pushed.** One feature at a time.
+Status: **features 4, 6, 1 and 5 live; feature 2 built and committed, not deployed (2026-12-19); not pushed.** One feature at a time.
 
 ## The five requests (user, 2026-12-19)
 1. Location permission once: the app asks again from time to time.
@@ -501,3 +501,133 @@ steadily, then gone. All five files in `city-data` afterwards. The «Done when»
 None: steps 2-6 hang together (file names, manifest shape, cache), easier kept in one head. If you
 prefer, step 3 (Worker route and its tests) could go to a Sonnet 5.5 subagent (medium effort): one
 well-scoped file.
+
+## Grill, feature 2: several cities (round 1, user 2026-12-19)
+Facts: the city is one constant (`apps/web/src/city-data/current-city.ts`, `lviv`); data is one set
+per city under `/data/<city>/`; `state/last-position.ts` keeps the last fix. Only Lviv has data.
+- Q1 Build now, picker and location check hidden until a second city is live; a hidden test city for checks.
+- Q2 Стрижавка goes in the `vinnytsia` set (one picker entry «Вінниця»), like Оброшине in `lviv`.
+- Q3 Phone inside a city's area → that city; outside all areas → picker, nearest city first.
+- Q4 **Changed by the user: check the location on every app start** (not only the first). Details in round 2.
+- Q5 First open: one soft line «Дозволите визначити місто?» («Так» / «Обрати вручну») before the system
+  popup; refused or failed → picker; a saved fix under 24 h is used without asking.
+- Q6 Picker: bottom sheet, a plain list of **city names only, big** (no sub-line, no map, no search).
+- Q7 Change later: a small quiet chip with the city name on the map.
+- Q8 Alerts work whatever city is open; saved lines show all cities with the city name; tapping one
+  from another city switches to it.
+- Q9 Search only the open city; on no result, «Шукаєте в іншому місті? Змінити місто».
+- Q10 `svitlomap.online/<city>` opens that city and skips the location ask.
+
+Round 2 (user, 2026-12-19, «yes to all»), the start-up check from Q4:
+- Q11 Check on every start only if the last location request worked; after a refusal never ask on
+  start again (the chip still changes the city). Avoids a popup on each iPhone opening.
+- Q12 The saved city opens at once; the check runs in the background (about 10 s limit); slow or
+  failed → nothing changes, no message.
+- Q13 Start check finds another city → switch by itself, toast «Відкрито Вінницю» with «Повернути Львів».
+- Q14 A hand choice (picker or `/<city>` link) stops auto switching until «Визначати автоматично»
+  (a line at the top of the picker) is chosen.
+Grill complete pending the user's confirmation; next: draft "Plan, feature 2".
+
+## Plan, feature 2: several cities (approved 2026-12-19: «Approve, new session»)
+**Done when:** with a hidden test city switched on, every case from the grill works in the Browser
+pane at 375 px (first open allowed / refused / outside all areas, start-up switch with toast, hand
+choice sticks, `/<city>` link, chip and picker, saved lines and search hints), tests pass, and with
+the test city off **nothing a user sees changes** (only Lviv is live).
+
+Facts from the code: the city is `CURRENT_CITY` (`city-data/current-city.ts`), loaded once in
+`main.tsx` (`startCityLoad`); map layers get files through `city-data/city-files.ts` by key, so new
+files for the same key redraw them. The map starts at `LVIV` in `features/map/map-setup.ts`.
+`SERVICE_AREAS` (Lviv, Оброшине boxes) is in `packages/shared/src/report-settings.ts`. Search
+(`/api/address`, `/api/houses`) and `/api/schedule` are server side and Lviv only. The Worker
+already serves `index.html` for unknown paths (`not_found_handling = "single-page-application"`).
+
+### Steps
+1. **City list** (`packages/shared/src/cities.ts`, new): `{ id, name, center, areas, live }` for
+   `lviv` (areas = today's two boxes; `SERVICE_AREAS` is built from it, so reports keep working) and
+   a hidden `test` city (a made-up box away from Lviv, reusing Lviv's data, `live: false`).
+   `city-for-point.ts` (pure): inside a city's area → that city; else the list by distance to
+   centres (nearest first) for the picker. Only live cities count, plus `test` when switched on.
+2. **Test switch** (`city-data/test-city.ts`): `?testcity=1` turns the test city on for this phone
+   (local storage), `?testcity=0` off. Never linked anywhere.
+3. **Current city as a store** (`city-data/current-city.ts` rewritten): read, set, subscribe.
+   On a switch `load-city.ts` loads the other set (each city's saved files stay, as decided in
+   feature 5) and `city-files.ts` hands the map that city's files; the map flies to its centre.
+   `main.tsx` starts loading the chosen city instead of the constant.
+4. **Choice on the phone** (`state/city-choice.ts`): `{ city, by: "auto" | "hand", locationOk }`
+   under one key. `features/city/start-city.ts` (pure) decides at start: `/<city>` link → that city,
+   hand; else saved city; else first open (step 5). Picker, chip and every ask are skipped while
+   only one city counts: the app opens Lviv exactly as today.
+5. **Start flow** (`features/city/use-city-start.ts`, `CityAsk.tsx`):
+   first open → a saved fix under 24 h decides with no ask; else the soft line «Дозволите визначити
+   місто?» («Так» / «Обрати вручну») → system popup → city by step 1; refused, failed or outside
+   all areas → picker. Later starts → saved city at once; if `by = auto` and `locationOk`, a
+   background fix (10 s limit, fresh fix saved with `savePosition`); another city → switch and
+   toast «Відкрито Вінницю» with «Повернути Львів» (`CityToast.tsx`, about 6 s). A refused or
+   failed request sets `locationOk = false`, so starts never ask again.
+6. **Picker and chip** (`features/city/CityPicker.tsx`, `CityChip.tsx`, `city.css`): bottom sheet
+   like the others, big city names only, «Визначати автоматично» as the top line (asks for the
+   location, sets `by = auto`). Picking a city sets `by = hand`. The chip: a small grey-blue pill
+   with the city name under the legend in `HomeTop`, opens the picker. *(Spot is my proposal; say
+   if you want it elsewhere.)*
+7. **Links** (`app/use-city-link.ts`): `/lviv`, `/vinnytsia` (once live) open that city as a hand
+   choice; the address bar keeps the path of the open city only when it came from a link.
+8. **Saved lines** (`line-model.ts`, `SavedLines.tsx`, `LineCard.tsx`): a `city` field on new lines;
+   missing → `lviv`. With two or more cities the card shows the city name; tapping a line of another
+   city switches to it. Alerts unchanged (they run on the server by subqueue and point).
+9. **Search** (`address-api.ts`, `houses-api.ts`, Worker routes): the app sends `city`; the Worker
+   answers `lviv` as today and an empty list for any other city until feature 3 adds data. On no
+   result, with two or more cities: «Шукаєте в іншому місті? Змінити місто» opens the picker.
+10. **Checks and docs:** unit tests for steps 1, 4, 5 (decisions), 8; Browser pane at 375 px with
+    `?testcity=1` (fake geolocation for inside / outside / refused); with the test city off, compare
+    a first open with today's live site. Type check, build, commit on `ux-fixes`. Deploy only on
+    your go (nothing changes for users).
+
+### Not in this plan
+Вінниця data, its schedule and its search addresses (feature 3). `/api/schedule` stays Lviv only.
+
+### Who builds
+In a new session (user, 2026-12-19), on **Opus 5.5 (medium)**: several files share one state
+(current city, choice, start flow), easier to keep in one head than to split among subagents.
+
+## Result, feature 2 (built and committed 2026-12-19 on `ux-fixes`, not deployed)
+Steps 1-10 built as planned. 805 tests pass (new: `packages/shared/test/cities.test.ts`,
+`apps/web/test/city-start.test.ts`, search-city cases in the Worker's address and houses tests),
+type check and build pass. **While only Lviv counts nothing changes for users:** no chip, ask,
+picker or saved choice; the only wire change is `&city=lviv` on `/api/address` and `/api/houses`.
+
+Files: shared `cities.ts` (list, `SERVICE_AREAS` from the live cities, `activeCities`),
+`city-for-point.ts`; web `city-data/{current-city,use-current-city,test-city}.ts` (store, test
+switch), `state/{city-choice,city-picker}.ts`, `features/city/` (`start-city.ts` pure decisions,
+`city-boot.ts`, `city-actions.ts`, `find-city.ts`, `use-city-start.ts`, `CityAsk/Toast/Chip/Picker/
+Layer.tsx`, `city.css`), `features/map/use-city-fly.ts`, `app/use-city-link.ts`,
+`features/lines/line-city.ts`; Worker `http/search-city.ts`.
+
+Choices made while building (all small, none in the plan's text):
+- The test city has a `dataCity` (`lviv`): it loads Lviv's files, so switching Lviv ↔ test reloads
+  nothing; a switch to a different data set clears the shown files and loads that set.
+- Cities carry `nameAcc` («Відкрито Вінницю» / «Повернути Львів»).
+- A refusal sets `locationOk = false` at the first ask, at the picker's «Визначати автоматично»
+  and at the start-up check; a timeout or failure at the start-up check changes nothing (it is
+  silent, as decided), but a refusal there does set it.
+- «Обрати вручну» saves the open city as a hand choice at once; a fix outside all areas saves
+  nothing (the person may be travelling), so the next start decides again.
+- Picker order: nearest centre first when there is a saved fix, else the list's order.
+- The no-result hint also shows when the typed street matches no street, not only on a missing
+  house. Opening the picker from the search leaves the search sheet open under it.
+- Lines of another city still show the open city's schedule until feature 3 gives each city its
+  own; `/api/schedule` stays Lviv only.
+
+Checked in the Browser pane at 375 px with `?testcity=1` and a faked `navigator.geolocation`
+(an iframe of the app, localStorage prefilled): first open allowed (test city, saved auto) /
+refused / failed / outside all areas (picker each time, refused and failed save `locationOk=false`) /
+«Обрати вручну»; a fresh saved fix decides without an ask, a fix outside opens the picker; later
+start with an auto choice switches to another city with «Відкрито Львів» + «Повернути Тест» (toast
+goes after 6 s, «Повернути» saves a hand choice); a hand choice makes no location call at the next
+start; after a refusal the next start asks nothing; a slow check (no answer) changes nothing; a
+refused check sets `locationOk=false`; `/test` link opens the test city as a hand choice and the
+path goes back to `/` on the next switch; picker «Визначати автоматично» (inside / outside /
+refused); saved lines show the city name and a line of another city opens that city; search sends
+`city=test`, gets nothing and shows «Шукаєте в іншому місті? Змінити місто» that opens the picker.
+With the test city off a first open writes nothing to the phone and shows no chip or ask.
+Not checked: a real phone, a real geolocation prompt (the pane fakes it), the real second city.
+Deploy: nothing visible changes for users; deploy only on your go.

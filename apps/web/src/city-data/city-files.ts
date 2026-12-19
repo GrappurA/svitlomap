@@ -27,6 +27,11 @@ export function onCityFile(key: FileKey, listener: Listener): () => void {
   return () => set.delete(listener);
 }
 
+/** A switch to another data set: the old files go, so a failed download is not hidden by them. */
+export function clearFiles(): void {
+  files.clear();
+}
+
 export function deliverFile(key: FileKey, blob: Blob): void {
   tell(key, { blob, failed: false });
 }

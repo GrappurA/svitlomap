@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { CityChip } from "../features/city/CityChip.tsx";
+import { severalCities } from "../city-data/test-city.ts";
 import { Legend } from "./Legend.tsx";
 
 /** The controls over the top of the map; children go under the legend. */
@@ -14,6 +16,7 @@ export function HomeTop(props: {
         <button className="primary home-saved" onClick={props.onSaved}>Мої місця</button>
       </div>
       <Legend />
+      {severalCities() && <CityChip />}
       {props.children}
     </div>
   );

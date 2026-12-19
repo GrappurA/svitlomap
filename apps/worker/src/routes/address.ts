@@ -6,6 +6,7 @@ import { loadSchedule } from "../db/schedules.ts";
 import { findHouse, findStreet } from "../db/streets.ts";
 import { tryLoad } from "../db/try-load.ts";
 import type { Env } from "../env.ts";
+import { hasSearchData, searchCity } from "../http/search-city.ts";
 import { positiveInteger } from "../http/params.ts";
 import { cacheFor, error, json, MAX_AGE, NO_STORE } from "../http/responses.ts";
 
@@ -17,6 +18,8 @@ export async function getAddress(
   const streetId = positiveInteger(params.get("street"));
   const key = houseKey(params.get("house")?.slice(0, 30) ?? "");
   if (streetId === null || !key) return error(400, "street and house are required");
+
+  if (!hasSearchData(searchCity(params))) return error(404, "address not listed");
 
   const [street, house] = await Promise.all([
     findStreet(env.DB, streetId),

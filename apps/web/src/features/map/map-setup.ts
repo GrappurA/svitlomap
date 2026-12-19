@@ -1,10 +1,11 @@
 // Creating the map: worker URL, background style with an offline fallback, attribution.
 import { Map as MapLibre, type StyleSpecification, setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import { cityById, DEFAULT_CITY } from "@svitlomap/shared";
+import { getCity } from "../../city-data/current-city.ts";
 import { addCredits } from "./credits-control.ts";
 import { firstVisitCache } from "./first-visit-cache.ts";
 
-export const LVIV: [number, number] = [24.0297, 49.8397];
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const STYLE_TIMEOUT_MS = 8000;
 
@@ -33,13 +34,19 @@ export async function loadBaseStyle(): Promise<StyleSpecification> {
   }
 }
 
+/** The map's centre for a city, as MapLibre wants it: [lon, lat]. */
+export function cityCenter(id: string): [number, number] {
+  const { lon, lat } = (cityById(id) ?? cityById(DEFAULT_CITY)!).center;
+  return [lon, lat];
+}
+
 export function createMap(container: HTMLElement, style: StyleSpecification): MapLibre {
   const firstVisit = firstVisitCache(STYLE_URL);
   const map = new MapLibre({
     container,
     style,
     transformRequest: firstVisit?.transformRequest,
-    center: LVIV,
+    center: cityCenter(getCity()),
     zoom: 13,
     minZoom: 9,
     maxZoom: 19,

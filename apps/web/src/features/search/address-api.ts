@@ -1,5 +1,6 @@
 // Asks the Worker about one address. Every failure is a value, never an exception.
 import type { AddressAnswer } from "@svitlomap/shared";
+import { getCity } from "../../city-data/current-city.ts";
 
 export type Lookup =
   | { kind: "found"; answer: AddressAnswer }
@@ -10,9 +11,9 @@ export type Lookup =
   | { kind: "failed" };
 
 export async function lookUpAddress(
-  streetId: number, house: string, request: typeof fetch = fetch,
+  streetId: number, house: string, request: typeof fetch = fetch, city: string = getCity(),
 ): Promise<Lookup> {
-  const query = new URLSearchParams({ street: String(streetId), house });
+  const query = new URLSearchParams({ street: String(streetId), house, city });
   let response: Response;
   try {
     response = await request(`/api/address?${query}`);

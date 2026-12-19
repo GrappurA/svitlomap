@@ -7,13 +7,16 @@ import type { LinesDay } from "../../app/open-link.ts";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
 import { LINE_NOT_FOUND } from "../../app/report-text.ts";
 import { returnCountdown } from "../../app/return-countdown.ts";
+import { activeCitiesNow } from "../../city-data/test-city.ts";
+import { useCurrentCity } from "../../city-data/use-current-city.ts";
 import { AlertSwitch, useAlerts } from "./alerts/AlertSwitch.tsx";
+import { cityTag } from "./line-city.ts";
 import type { SavedLine } from "./line-model.ts";
 import { markButton } from "./mark-house.ts";
 
 export function LineCard(props: {
   line: SavedLine; groups: Groups; hoursDate?: string | null; tomorrow: Groups; day: LinesDay; now: Date;
-  onReport: SendReport; onMark(): void; onRemove(): void;
+  onReport: SendReport; onMark(): void; onRemove(): void; onCity(city: string): void;
 }) {
   const { line, groups, now, day } = props;
   const [confirming, setConfirming] = useState(false);
@@ -22,11 +25,17 @@ export function LineCard(props: {
   const busy = useAlerts().busy.has(line.id);
   const today = day === "today";
   const mark = markButton(line);
+  const tag = cityTag(line, useCurrentCity(), activeCitiesNow());
 
   return (
     <li className="line-card">
       <div><strong>{line.name}</strong></div>
       <div className="line-meta">{line.label}</div>
+      {tag && (tag.other ? (
+        <button className="line-city link-button" onClick={() => props.onCity(tag.id)}>
+          {tag.name} · відкрити місто
+        </button>
+      ) : <div className="line-meta">{tag.name}</div>)}
       {today && <OldHoursTag date={props.hoursDate} />}
       {today && countdown && <div>{countdown.text}</div>}
       {line.subqueues.map((subqueue) => (

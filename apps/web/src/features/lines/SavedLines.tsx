@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { AskedAddress, SavedLinesProps } from "../../app/contracts.ts";
+import { getCity } from "../../city-data/current-city.ts";
 import { removeWithAlert } from "./alerts/alert-controller.ts";
 import { DaySwitch } from "./DaySwitch.tsx";
 import { LineCard } from "./LineCard.tsx";
@@ -33,7 +34,7 @@ export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): v
     body = (
       <LineForm
         draft={draft} onChange={() => pick(draft.asked)} onCancel={toList}
-        onAdd={(line) => { add(line); toList(); }}
+        onAdd={(line) => { add({ ...line, city: getCity() }); toList(); }}
       />
     );
   } else if (picking || !lines.length) {
@@ -56,7 +57,7 @@ export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): v
           {lines.map((line) => (
             <LineCard
               key={line.id} line={line} groups={groups} hoursDate={hoursDate} tomorrow={tomorrow} day={day} now={now}
-              onReport={onReport} onMark={() => props.onMark(line)}
+              onReport={onReport} onMark={() => props.onMark(line)} onCity={props.onSwitchCity}
               onRemove={() => void removeWithAlert(line.id)}
             />
           ))}

@@ -15,6 +15,7 @@ import { useHighlightMarker } from "./use-highlight-marker.ts";
 import { useLoneMarkers } from "./use-lone-markers.ts";
 import { useMapHold } from "./use-map-hold.ts";
 import { type Selection, useMapTap } from "./use-map-tap.ts";
+import { useCityFly } from "./use-city-fly.ts";
 import { useMaplibre } from "./use-maplibre.ts";
 import { useReportOverrides } from "./use-report-overrides.ts";
 import { updateZonePaint } from "./zone-layer.ts";
@@ -35,6 +36,7 @@ export function MapView(props: MapViewProps) {
     updateZonePaint(map, stable);
     updateBuildingPaint(map, stable);
   }, [map, stable]);
+  useCityFly(map);
   useReportOverrides(map, feed, groups, now);
   useLoneMarkers(map, feed, groups, now);
 

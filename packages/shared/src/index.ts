@@ -7,6 +7,8 @@ export * from "./kyiv.ts";
 export * from "./status.ts";
 export * from "./search.ts";
 export * from "./geo.ts";
+export * from "./cities.ts";
+export * from "./city-for-point.ts";
 export * from "./report-settings.ts";
 export * from "./report-types.ts";
 export * from "./report-rules.ts";

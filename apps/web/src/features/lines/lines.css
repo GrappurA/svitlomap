@@ -21,3 +21,4 @@
 .day-switch button:disabled { opacity: 0.5; }
 .day-hint { margin-top: 8px; }
 .alert-guide { color: inherit; font-weight: 700; }
+.line-city { display: block; font-size: 14px; color: var(--muted); text-align: left; }

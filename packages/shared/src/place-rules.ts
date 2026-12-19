@@ -1,6 +1,7 @@
 // Pure rules for an added place, used by the form and checked again by the Worker.
 import type { Point } from "./geo.ts";
-import { REPORT_RULES, SERVICE_AREAS } from "./report-settings.ts";
+import { SERVICE_AREAS } from "./cities.ts";
+import { REPORT_RULES } from "./report-settings.ts";
 import type { PlaceCategory } from "./types.ts";
 
 export const PLACE_CATEGORIES: readonly PlaceCategory[] =

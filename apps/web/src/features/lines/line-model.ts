@@ -11,6 +11,8 @@ export interface SavedLine {
   point?: { lat: number; lon: number } | null;
   /** The point was picked by hand on the map, so it can be changed. */
   marked?: true;
+  /** The city the address is in. Missing: Lviv (lines saved before several cities). */
+  city?: string;
 }
 
 export const MAX_NAME = 40;
@@ -29,13 +31,14 @@ function readPoint(value: unknown): { lat: number; lon: number } | null {
 /** A line with any unreadable subqueue is dropped: keeping the rest could show power wrongly. */
 function readLine(value: unknown): SavedLine | null {
   if (typeof value !== "object" || value === null) return null;
-  const { id, name, label, subqueues, point: held, marked } = value as Record<string, unknown>;
+  const { id, name, label, subqueues, point: held, marked, city } = value as Record<string, unknown>;
   if (typeof id !== "string" || !id || typeof name !== "string" || !name.trim()) return null;
   if (!Array.isArray(subqueues) || !subqueues.length || !subqueues.every(isSubqueue)) return null;
   const point = readPoint(held);
   return {
     ...(point ? { point } : {}),
     ...(point && marked === true ? { marked } : {}),
+    ...(typeof city === "string" && city ? { city } : {}),
     id,
     name: name.slice(0, MAX_NAME),
     label: typeof label === "string" ? label : "",

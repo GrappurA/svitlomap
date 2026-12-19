@@ -1,6 +1,6 @@
 // A city set's manifest: which file holds what, under hashed names, with sizes for the progress.
 // Asked fresh at every start; null when offline or broken (the saved files are shown then).
-import { cityFolder } from "./current-city.ts";
+import { cityFolder, dataCityOf } from "./current-city.ts";
 
 /** In load order: zones show at the start zoom, coloured buildings next, grey ones last. */
 export const FILE_KEYS = ["zones", "places", "buildings", "streets", "unlisted"] as const;
@@ -34,7 +34,7 @@ export async function fetchManifest(city: string): Promise<CityManifest | null> 
   try {
     const url = `${cityFolder(city)}manifest.json`;
     const response = await fetch(url, { cache: "no-cache", signal: abort.signal });
-    return response.ok ? readManifest(await response.json(), city) : null;
+    return response.ok ? readManifest(await response.json(), dataCityOf(city)) : null;
   } catch {
     return null;
   } finally {

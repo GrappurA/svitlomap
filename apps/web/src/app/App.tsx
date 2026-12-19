@@ -1,6 +1,8 @@
 import type { MapPlace } from "@svitlomap/shared";
 import { useCallback, useState } from "react";
 import { AboutSheet } from "../features/about/AboutSheet.tsx";
+import { chooseCity } from "../features/city/city-actions.ts";
+import { CityLayer } from "../features/city/CityLayer.tsx";
 import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
 import { homePoint } from "../features/lines/line-model.ts";
 import { getLines } from "../features/lines/line-store.ts";
@@ -13,6 +15,7 @@ import { MapView } from "../features/map/MapView.tsx";
 import { NearestSheet } from "../features/places/NearestSheet.tsx";
 import { AddressSearch } from "../features/search/AddressSearch.tsx";
 import { DraftPicker } from "../features/search/DraftPicker.tsx";
+import { severalCities } from "../city-data/test-city.ts";
 import { useAddPlace } from "../state/use-add-place.ts";
 import { useNow } from "../state/use-now.ts";
 import { useReportFeed } from "../state/use-report-feed.ts";
@@ -26,6 +29,7 @@ import { InstallButton } from "./InstallButton.tsx";
 import { startWithInstall, useInstallLink } from "./use-install-link.ts";
 import { startWithLocationHelp, useLocationLink } from "./use-location-link.ts";
 import { LocationHint } from "./LocationHint.tsx";
+import { useCityLink } from "./use-city-link.ts";
 import { useKeyboard } from "./use-keyboard.ts";
 import { startLinesDay, useOpenLinesMessage } from "./use-open-lines.ts";
 import { LocateButton } from "./LocateButton.tsx";
@@ -40,6 +44,7 @@ const NEW_PLACE = { point: null as Point | null, done: false };
 
 export function App() {
   useKeyboard();
+  useCityLink();
   const now = useNow();
   const { answer, groups, hoursDate, updatedAt, tomorrow, offline, today } = useSchedule(now);
   const reports = useReportFeed();
@@ -167,6 +172,7 @@ export function App() {
           pickAddress={(start, onPick) => <DraftPicker start={start} onPick={onPick} />}
           onMark={(line) => { marking.start(line); open("mark"); }}
           onClose={() => { setDraft(null); close(); }}
+          onSwitchCity={(city) => { chooseCity(city); setDraft(null); close(); }}
         />
       )}
       {markingNow && (
@@ -195,6 +201,7 @@ export function App() {
         </div>
       )}
       <LocationHint onOpen={() => open("location")} />
+      {severalCities() && <CityLayer />}
     </main>
   );
 }

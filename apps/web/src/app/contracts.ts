@@ -110,4 +110,6 @@ export interface SavedLinesProps {
   /** The address fields of the search feature, starting from `start`. */
   pickAddress(start: AskedAddress | null, onPick: (draft: LineDraft) => void): ReactNode;
   onClose(): void;
+  /** A tap on the city of a line in another city: open that city. */
+  onSwitchCity(city: string): void;
 }
