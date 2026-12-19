@@ -33,4 +33,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/missed-push-plan.md](docs/missed-push-plan.md): missed change push, tags and logs (live)
 - [docs/next-features-plan.md](docs/next-features-plan.md): round 8 (offline schedule, location, cities, Вінниця, support button)
 - [docs/vinnytsia-compare-plan.md](docs/vinnytsia-compare-plan.md): Вінниця hours comparison job (live since 2026-12-19)
+- [docs/history-rewrite-plan.md](docs/history-rewrite-plan.md): remove the owner's email from git history (draft)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps
