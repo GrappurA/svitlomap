@@ -10,7 +10,7 @@ or "not pushed" are history.
 [next-features-plan.md](next-features-plan.md): six requests (offline schedule, location once,
 several cities, Вінниця + Стрижавка, faster loading, support button). Order 4 → 6 → 1 → 5 → 2 → 3.
 Feature 4 grilled and its plan drafted; feature 6 (monobank jar in «Про застосунок», link later)
-planned. Both approved 2026-12-19. **Built 2026-12-19, committed on `ux-fixes`, not deployed:** see "Result" in the plan. Next: deploy only on the user's go (clean tree); set `SUPPORT_URL` when the jar link arrives; then feature 1.
+planned. Both approved 2026-12-19. **Built 2026-12-19, committed on `ux-fixes`, not deployed:** see "Result" in the plan. Next: deploy only on the user's go (clean tree); `SUPPORT_URL` is set (jar link, 2026-12-19); then feature 1.
 
 ## Missed push, 2026-12-17 (investigated, nothing changed)
 The user got no push when the schedule changed. Live data at 18:24 UTC: LOE cancelled every outage for

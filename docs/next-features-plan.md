@@ -119,5 +119,5 @@ Built as planned, web app only. New: `state/last-hours-store.ts`, `state/hours-f
   support button shown (hidden while `SUPPORT_URL` is empty; tested as a function), a real phone.
 - Known edge: the kept hours hold one day, the newest. If tomorrow's schedule is saved and today's
   has none, hours of days before it are no longer kept.
-- Support link: set `SUPPORT_URL` in `features/about/about-text.ts` when the user sends the jar link,
-  rebuild, deploy on their go.
+- Support link: the user sent the jar link 2026-12-19; `SUPPORT_URL` is now
+  https://send.monobank.ua/jar/APv9NzLv6b, so the button shows in «Про застосунок». Deploy on the user's go.

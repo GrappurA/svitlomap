@@ -35,7 +35,7 @@ export function problemText(problem: Problem): string {
 }
 
 /** Link to the monobank jar. Empty: the support line stays hidden until the link exists. */
-export const SUPPORT_URL = "";
+export const SUPPORT_URL = "https://send.monobank.ua/jar/APv9NzLv6b";
 
 export const SUPPORT_LINE = "Проєкт безкоштовний і без реклами. Якщо він вам допоміг, можна підтримати:";
 export const SUPPORT_BUTTON = "☕ Підтримати на банку";

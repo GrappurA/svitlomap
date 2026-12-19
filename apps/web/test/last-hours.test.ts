@@ -103,9 +103,12 @@ describe("old hours tag", () => {
 });
 
 describe("support link", () => {
+  it("is the monobank jar and shows", () => {
+    expect(SUPPORT_URL).toBe("https://send.monobank.ua/jar/APv9NzLv6b");
+    expect(supportLink()).toBe(SUPPORT_URL);
+  });
   it("is hidden while the address is empty", () => {
-    expect(SUPPORT_URL).toBe("");
-    expect(supportLink()).toBeNull();
+    expect(supportLink("")).toBeNull();
     expect(supportLink("  ")).toBeNull();
   });
   it("shows a web address and nothing else", () => {
