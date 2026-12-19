@@ -233,9 +233,64 @@ Built in its own session (branch `claude/vinnytsia-gh-runner-5e1479`, commit `b8
 - **Not done (each waits for the user's go):** push and fast-forward `main`, the
   token and two secrets, deleting the error rows, the first manual run. `--d1` was never run against the live database.
 
+- **Step 3 done 2026-12-19** (user: «Push and start runner»): `main` fast-forwarded to `ux-fixes`
+  (`d1ce55d`) and force-pushed with lease together with `ux-fixes` (new on GitHub) and `zone-fixes`
+  (history-rewrite plan step 6). Before the push: every branch commit uses the noreply address or
+  Claude's, and no branch holds the old subdomain. The workflow is now on `main`, so scheduled runs start;
+  they fail until the secrets exist. Next: step 4 (user makes the token and two secrets), then step 5.
+- **Step 4 done 2026-12-19:** user made the token (D1 Edit only, no IP filter) and both secrets.
+  Step 5 started: the 2 Worker error rows (403, 08:45 UTC) deleted from the live table; the table is empty.
+  Next: the user starts «Run workflow», then check the log line and the report.
+- **Step 5 result 2026-12-19, 13:28 UTC: svitlo.live answers GitHub's runners with HTTP 403 too.** The
+  run itself works (secrets, D1 HTTP writes, report): 2 rows, both `error` «svitlo.live: HTTP 403».
+  Stopped here as the plan says. The scheduled workflow keeps running every 15 min and only writes
+  error rows (deduplicated into the same rows) until it is disabled. svitlo.live answers only the
+  user's PC so far (likely a block on data-centre addresses). Needs the user's decision: see «Open
+  questions for the user».
+
+## Decision 2026-12-19: Svitlobot only (user: «Svitlobot only»)
+svitlo.live refuses both the Worker and GitHub (403). The comparison is dropped; feature 3 uses
+**Svitlobot as its only hours source**, with no backup. If Svitlobot fails: feature 4 rules (old hours
+up to 3 days with the red banner, then grey) plus a Worker error log.
+
+## Plan: wind down the comparison (approved 2026-12-19, full version incl. step 4; code done, see «Wind-down result»)
+1. **User:** disable the workflow in GitHub now (Actions → Vinnytsia compare → ⋯ → Disable workflow),
+   so the error rows stop before step 3 lands.
+2. **Keep** what feature 3 needs: `packages/shared/src/{hour-slots,svitlobot-parse}.ts`,
+   `apps/worker/src/vinnytsia/svitlobot-client.ts`, `fetch-text.ts`, the Svitlobot fixtures and their tests.
+3. **Remove** comparison-only code and its tests: `.github/workflows/vinnytsia-compare.yml`,
+   `scripts/vinnytsia-compare/`, `scripts/admin/vinnytsia-{compare-report,report-text}.ts`, the
+   `vinnytsia-report` npm script, `packages/shared/src/{svitlolive-parse,hours-compare}.ts`,
+   `apps/worker/src/vinnytsia/{svitlolive-client,compare-job}.ts`, `apps/worker/src/db/vinnytsia-compare.ts`,
+   and the tests `http-d1`, `compare-end-date`, `vinnytsia-compare`, `vinnytsia-report` (the Svitlobot parts
+   of `vinnytsia-hours.test.ts` stay). Exports in `packages/shared/src/index.ts` follow. Also the empty
+   untracked `voe-client.ts`.
+4. **Live table** `vinnytsia_compare`: a migration `0003` drops it (and `schema.sql` follows), applied
+   remote on your go. Its rows are only 403 errors.
+5. Tests, type check, build; commit on `ux-fixes`; push `main` = `ux-fixes` (plain fast-forward, no
+   force) on your go. No Worker deploy needed (the Worker no longer imports the job), but the next
+   deploy carries it anyway.
+6. Docs: «Svitlobot only» into data-sources.md and next-features-plan.md (feature 3 decisions); the
+   round-3 «svitlo.live backup» rule marked as replaced. **You delete the Cloudflare token «Vinn»**
+   (Profile → API Tokens), since nothing uses it after this; the two GitHub secrets can go too.
+
+Done by Claude alone (small, one module area); no subagent.
+
 ## Open questions for the user
 - Deployed on its own (user, 2026-12-19: «Commit and deploy»).
 - PC runner: local file chosen, then replaced by GitHub Actions (user: «not local»; plan approved).
 - svitlo.live blocks the Worker: ask svitlo.live for access, run the comparison from somewhere svitlo.live
   allows (e.g. the user's PC on a schedule), compare Svitlobot against another backup, or drop the
   comparison and the trigger.
+
+## Wind-down result (2026-12-19)
+- Removed: the workflow, `scripts/vinnytsia-compare/`, the two admin report scripts and the `vinnytsia-report`
+  npm script, `svitlolive-parse`, `hours-compare` (and their exports), `svitlolive-client`, `compare-job`,
+  `db/vinnytsia-compare.ts`, tests `http-d1`, `compare-end-date`, `vinnytsia-compare`, `vinnytsia-report`,
+  the svitlo.live parts of `vinnytsia-hours.test.ts`, the svitlo.live fixture, the empty `voe-client.ts`,
+  the PC-runner comment in `wrangler.toml`. Kept: the Svitlobot reader, fixtures and tests.
+- Migration `0003_drop_vinnytsia_compare.sql` (drops the table and its indexes); `schema.sql` no longer
+  has the table. Applied locally. **Remote: waiting for the user's go.**
+- 769 tests pass, type check clean, web build OK. No Worker deploy (the next deploy carries it).
+- **User to do:** disable/delete the workflow in GitHub if not yet; delete the Cloudflare token «Vinn»
+  (Profile → API Tokens); delete GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.

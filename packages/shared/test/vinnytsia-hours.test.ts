@@ -1,9 +1,8 @@
-// Svitlobot and svitlo.live readers and their comparison, against copies saved 2026-12-19.
+// Svitlobot reader and hour slots, against copies saved 2026-12-19.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  compareDay, compareOutages, countMatches, maskOutages, outageMask, parseSvitloLive,
-  parseSvitlobot, slotsOutages, SUBQUEUES, worstMatch,
+  maskOutages, outageMask, parseSvitlobot, slotsOutages, SUBQUEUES,
 } from "../src/index.ts";
 
 const fixture = (name: string) =>
@@ -43,62 +42,5 @@ describe("parseSvitlobot", () => {
     expect(parseSvitlobot(JSON.parse(fixture("svitlobot-1.1.json")), "1.2")).toBeNull();
     expect(parseSvitlobot({ group: "1.1" }, "1.1")).toBeNull();
     expect(parseSvitlobot(null, "1.1")).toBeNull();
-  });
-});
-
-describe("parseSvitloLive", () => {
-  it("reads today's 12 tables and leaves out unpublished tomorrow", () => {
-    const days = parseSvitloLive(fixture("svitlolive-2026-12-19.html"));
-    expect([...days.keys()]).toEqual(["2026-12-19"]);
-    const today = days.get("2026-12-19")!;
-    expect(Object.keys(today)).toEqual(SUBQUEUES);
-    expect(today["1.1"]).toEqual([o("08:00", "10:00"), o("12:00", "16:00"), o("18:00", "22:00")]);
-    expect(SUBQUEUES.every((g) => Array.isArray(today[g]))).toBe(true);
-  });
-
-  it("marks a subqueue with an unknown cell as unknown", () => {
-    const cells = (classes: string[]) => classes.map((c) => `<td class="${c}">x</td>`).join("");
-    const table = (g: string, classes: string[]) => `<table class="graph"><tbody><tr>
-      <td>20.12.2026</td><td>00:00</td></tr><tr><td>Черга ${g}</td>${cells(classes)}</tr></tbody></table>`;
-    const on = new Array(24).fill("on");
-    const days = parseSvitloLive(table("1.1", on) + table("1.2", [...on.slice(1), "noinfo"]));
-    expect(days.get("2026-12-20")!["1.1"]).toEqual([]);
-    expect(days.get("2026-12-20")!["1.2"]).toBeNull();
-    expect(parseSvitloLive("<html>nothing</html>").size).toBe(0);
-  });
-});
-
-describe("compareOutages", () => {
-  it.each([
-    [[o("08:00", "10:00")], [o("08:00", "10:00")], "same"],
-    [[], [], "same"],
-    [[o("08:00", "09:30")], [o("08:00", "10:00")], "rounding"],
-    [[o("08:30", "10:00")], [o("09:00", "10:00")], "rounding"],
-    [[o("08:00", "09:30")], [o("08:00", "09:00")], "rounding"],
-    [[o("08:00", "10:00")], [o("08:00", "11:00")], "differ"],
-    [[], [o("08:00", "10:00")], "differ"],
-    [null, [], "one_missing"],
-    [[], null, "one_missing"],
-    [null, null, "none"],
-  ] as const)("%j vs %j is %s", (main, backup, expected) => {
-    expect(compareOutages(main as never, backup as never)).toBe(expected);
-  });
-
-  it("finds the 19 Dec disagreement in the saved copies", () => {
-    const live = parseSvitloLive(fixture("svitlolive-2026-12-19.html")).get("2026-12-19")!;
-    const bot = Object.fromEntries(SUBQUEUES.map((g) => [g,
-      parseSvitlobot(JSON.parse(fixture(`svitlobot-${g}.json`)), g)!.days.get("2026-12-19")!]));
-    const matches = compareDay(bot as never, live, false);
-    expect(matches["1.1"]).toBe("differ");
-    expect(worstMatch(matches)).toBe("differ");
-  });
-});
-
-describe("compareDay", () => {
-  it("marks every subqueue error when a source failed, and counts", () => {
-    const matches = compareDay(null, null, true);
-    expect(worstMatch(matches)).toBe("error");
-    expect(countMatches(matches)).toBe("error 12");
-    expect(countMatches(compareDay(null, null, false))).toBe("none 12");
   });
 });

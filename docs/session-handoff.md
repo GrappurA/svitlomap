@@ -31,6 +31,13 @@ sits outside it, so a long press near the corner highlights its text.
    (`getSelection()` empty), ⓘ still opens and closes them, links still open.
 3. Tests, type check, build; commit on `ux-fixes`; deploy only on your go.
 
+## Pushed to GitHub, 2026-12-19
+User: «Push and start runner». `main` = `ux-fixes` = `d1ce55d`, force-pushed with lease (also `zone-fixes`);
+the rewritten history (noreply author, no old subdomain) is now on GitHub. The comparison workflow is on
+`main`; its scheduled runs fail until the user adds secrets `CLOUDFLARE_API_TOKEN` (only «Account → D1 →
+Edit») and `CLOUDFLARE_ACCOUNT_ID`. Then: delete the error rows, one manual run, check the report
+(runner steps 4-5 in [vinnytsia-compare-plan.md](vinnytsia-compare-plan.md)). `gh` is not installed. **Secrets added, error rows deleted, first manual run 13:28 UTC: svitlo.live answers GitHub with HTTP 403 too (same as the Worker). Stopped; waiting for the user's decision (disable the workflow; which way to compare or which backup). The workflow still runs every 15 min, writing error rows.** **User chose «Svitlobot only» (no backup, comparison dropped); wind-down plan approved and DONE in code 2026-12-19 (committed on `ux-fixes`, see «Wind-down result» in vinnytsia-compare-plan.md). Waiting for the user's go: remote migration `0003` (drops the table) and plain fast-forward push of `main` + `ux-fixes`. User still to delete token «Vinn» and the two GitHub secrets, and disable the workflow. Feature 3 itself is next (Svitlobot only).**
+
 ## Feature 3 data check, 2026-12-19 (downloads in `data/vinnytsia/`); comparison job LIVE
 VOE address list PDF found and readable; VOE daily hours only behind a Cloudflare bot check, chat bots
 or a login cabinet. See «Вінниця + Стрижавка» in [data-sources.md](data-sources.md). Downloads done (VOE PDF, city register, OSM). The VOE

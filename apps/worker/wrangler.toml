@@ -51,6 +51,4 @@ allowed_sender_addresses = ["reviews@svitlomap.online"]
 enabled = true
 
 [triggers]
-# The Вінниця comparison runs on the user's PC instead (svitlo.live refuses Workers;
-# docs/vinnytsia-compare-plan.md, «PC runner»).
 crons = ["*/10 * * * *"]

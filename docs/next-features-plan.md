@@ -245,6 +245,11 @@ position stays on the phone), CSS (`link-button`, hint card).
   credit line in «Про застосунок»; email svitlo.live to ask; what to show for hour cells when VOE
   uses quarter hours (whole hours only); «Оновлено о» uses our check time for these towns.
 
+## Hours source, feature 3: Svitlobot only (user, 2026-12-19, replaces the svitlo.live backup)
+svitlo.live returns 403 to the Worker and to GitHub's runners, so the comparison job is dropped and
+Svitlobot is the only hours source, with no backup. Wind-down plan in
+[vinnytsia-compare-plan.md](vinnytsia-compare-plan.md).
+
 ## Grill, feature 3: Вінниця + Стрижавка (round 1, user 2026-12-19)
 - Order stays 4 → 6 → 1 → 5 → 2 → 3, but the import (VOE PDF parse, matching, zones) may be built
   ahead of 5 and 2; app changes for the towns wait for them.
@@ -278,7 +283,7 @@ background, plus OpenFreeMap tiles. Saved on the phone after that.
   coordinates (details in data-sources.md). Round 2 asked.
 
 Round 2 (user, 2026-12-19, «yes to all»):
-- Hours: **Svitlobot timetables main**, svitlo.live backup (used only when the main fails or is stale).
+- Hours: **Svitlobot timetables main**, svitlo.live backup (used only when the main fails or is stale). **Backup replaced 2026-12-19: Svitlobot only.**
 - Before launch the Worker logs both every 15 min for a week, with their differences; launch only if
   they mostly agree or we know which is right.
 - Credits in «Про застосунок»: «Світлобот» (svitlobot.in.ua) and vn-progr for hours, svitlo.live as
@@ -292,8 +297,8 @@ Round 2 (user, 2026-12-19, «yes to all»):
 Round 3 (user, 2026-12-19, «yes»):
 - The comparison job (reads Svitlobot and svitlo.live every 15 min, logs differences, nothing in the
   app) may be built early, ahead of 5 and 2; it gets its own short plan and goes live on the user's go.
-- Switch to svitlo.live when Svitlobot's file fails to load, cannot be parsed, or has no hours for today
-  while svitlo.live does; switch back as soon as Svitlobot is fine; log every switch.
+- **Replaced 2026-12-19 (Svitlobot only, no backup; see above):** ~~Switch to svitlo.live when Svitlobot's file fails to load, cannot be parsed, or has no hours for today
+  while svitlo.live does; switch back as soon as Svitlobot is fine; log every switch.~~
 - After launch, when both work but differ, the app shows Svitlobot's hours and only logs the
   difference (no warning to users).
 - Grill frontier empty; waiting for the user to confirm the shared understanding before any plan.

@@ -38,7 +38,7 @@ below means the owner's Gmail address, "the subdomain" the old `svitlomap.<name>
 5. Verify: no branch or commit contains either string (`git grep` and `git log --format` over all
    refs); every tree is otherwise identical to before (compare `git diff` of old vs new tips with
    only the replaced lines); tests and type check pass on `ux-fixes`.
-6. Force-push `main` (fast-forwarded to the rewritten `ux-fixes`), `ux-fixes` and `zone-fixes` with
+6. **Done 2026-12-19 (`d1ce55d`).** Force-push `main` (fast-forwarded to the rewritten `ux-fixes`), `ux-fixes` and `zone-fixes` with
    `--force-with-lease`. Live site unaffected (deploys come from local builds).
 7. Set the repo's `user.email`; update docs (handoff and plan commit ids change: old ids in docs stay
    as history but no longer resolve).

@@ -160,7 +160,14 @@ Downloaded 2026-12-19 (user's go) into `data/vinnytsia/` (gitignored); results b
   own Chrome to see its fields.
 - Not done: Overture places for the box.
 
-### Hours source chosen: svitlo.live (user, 2026-12-19)
+### Hours source: Svitlobot only (user, 2026-12-19; replaces the choice below)
+svitlo.live answers HTTP 403 to the Worker and to GitHub's runners (only the user's PC gets 200), so the
+comparison job was dropped and **Svitlobot timetables are the only hours source for Вінниця, with no
+backup.** If Svitlobot fails: feature 4 rules (old hours up to 3 days with the red banner, then grey)
+plus a Worker error log. Reader kept: `packages/shared/src/{hour-slots,svitlobot-parse}.ts`,
+`apps/worker/src/vinnytsia/{svitlobot-client,fetch-text}.ts`. Details: [vinnytsia-compare-plan.md](vinnytsia-compare-plan.md).
+
+### Hours source chosen: svitlo.live (user, 2026-12-19; SUPERSEDED, see above)
 <https://svitlo.live/vinnitsya>, an unofficial site covering every oblast (ad-funded, Google AdSense).
 - **Readable by scripts:** 200, about 74 KB, plain server-made HTML behind Cloudflare without a bot
   check. robots.txt allows everything. No JSON feed found (`main.js` makes no data calls).
