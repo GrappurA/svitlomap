@@ -220,9 +220,8 @@ position stays on the phone), CSS (`link-button`, hint card).
   3 h old + blocked → old list, «Доступ … заборонено. Як дозволити» → guide (Android picked, pictures);
   `/location` opens the guide and the address goes back to `/`; faked iPhone home-screen app → hint
   card once, closing remembers it, the card opens the guide on iPhone; «Про застосунок» line opens it.
-- Not checked: a real phone; the hint under a real iPhone; the iPhone step names (my guess of the
-  Ukrainian iOS labels: «Параметри» → «Приватність і безпека» → «Служби локації» → «Вебсайти Safari» →
-  «Коли використовується програма»), to fix from the user's screenshots.
-- Waiting on the user: 5 iPhone screenshots in `docs/location-screenshots/` (`iphone-1-settings.png` …
-  `iphone-5-safari-websites.png`); then add them to `scripts/location-guide/pictures.py` and the iPhone
-  steps. Deploy on the user's go.
+- iPhone pictures added 2026-12-19 from the user's 4 screenshots (`IMG_1763`-`IMG_1767.PNG`, iOS in
+  Ukrainian): «Параметри» → «Приватність і безпека» → «Служби локації» (switch on) → «Вебсайти Safari» →
+  «За використання програми», «Точна геопозиція» on. Cuts leave out the user's other apps. Checked
+  in the Browser pane: 5 iPhone steps, all pictures load.
+- Not checked: a real phone; the hint under a real iPhone. Deploy on the user's go.

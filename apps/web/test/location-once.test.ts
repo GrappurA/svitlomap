@@ -71,6 +71,8 @@ describe("location guide", () => {
 
   it("names the iPhone setting that worked and Android's own", () => {
     expect(HELP_GUIDES.ios.steps.map((step) => step.text).join(" ")).toContain("Вебсайти Safari");
+    expect(HELP_GUIDES.ios.steps.at(-1)?.text).toContain("За використання програми");
+    expect([...HELP_GUIDES.ios.steps, ...HELP_GUIDES.android.steps].every((step) => step.picture)).toBe(true);
     expect(HELP_GUIDES.android.steps.map((step) => step.text).join(" ")).toContain("Місцезнаходження");
   });
 

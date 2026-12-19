@@ -5,6 +5,11 @@ import androidChrome from "./pictures/android-chrome.webp";
 import androidLocation from "./pictures/android-location.webp";
 import androidPermissions from "./pictures/android-permissions.webp";
 import androidWhileUsing from "./pictures/android-while-using.webp";
+import iphoneLocationServices from "./pictures/iphone-location-services.webp";
+import iphonePrivacy from "./pictures/iphone-privacy.webp";
+import iphoneSafari from "./pictures/iphone-safari.webp";
+import iphoneSwitch from "./pictures/iphone-switch.webp";
+import iphoneWhileUsing from "./pictures/iphone-while-using.webp";
 
 export type HelpOs = "ios" | "android";
 
@@ -18,10 +23,15 @@ export const HELP_GUIDES: Record<HelpOs, { name: string; steps: HelpStep[]; afte
   ios: {
     name: "iPhone",
     steps: [
-      { text: "Відкрийте «Параметри» й виберіть «Приватність і безпека»." },
-      { text: "Натисніть «Служби локації». Угорі перемикач «Служби локації» має бути увімкнений." },
-      { text: "Прогорніть список униз і виберіть «Вебсайти Safari»." },
-      { text: "Виберіть «Коли використовується програма». «Точна геопозиція» — увімкнено." },
+      { text: "Відкрийте «Параметри» й виберіть «Приватність і безпека».",
+        picture: iphonePrivacy, height: 142 },
+      { text: "Натисніть «Служби локації».", picture: iphoneLocationServices, height: 155 },
+      { text: "Угорі перемикач «Служби локації» має бути увімкнений.",
+        picture: iphoneSwitch, height: 145 },
+      { text: "Прогорніть список униз і виберіть «Вебсайти Safari».",
+        picture: iphoneSafari, height: 147 },
+      { text: "Виберіть «За використання програми». «Точна геопозиція» — увімкнено.",
+        picture: iphoneWhileUsing, height: 516 },
     ],
     after: "Потім відкрийте SvitloMap знову. Якщо телефон спитає ще раз, натисніть «Дозволити».",
   },

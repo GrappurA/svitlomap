@@ -2,7 +2,8 @@
 
 Run from the project root (needs Pillow):  python scripts/location-guide/pictures.py
 Screenshots live in docs/location-screenshots/ (gitignored). Android ones come from the Pixel_10a
-emulator with Settings in Ukrainian; iPhone ones from the user's phone. A picture whose screenshot
+emulator with Settings in Ukrainian; iPhone ones (IMG_*.PNG) from the user's phone, cut so
+no other apps of theirs show. A picture whose screenshot
 is missing is skipped, and the guide then shows that step as text only.
 """
 from pathlib import Path
@@ -16,6 +17,11 @@ RING = "#e5484d"
 
 # name: (screenshot, cut box, ring box), both as left, top, right, bottom in screenshot pixels
 PICTURES = {
+    "iphone-privacy": ("IMG_1763.PNG", (0, 1016, 828, 1200), (40, 1106, 788, 1190)),
+    "iphone-location-services": ("IMG_1764.PNG", (0, 812, 828, 1012), (40, 829, 788, 913)),
+    "iphone-switch": ("IMG_1766.PNG", (0, 212, 828, 400), (628, 222, 762, 306)),
+    "iphone-safari": ("IMG_1766.PNG", (0, 802, 828, 992), (40, 898, 788, 982)),
+    "iphone-while-using": ("IMG_1767.PNG", (0, 232, 828, 900), (40, 498, 788, 582)),
     "android-apps": ("android-1-settings.png", (0, 1010, 1080, 1310), (42, 1053, 1036, 1285)),
     "android-chrome": ("android-2-apps.png", (0, 340, 1080, 830), (42, 430, 1036, 620)),
     "android-permissions": ("android-3-chrome.png", (0, 1180, 1080, 1720), (42, 1349, 1036, 1537)),
