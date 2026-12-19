@@ -1,0 +1,127 @@
+# Вінниця hours comparison job (feature 3 groundwork), drafted 2026-12-19
+
+Status: **approved 2026-12-19 (user: «Approve, stop early»), built 2026-12-19 (steps 1-5), not committed,
+not deployed.** Deploy only on the user's go. See «Result» at the end. Decisions behind it: «Grill, feature 3» in
+[next-features-plan.md](next-features-plan.md); sources in [data-sources.md](data-sources.md).
+
+## Goal
+For one week, read both Вінниця hours sources every 15 minutes and keep a record of where they
+differ, so we know before launch whether Svitlobot (main) and svitlo.live (backup) agree, and which
+one is right when they do not. Nothing changes in the app and nothing is sent to users.
+
+## Sources read
+- **Svitlobot**: `https://raw.githubusercontent.com/Svitlobot-official/timetables/main/vinnytsia/<g>.json`
+  for the 12 subqueues (12 small requests). Use today's and tomorrow's `slots` (0 on, 1 off, 2 off first
+  30 min, 3 off second 30 min, `null` not published) and `source_updated_at`.
+  Each file holds a whole week (`week_start`, `days[]` with `date`), so today and tomorrow are picked by
+  Kyiv date; a date missing from `days` counts as not published. Checked again 2026-12-19: 200,
+  1.7 KB, `source_updated_at` 2026-12-18 19:46.
+- **svitlo.live**: `https://svitlo.live/vinnitsya` (one page, about 74 KB). Read the 24 `td.on/off/
+  noinfo` cells of each «сьогодні» and «завтра» table and the date heading each row.
+- Both with user agent `SvitloMap/1.0 (+https://svitlomap.online)`, 15 s timeout, size cap.
+
+## What is compared
+- Each source becomes the same shape the app already uses: per day, per subqueue, a list of off
+  periods (`ScheduleGroups` from `@svitlomap/shared`), or `null` when not published.
+- Per day and subqueue the result is one of:
+  - `same`: identical periods;
+  - `rounding`: they differ only inside half hours Svitlobot marks as 2 or 3 (svitlo.live has whole
+    hours only);
+  - `differ`: anything else (e.g. 18-19 Dec: Svitlobot no outages, svitlo.live 3 outages);
+  - `one_missing`: one source has the day, the other has `null`;
+  - `error`: a source failed to load or parse (the reason is kept).
+- Days compared: Kyiv today and tomorrow.
+
+## What is stored
+- New D1 table `vinnytsia_compare`: one row per run and day: `checked_at`, `day`, Svitlobot's
+  `source_updated_at`, both sources' periods as compact JSON, the per-subqueue result, and any error.
+  About 2 rows per run, 192 a day, under 1 MB for the week.
+- To keep D1 writes low, a run whose data and result equal the previous row for that day writes nothing
+  (only a heartbeat time is updated in the same table's newest row).
+- Rows older than 21 days are deleted in the hourly cleanup.
+- One console line per run: `vinnytsia compare: today same|rounding|differ …, tomorrow …` (Workers
+  Logs keep 3 days).
+
+## Where it runs
+- A second cron trigger `*/15 * * * *` in `wrangler.toml`; `scheduled()` picks the job by
+  `controller.cron`, so the Lviv run (every 10 min) is untouched and a failure in one never stops the
+  other. At :00 and :30 both triggers fire, as two separate runs.
+- 13 fetches per run, under the free plan's 50 subrequests per run.
+- Free plan CPU (10 ms per run): parsing the 74 KB page with one pass of regular expressions and 12
+  small JSON files should stay well under it; checked with `wrangler dev` timings before deploy
+  ([cron-cpu-plan.md](cron-cpu-plan.md) has the earlier CPU work).
+
+## Files (small modules, logic apart from I/O)
+- `apps/worker/src/vinnytsia/svitlobot-client.ts`: fetch + read the 12 files.
+- `apps/worker/src/vinnytsia/svitlolive-client.ts`: fetch the page.
+- `packages/shared/src/svitlolive-parse.ts`: pure parse of the page into `ScheduleGroups` per day.
+- `packages/shared/src/svitlobot-parse.ts`: pure `slots` → `ScheduleGroups`.
+- `packages/shared/src/hours-compare.ts`: pure comparison and result per subqueue.
+- `apps/worker/src/vinnytsia/compare-job.ts`: the run (fetch both, compare, store, log).
+- `apps/worker/src/db/vinnytsia-compare.ts`: table reads and writes.
+- `apps/worker/migrations/0002_vinnytsia_compare.sql` and the same table in `schema.sql`.
+- `apps/worker/src/index.ts`, `wrangler.toml`, `src/db/cleanup.ts`: the trigger and cleanup.
+- Tests: parsers against saved copies of both sources (the 19 Dec copies show today's disagreement),
+  comparison cases for each result, the job with fake fetchers.
+- `scripts/admin/vinnytsia-compare-report.*`: reads the table (`wrangler d1 execute --remote`) and prints
+  a week summary: share of same / rounding / differ / missing / error per day, and the differing
+  periods.
+
+## Steps
+1. Save today's copies of both sources as test fixtures (`apps/worker/test/fixtures/`).
+2. Pure parsers and comparison in `packages/shared`, with tests.
+3. Clients, job, table, migration, trigger, cleanup in the Worker, with tests.
+4. Report script.
+5. Local run with `wrangler dev --test-scheduled` (hit `/__scheduled?cron=*/15+*+*+*+*`), check rows
+   and CPU time.
+6. Deploy only on the user's go (migration first, then `wrangler deploy` from the clean main folder as
+   in [running.md](running.md)); live check: first rows appear within 15 min.
+7. After 7 days: run the report, write the result into [data-sources.md](data-sources.md) and decide
+   with the user (launch rule from round 2).
+
+## Subagents
+None proposed: the job is small and touches one area. If wanted, the parsers and tests (step 2) suit
+**Sonnet 5.5 (medium)**: well-scoped pure functions with fixtures.
+
+## Not in this job
+The app does not use either source yet; switching rules (round 3) come with feature 3 itself. No
+pushes, no API route, nothing for Lviv changes.
+
+## Stop rule (user, 2026-12-19: stop early)
+Up to 7 days, stopped earlier after **3 Kyiv days in a row that agree**: every subqueue of today ends
+the day `same` or `rounding` (no `differ`, no `error`). The report script says when that holds; then
+the trigger is removed on the user's go.
+
+## Result (built 2026-12-19, steps 1-5)
+- Files as listed above, with these changes from the draft:
+  - Fixtures live in `packages/shared/test/fixtures/vinnytsia/` (12 Svitlobot files and the svitlo.live
+    page, saved 2026-12-19 10:17 Kyiv), next to the parsers that read them.
+  - Old rows are deleted by the job itself (first run of each hour), not in `db/cleanup.ts`, so a missing
+    table can never break the Lviv cleanup.
+  - Extra modules: `packages/shared/src/hour-slots.ts` (outages to and from 48 half-hour slots) and
+    `apps/worker/src/vinnytsia/fetch-text.ts` (one GET with timeout and size cap).
+  - Extra result `none`: neither source has the day (normal for tomorrow before it is published).
+  - The table keeps `checked_at` (first run with this data) and `last_seen_at` (latest run with the
+    same data) instead of a separate heartbeat.
+  - Report: `scripts/admin/vinnytsia-report-text.ts` (pure, tested) and
+    `vinnytsia-compare-report.ts`; `npm run vinnytsia-report [-- --remote]`. It prints each day's last
+    state, hours per result while the day was today, the differing subqueues with both sources'
+    periods, and whether the stop rule is met.
+- Masks were first per minute: about 3 ms per run in Node on this PC (5 ms cold). Switched to half-hour
+  slots (exact for both sources): **0.7 ms per run**, well under the free plan's 10 ms.
+- Tests: 30 new (22 shared, 5 job and migration, 3 report); **749 pass**, type check clean.
+- Local run (`wrangler dev`, local D1 with `0002` applied): `vinnytsia compare: today differ (differ 12)
+  new, tomorrow none (none 12) new`; a second run only moved `last_seen_at`; the Lviv `*/10` trigger
+  still runs the Lviv job.
+- **First finding, 2026-12-19:** Svitlobot says no outages today for all 12 subqueues
+  (`source_updated_at` 2026-12-18 19:46), svitlo.live shows 2-3 outages in each (e.g. 1.1 08-10,
+  12-16, 18-22). VOE's own post said ГПВ apply on 19.12 for the whole oblast, which agrees with
+  svitlo.live, not Svitlobot.
+- **To deploy (user's go):** commit; from `apps/worker`, `npx wrangler d1 migrations apply svitlomap
+  --remote` first (adds only the new table), then deploy from the clean main folder as in
+  [running.md](running.md). Live check: the `vinnytsia compare:` line in Workers Logs and 2 rows
+  within 15 minutes (`npm run vinnytsia-report -- --remote`).
+
+## Open questions for the user
+- Deploy the job on its own once built (feature 1 is already live, so nothing else is waiting), or
+  wait for the next deploy that carries other work?

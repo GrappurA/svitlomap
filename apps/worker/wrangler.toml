@@ -50,4 +50,5 @@ allowed_sender_addresses = ["reviews@svitlomap.online"]
 enabled = true
 
 [triggers]
-crons = ["*/10 * * * *"]
+# Lviv every 10 min (src/cron.ts); the Вінниця comparison every 15 (src/vinnytsia/compare-job.ts).
+crons = ["*/10 * * * *", "*/15 * * * *"]

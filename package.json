@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
     "places": "node scripts/admin/user-places.ts",
     "feedback": "node scripts/admin/feedback.ts",
-    "push-keys": "node scripts/admin/vapid-keys.ts"
+    "push-keys": "node scripts/admin/vapid-keys.ts",
+    "vinnytsia-report": "node scripts/admin/vinnytsia-compare-report.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261210.1",

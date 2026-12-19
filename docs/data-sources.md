@@ -106,3 +106,102 @@ Map data closed to third parties since 2026-12-01: https://svitlobot.in.ua/api
   32 not in LOE's PDF at all (mostly Бойківська). The app needs a manual subqueue choice.
 - Places: 1,921 (1,432 OSM, 489 Overture), 599 with opening hours, 51 junk entries filtered.
   Overture gives no operating status, so closures are unfiltered.
+
+## Вінниця + Стрижавка (Вінницяобленерго, VOE), checked 2026-12-19
+Downloaded 2026-12-19 (user's go) into `data/vinnytsia/` (gitignored); results below under «Downloaded».
+- **Subqueues:** the same 12 as LOE (1.1 to 6.2), so the app's model fits.
+- **Address list (good):** official «ГПВ ВОЕ 2026-2027 (з 1 жовтня 2026 року по 1 квітня 2027 року)» on
+  <https://voe.com.ua/informatsiya-pro-cherhy-hrafika-pohodynnykh-vidklyuchen-hpv-1>, file
+  <https://voe.com.ua/sites/default/files/2026-09/gpv-2026-2027-na-sayt.pdf> (436,332 bytes, last
+  modified 2026-09-28). VOE's news posts tell people to find their address and subqueue in it.
+  Answers scripts (200). Columns and whether Стрижавка is listed: not checked (not downloaded).
+- **Daily hours (the blocker):** VOE's news posts («Введення ГПВ», «Зміни по ГПВ») only announce that
+  outages apply, with a stock picture, no hours. The hours are only on:
+  - `disconnection.voe.com.ua` (search by address/EIC/account): Cloudflare bot check
+    (`Cf-Mitigated: challenge`) for scripts, and the browser pane stayed on the check too. Do not try
+    to get around it.
+  - VOE's Viber (`chats.viber.com/patvoe`) and Telegram bot (`t.me/pat_voe_bot`): not checked.
+  - The customer cabinet `vn.e-svitlo.com.ua`: needs a login.
+  - Aggregator alerts.energy shows per-subqueue hours for the oblast and the Вінниця community; it
+    refused our script (TLS closed). Its source and terms are unknown.
+- **Stale news:** cvd.vn.ua wrote about 2026-12-18 that ГПВ do not apply in Вінниця, while VOE's own
+  post of 2026-12-18 says they apply on 19.12 for the whole oblast. Partial-city emergency outages
+  (ГАВ) also happen («У частині Вінниці запроваджено графіки аварійних відключень»).
+- **voe.com.ua robots.txt** disallows `*/api/`, `/search/` and admin paths, not `/sites/default/files/`
+  or news. No terms of use checked yet.
+- **City address register:** «2.41. Адресний реєстр» of the Вінниця city council
+  (<https://opendata.gov.ua/dataset/b6734ef3-706a-4441-932e-01b77d5d875d>, also on data.gov.ua as XLSX,
+  CC BY per the search listing). Tagged «координати»; columns not checked. Стрижавка: not checked
+  whether it is in the Вінниця community or its own.
+- **Buildings and places:** OSM (Overpass), the same route as Lviv; not fetched yet.
+
+### Downloaded 2026-12-19 (`data/vinnytsia/`)
+- `voe-gpv.pdf` (436,332 bytes) and its text `voe-gpv.txt`. 34 pages of free text, no table: per
+  service area («СО»), «N черга» headings, then lines starting with a subqueue (`1.1`) and a list like
+  «вул. Соборна 1,6-17,15а,19-27». Вінниця city is «СО "ВМЕМ"» (pages 1-6): streets with house
+  ranges, also named sites (schools, «ЖК "Набережний квартал 2"», «Педуніверситет»). Стрижавка is in
+  «СО "ВЦЕМ"» (pages 7-9) by **street name only, no house numbers**, and some of its streets are under
+  two subqueues (e.g. 1.1 and one of 4.x). Far shorter than LOE's 986 pages, so coverage will be lower.
+- `register.xlsx` (851,050 bytes, data as of 2024-01-01) + `register-structure.xlsx`: **no
+  coordinates**, only 6,812 addresses assigned by council decisions (not every house), the Вінниця
+  community only (no Стрижавка). Holds **applicants' names**: never use or publish that column. Little
+  use for placing houses.
+- OSM via Overpass, box 49.185-49.335 N, 28.365-28.595 E (Вінниця relation 361818, Стрижавка relation
+  5257894), queries as for Lviv: `osm-buildings.json` 76,446 outlines (Вінниця box 68,143, 21,965 with
+  street + number, 32%; Стрижавка box 4,681, only 173 addressed); `osm-places.json` 535 places
+  (245 cafes, 157 restaurants, 86 fast food, 25 bars, 22 libraries), 246 with opening hours;
+  `osm-roads.json` 4,278 roads and railways. Overpass gave 502 for big boxes; fetched in 3 parts.
+  Shell tip: pass Cyrillic Overpass queries as a UTF-8 file (`--data-urlencode data@file`).
+- Стрижавка matching would have to go by named road lines near each building, not addresses.
+- `disconnection.voe.com.ua`: the check does not pass in the browser pane, not even by hand (user,
+  2026-12-19). The user counts it as the only trustworthy hours source. A Worker cannot read it while
+  the bot check stands, and we do not get around it, so using it needs VOE's permission or access
+  (e.g. letting our Worker through, or a feed). Open: ask VOE, and/or look at it once in the user's
+  own Chrome to see its fields.
+- Not done: Overture places for the box.
+
+### Hours source chosen: svitlo.live (user, 2026-12-19)
+<https://svitlo.live/vinnitsya>, an unofficial site covering every oblast (ad-funded, Google AdSense).
+- **Readable by scripts:** 200, about 74 KB, plain server-made HTML behind Cloudflare without a bot
+  check. robots.txt allows everything. No JSON feed found (`main.js` makes no data calls).
+- **Shape:** for each of the 12 subqueues, a «Графік на сьогодні» and «Графік на завтра» table
+  (`table.graph`), one row of 24 hour cells, each `td.on`, `td.off` or `td.noinfo` («-», tomorrow not
+  published). The date heads the row (`19.12.2026`). Example 2026-12-19, 1.1 off 08-10, 12-16, 18-22.
+- **Limits:** whole hours only, so VOE changes such as «з 16:15» or a 1 h 45 min extension get
+  rounded in some way we cannot see. No "updated at" time on the page, so feature 4's «Оновлено о»
+  would have to use our own check time. It does not name its source; it says it updates daily and
+  when power companies send new data. One page per town, but VOE's subqueues are oblast-wide, so the
+  Вінниця page should serve Стрижавка too (not confirmed).
+- **Terms:** no terms page (`/terms` 404); the privacy page says nothing on reuse; a contact page
+  with a support email (hidden by Cloudflare's email protection). As with LOE, no terms is not
+  permission: worth asking them by email and crediting svitlo.live in the app.
+- Not checked: how fast it follows VOE changes, whether its hours match VOE's site.
+
+### More hours sources (checked 2026-12-19)
+- **Svitlobot timetables** (<https://github.com/Svitlobot-official/timetables>), licence **CC BY 4.0**
+  (credit «Світлобот», https://svitlobot.in.ua, and say if changed). `vinnytsia/<1.1..6.2>.json`, raw at
+  `raw.githubusercontent.com/Svitlobot-official/timetables/main/vinnytsia/1.1.json`; updated every 10 min
+  on change. Per day 24 `slots` (0 on, 1 off all hour, 2 off first 30 min, 3 off second 30 min; `null`
+  not published) plus `outages` intervals, Kyiv time; `updated_at` and `source_updated_at`. Week
+  Monday-Sunday, `history/` archive. Its Вінниця source is vn-progr (below). Not to be confused with the
+  closed SvitloBot map API.
+- **vn-progr/gpv-voe-vinnytsia** (<https://github.com/vn-progr/gpv-voe-vinnytsia>): a GitHub Action
+  logs into VOE's cabinet (e-svitlo.com.ua) with its author's account and commits
+  `data/Vinnytsiaoblenerho.json` every 3 min (12 groups, today + tomorrow, values yes/no/maybe/first/
+  second, `lastUpdated`). README says MIT; GitHub detects no licence file.
+- **Disagreement, 2026-12-19:** Svitlobot and vn-progr show **no outages on 18 and 19 Dec** for 1.1 (full
+  days of outages 14-17 Dec); svitlo.live shows 1.1 off 08-10, 12-16, 18-22 on the 19th, the same as
+  the national Укренерго list on TSN. VOE's post says ГПВ apply on 19.12; cvd.vn.ua says they do not
+  apply in Вінниця city. Unresolved: which source is right, or whether city and oblast differ.
+- Others seen, not checked: alerts.energy, kolybude.com/vinnytsia, bezsvitla.com.ua,
+  fastiuk/ukraine-energy-monitor (Home Assistant library, `vinnytsia-oe`) and its status repo.
+
+### More address data (checked 2026-12-19)
+- Overture addresses: Ukraine not covered (41 countries, no UA).
+- City geoportal map.vmr.gov.ua (Leaflet, address search); its API folder `gisapi.vmr.gov.ua/OpenData/`
+  answers 403. No documented open address layer found.
+- Council datasets (data.gov.ua org `vinnytska-miska-rada`, 3,525 sets): lists of apartment buildings
+  per management company and ОСББ lists (addresses, no coordinates); zoning plans as SHP. Little gain
+  over OSM, which already has most apartment blocks; the gap is private houses.
+- Стрижавка: no open register; its council site (stryzhavska-rada.gov.ua) posts address decisions.
+- OSM address points (not on outlines): count not done, Overpass gave 502/504 repeatedly.

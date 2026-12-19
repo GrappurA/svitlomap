@@ -156,6 +156,13 @@ Decided so far (user, 2026-12-19; anything the user does not mention counts as a
   guide's).
 - Grill confirmed by the user 2026-12-19 («yes»). Plan below.
 
+## Data check, feature 3: Вінниця + Стрижавка (2026-12-19, read-only)
+Findings in [data-sources.md](data-sources.md) («Вінниця + Стрижавка»). Short: VOE publishes an address
+list by subqueue (PDF, scripts can read it), but the **daily hours** are only behind a Cloudflare bot
+check, in chat bots, or in a login cabinet. Without a readable hours source the towns would show
+buildings with subqueues but no on/off hours. Open: which hours source (user to decide), then the
+downloads (VOE PDF, city register, OSM buildings and places).
+
 ## Plan, feature 1: ask for location less (approved 2026-12-19)
 Web app only: no Worker, database or service worker change. I build it myself, no subagent (small
 files; the tricky part is the one hook, easier to keep in one head). Feature 2 later reuses step 1.
@@ -237,3 +244,68 @@ position stays on the phone), CSS (`link-button`, hint card).
 - Open questions before the plan: how often to read it (suggest every 10-15 min, not LOE's pace);
   credit line in «Про застосунок»; email svitlo.live to ask; what to show for hour cells when VOE
   uses quarter hours (whole hours only); «Оновлено о» uses our check time for these towns.
+
+## Grill, feature 3: Вінниця + Стрижавка (round 1, user 2026-12-19)
+- Order stays 4 → 6 → 1 → 5 → 2 → 3, but the import (VOE PDF parse, matching, zones) may be built
+  ahead of 5 and 2; app changes for the towns wait for them.
+- svitlo.live fails (down, new layout, stale): feature 4 rules (old hours up to 3 days, red banner,
+  then grey) plus a Worker error log, **and a backup hours source** (to find).
+- Read svitlo.live every 15 minutes with a user agent naming SvitloMap.
+- Credit in «Про застосунок» (svitlo.live for hours, VOE for addresses). **No email** to svitlo.live.
+- Hours shown as svitlo.live gives them, with a small note «погодинно, за даними svitlo.live».
+- Стрижавка: each building takes the subqueue of the nearest named street within about 40 m;
+  streets VOE lists under two subqueues count as «кілька черг» (user picks).
+- Вінниця: same pipeline as Lviv (houses, then zones); measure coverage after the first import and
+  decide on launch then.
+- Places (OSM + Overture), reports, saved lines, change and schedule pushes: as in Lviv.
+- User asked for more Вінниця data and sources (addresses, buildings) besides those found.
+
+## Grill, feature 5: faster loading (round 1, user 2026-12-19)
+Facts: only Lviv + Оброшине today. First visit waits for about 2.3 MB compressed (coloured
+buildings 0.9, zones 0.9, JS 0.4, places + streets 0.1), then grey buildings 1.3 MB in the
+background, plus OpenFreeMap tiles. Saved on the phone after that.
+- The problem is the download wait: the first visit on mobile data, and the first open after a
+  deploy or data import. Saved opens and panning: measured, not assumed.
+- Build the per-city file layout now (one set: Lviv with Оброшине); feature 2 adds sets. Paired
+  with size cuts that help today.
+- Split by city, not by distance from the phone. A city's set holds its nearby supported villages.
+- Shrink today's files (coordinate decimals, unused properties, simpler zone outlines), kept only if
+  nothing visibly changes at street zoom; each cut measured.
+- Measure first (Browser pane, slow mobile connection): what arrives when, time to first colour.
+  Numbers go into the plan; only steps the numbers justify stay.
+- Research after round 1 (2026-12-19): backup candidates Svitlobot timetables (CC BY 4.0, half hours,
+  source time) and vn-progr; they disagree with svitlo.live about 18-19 Dec. No new address source with
+  coordinates (details in data-sources.md). Round 2 asked.
+
+Round 2 (user, 2026-12-19, «yes to all»):
+- Hours: **Svitlobot timetables main**, svitlo.live backup (used only when the main fails or is stale).
+- Before launch the Worker logs both every 15 min for a week, with their differences; launch only if
+  they mostly agree or we know which is right.
+- Credits in «Про застосунок»: «Світлобот» (svitlobot.in.ua) and vn-progr for hours, svitlo.live as
+  backup, VOE for addresses.
+- No «погодинно» note; «Оновлено о» uses Svitlobot's `source_updated_at` (VOE's time).
+- Council apartment lists: skipped.
+- (Round 2) After a data update: open with the saved map at once, fetch new files in the
+  background, then switch. While that download runs, show a badge the same size as the
+  «Оновити застосунок» pill with the download progress.
+
+Round 3 (user, 2026-12-19, «yes»):
+- The comparison job (reads Svitlobot and svitlo.live every 15 min, logs differences, nothing in the
+  app) may be built early, ahead of 5 and 2; it gets its own short plan and goes live on the user's go.
+- Switch to svitlo.live when Svitlobot's file fails to load, cannot be parsed, or has no hours for today
+  while svitlo.live does; switch back as soon as Svitlobot is fine; log every switch.
+- After launch, when both work but differ, the app shows Svitlobot's hours and only logs the
+  difference (no warning to users).
+- Grill frontier empty; waiting for the user to confirm the shared understanding before any plan.
+- (Round 2) Draw each layer as soon as its file arrives; no waiting for all of them.
+- (Round 2) One badge for all loading: «Завантажую карту… 40%» on the first visit, «Оновлюю
+  карту… 40%» after an update. Same spot and size as «Оновити застосунок» (under the schedule
+  line, home screen only, hidden under panels), calm grey-blue, not tappable, gone when done.
+- (Round 2) Keep the files of every opened city for offline use.
+- (Round 2) OpenFreeMap background stays as it is unless the numbers point there.
+- (Round 2) Success: before/after numbers per step (time to first colour, MB), no fixed target.
+- Proposed default (to confirm): if a background update fails (offline, error), keep the saved
+  map, hide the badge, try again at the next open.
+- Grill frontier empty after round 2; next: measure, then draft the plan.
+- Shared understanding confirmed by the user (2026-12-19). Comparison job plan drafted:
+  [vinnytsia-compare-plan.md](vinnytsia-compare-plan.md), waiting for approval.

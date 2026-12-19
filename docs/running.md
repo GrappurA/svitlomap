@@ -85,6 +85,11 @@ At deploy, before `wrangler deploy` (the new Worker needs `schedule_sent`), the 
 on the live database: `npx wrangler d1 migrations apply svitlomap --remote`. It writes about two
 rows per stored alert.
 
+`0002_vinnytsia_compare.sql` adds only the table `vinnytsia_compare` of the Вінниця comparison job
+([vinnytsia-compare-plan.md](vinnytsia-compare-plan.md)). Apply it `--remote` before the first deploy
+that has the `*/15` trigger. Run the job locally with `/__scheduled?cron=*/15+*+*+*+*`, then read the
+summary: `npm run vinnytsia-report` (add `-- --remote` for the live database).
+
 ## Run the Worker
 The Worker serves the built web app, so build it first (and again after an import):
 

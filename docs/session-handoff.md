@@ -10,7 +10,26 @@ or "not pushed" are history.
 [next-features-plan.md](next-features-plan.md): six requests (offline schedule, location once,
 several cities, Вінниця + Стрижавка, faster loading, support button). Order 4 → 6 → 1 → 5 → 2 → 3.
 Feature 4 grilled and its plan drafted; feature 6 (monobank jar in «Про застосунок», link later)
-planned. Both approved 2026-12-19. **Built 2026-12-19 and LIVE as Worker version `d5fd7176-2f04-4ce9-9bc5-7e96d99182b2` (commit `726fdf9`, deployed from the clean main folder with `data/out`; rollback: `npx wrangler rollback 5927bec2` in `apps/worker`). Live checks: index.html, sw.js, main JS, zones and places match the build; `/api/schedule` answers; the bundle holds the jar link. Not checked live: the offline case with `/api/schedule` blocked, a real phone. Not pushed. Details:** see "Result" in the plan. Next: `SUPPORT_URL` is set (jar link, 2026-12-19). **Feature 1 (ask for location less) LIVE 2026-12-19 as Worker version `96017e00-4cb4-4159-b69f-fd75c0625a2e`** (commit `161f555`; rollback `npx wrangler rollback d5fd7176-2f04-4ce9-9bc5-7e96d99182b2` in `apps/worker`); see "Result, feature 1" in the plan. Not checked on a real phone. Next in the order: feature 5 (faster loading), then 2 and 3.
+planned. Both approved 2026-12-19. **Built 2026-12-19 and LIVE as Worker version `d5fd7176-2f04-4ce9-9bc5-7e96d99182b2` (commit `726fdf9`, deployed from the clean main folder with `data/out`; rollback: `npx wrangler rollback 5927bec2` in `apps/worker`). Live checks: index.html, sw.js, main JS, zones and places match the build; `/api/schedule` answers; the bundle holds the jar link. Not checked live: the offline case with `/api/schedule` blocked, a real phone. Not pushed. Details:** see "Result" in the plan. Next: `SUPPORT_URL` is set (jar link, 2026-12-19). **Feature 1 (ask for location less) LIVE 2026-12-19 as Worker version `96017e00-4cb4-4159-b69f-fd75c0625a2e`** (commit `161f555`; rollback `npx wrangler rollback d5fd7176-2f04-4ce9-9bc5-7e96d99182b2` in `apps/worker`); see "Result, feature 1" in the plan. Not checked on a real phone. Next in the order: feature 5 (faster loading), then 2 and 3. **Feature 5 grill round 1 done 2026-12-19** (see "Grill, feature 5" in the plan); next: round 2, then measure.
+
+## Feature 3 data check, 2026-12-19 (downloads in `data/vinnytsia/`)
+VOE address list PDF found and readable; VOE daily hours only behind a Cloudflare bot check, chat bots
+or a login cabinet. See «Вінниця + Стрижавка» in [data-sources.md](data-sources.md). Downloads done (VOE PDF, city register, OSM). The VOE
+site does not open in the browser pane; the user wants it as the only hours source, which needs VOE's
+permission. Then the user chose svitlo.live/vinnitsya as the hours source (readable, hourly only, no terms);
+see data-sources.md. Feature 3 grilled (3 rounds, recorded in next-features-plan.md): Svitlobot main, svitlo.live backup,
+a week-long comparison job first. User confirmed. Comparison job plan drafted in [vinnytsia-compare-plan.md](vinnytsia-compare-plan.md).
+**Approved 2026-12-19 («Approve, stop early»: stop after 3 agreeing days in a row) and built the same day,
+not committed, not deployed.** New files: `packages/shared/src/{hour-slots,svitlobot-parse,svitlolive-parse,hours-compare}.ts`,
+`apps/worker/src/vinnytsia/{fetch-text,svitlobot-client,svitlolive-client,compare-job}.ts`,
+`apps/worker/src/db/vinnytsia-compare.ts`, `migrations/0002_vinnytsia_compare.sql`,
+`scripts/admin/vinnytsia-{report-text,compare-report}.ts`, tests and fixtures; changed `index.ts`
+(cron dispatch), `wrangler.toml` (`*/15` trigger), `schema.sql`, `package.json`, `test/shims.d.ts`, running.md.
+749 tests pass, type check clean, local run works (0.7 ms CPU estimate). First finding: on 19 Dec Svitlobot
+says no outages, svitlo.live shows outages in all 12 subqueues. Next: user's go on deploying it alone
+(open question in the plan), then commit, `migrations apply --remote`, deploy, live check; read the
+report daily (`npm run vinnytsia-report -- --remote`). Still open: «Grill, feature 5» in
+next-features-plan.md holds feature 3's round 2-3 answers; move them on the user's OK.
 
 ## Missed push, 2026-12-17 (investigated, nothing changed)
 The user got no push when the schedule changed. Live data at 18:24 UTC: LOE cancelled every outage for
