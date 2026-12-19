@@ -2,15 +2,16 @@
 import type { MapPlace, ReportFeed } from "@svitlomap/shared";
 import type { Groups, SendReport } from "../../app/contracts.ts";
 import { CATEGORY_NAMES, USER_PLACE_MARK } from "../../app/place-labels.ts";
+import { OldHoursTag } from "../../app/OldHoursTag.tsx";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
 import { placeReason, placeStatusLabel } from "../../app/report-text.ts";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import { routeUrl, stateOf } from "./place-info.ts";
 
 export function PlacePopup(props: {
-  place: MapPlace; groups: Groups; feed: ReportFeed; now: Date; onReport: SendReport;
+  place: MapPlace; groups: Groups; hoursDate?: string | null; feed: ReportFeed; now: Date; onReport: SendReport;
 }) {
-  const { place, groups, feed, now, onReport } = props;
+  const { place, groups, hoursDate, feed, now, onReport } = props;
   const state = stateOf(place, groups, feed, now);
   const reason = placeReason(state, now);
   return (
@@ -25,6 +26,7 @@ export function PlacePopup(props: {
         {placeStatusLabel(state)}
       </div>
       {reason && <div className="place-popup-reason">{reason}</div>}
+      <OldHoursTag date={hoursDate} />
       <div className="place-popup-hours">{place.openingHours ?? "години невідомі"}</div>
       <a
         className="place-popup-route" href={routeUrl(place.lat, place.lon)}

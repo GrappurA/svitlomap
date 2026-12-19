@@ -1,6 +1,7 @@
 import { linePeriods, placeState } from "@svitlomap/shared";
 import { useState } from "react";
 import type { Groups, SendReport } from "../../app/contracts.ts";
+import { OldHoursTag } from "../../app/OldHoursTag.tsx";
 import { DayList } from "../../app/DayList.tsx";
 import type { LinesDay } from "../../app/open-link.ts";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
@@ -11,7 +12,7 @@ import type { SavedLine } from "./line-model.ts";
 import { markButton } from "./mark-house.ts";
 
 export function LineCard(props: {
-  line: SavedLine; groups: Groups; tomorrow: Groups; day: LinesDay; now: Date;
+  line: SavedLine; groups: Groups; hoursDate?: string | null; tomorrow: Groups; day: LinesDay; now: Date;
   onReport: SendReport; onMark(): void; onRemove(): void;
 }) {
   const { line, groups, now, day } = props;
@@ -26,6 +27,7 @@ export function LineCard(props: {
     <li className="line-card">
       <div><strong>{line.name}</strong></div>
       <div className="line-meta">{line.label}</div>
+      {today && <OldHoursTag date={props.hoursDate} />}
       {today && countdown && <div>{countdown.text}</div>}
       {line.subqueues.map((subqueue) => (
         <div key={subqueue}>

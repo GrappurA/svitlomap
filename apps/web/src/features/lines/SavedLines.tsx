@@ -10,7 +10,7 @@ import "./lines.css";
 
 /** The saved addresses; adding one takes the list's place: pick the address, then name it. */
 export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): void }) {
-  const { groups, tomorrow, now, onReport, draft, onDraft, onClose } = props;
+  const { groups, hoursDate, tomorrow, now, onReport, draft, onDraft, onClose } = props;
   // «Завтра» is only shown once it is published, whatever day was asked for.
   const day = tomorrow ? props.day : "today";
   const { lines, failed, add } = useLines();
@@ -55,7 +55,7 @@ export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): v
         <ul className="line-list">
           {lines.map((line) => (
             <LineCard
-              key={line.id} line={line} groups={groups} tomorrow={tomorrow} day={day} now={now}
+              key={line.id} line={line} groups={groups} hoursDate={hoursDate} tomorrow={tomorrow} day={day} now={now}
               onReport={onReport} onMark={() => props.onMark(line)}
               onRemove={() => void removeWithAlert(line.id)}
             />

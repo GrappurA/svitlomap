@@ -22,7 +22,7 @@ import { updateZonePaint } from "./zone-layer.ts";
 const FOCUS_ZOOM = 16;
 
 export function MapView(props: MapViewProps) {
-  const { places, groups, feed, now, onReport, origin, focus, highlight } = props;
+  const { places, groups, hoursDate, feed, now, onReport, origin, focus, highlight } = props;
   const { onClearHighlight, onPickPoint, onPlacePoint, onPickBuilding } = props;
   // Recomputed every tick, but the key only changes when some subqueue changes colour.
   const statuses = subqueueStatuses(groups, now);
@@ -85,14 +85,15 @@ export function MapView(props: MapViewProps) {
       <div ref={containerRef} className="map-view" />
       {building && buildingBody && createPortal(
         <BuildingPopup
-          key={building.id} building={building} groups={groups} feed={feed} now={now}
+          key={building.id} building={building} groups={groups} hoursDate={hoursDate} feed={feed} now={now}
           onReport={onReport} onSearchFrom={searchFrom}
         />,
         buildingBody,
       )}
       {place && placeBody && createPortal(
         <PlacePopup
-          key={place.id} place={place} groups={groups} feed={feed} now={now} onReport={onReport}
+          key={place.id} place={place} groups={groups} hoursDate={hoursDate} feed={feed} now={now}
+          onReport={onReport}
         />,
         placeBody,
       )}

@@ -33,3 +33,15 @@ export function problemText(problem: Problem): string {
   if (problem === "rate_limited") return "Забагато відгуків за добу. Спробуйте завтра.";
   return "Не вдалося надіслати. Спробуйте ще раз.";
 }
+
+/** Link to the monobank jar. Empty: the support line stays hidden until the link exists. */
+export const SUPPORT_URL = "";
+
+export const SUPPORT_LINE = "Проєкт безкоштовний і без реклами. Якщо він вам допоміг, можна підтримати:";
+export const SUPPORT_BUTTON = "☕ Підтримати на банку";
+
+/** The link to show, or null when there is none (or it is not a web address). */
+export function supportLink(url: string = SUPPORT_URL): string | null {
+  const clean = url.trim();
+  return /^https:\/\/\S+$/.test(clean) ? clean : null;
+}

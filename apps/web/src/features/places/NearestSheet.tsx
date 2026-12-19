@@ -1,12 +1,13 @@
 import { useMemo } from "react";
 import type { NearestSheetProps } from "../../app/contracts.ts";
+import { OldHoursTag } from "../../app/OldHoursTag.tsx";
 import { rankNearest } from "./nearest.ts";
 import { PlaceItem } from "./PlaceItem.tsx";
 import { LOCATION_MESSAGES, useLocation } from "./use-location.ts";
 import "./places.css";
 
 export function NearestSheet(props: NearestSheetProps) {
-  const { places, groups, feed, now, origin, onOrigin, onShow, onAddPlace, onClose } = props;
+  const { places, groups, hoursDate, feed, now, origin, onOrigin, onShow, onAddPlace, onClose } = props;
   const { busy, problem, request } = useLocation(origin, onOrigin);
   const nearest = useMemo(
     () => (origin ? rankNearest(places, origin, groups, feed, now) : []),
@@ -23,6 +24,7 @@ export function NearestSheet(props: NearestSheetProps) {
         <button onClick={onClose}>Закрити</button>
       </header>
       <div className="sheet-body">
+        <OldHoursTag date={hoursDate} wide />
         <button className="primary place-locate" onClick={request} disabled={busy}>
           {busy ? "Визначаємо…" : "Моє місцезнаходження"}
         </button>

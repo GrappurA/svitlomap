@@ -1,21 +1,18 @@
-import { isStale, KYIV_ZONE, type ScheduleAnswer } from "@svitlomap/shared";
+import { isStale, type ScheduleAnswer } from "@svitlomap/shared";
+import { barText } from "./schedule-bar-text.ts";
 import type { Groups } from "./contracts.ts";
 
-const time = new Intl.DateTimeFormat("uk-UA", {
-  timeZone: KYIV_ZONE, hour: "2-digit", minute: "2-digit",
-});
-
 export function ScheduleBar(props: {
-  answer: ScheduleAnswer | null; groups: Groups; offline: boolean; now: Date;
+  answer: ScheduleAnswer | null; groups: Groups; hoursDate: string | null; updatedAt: string | null;
+  offline: boolean; today: string; now: Date;
 }) {
-  const { answer, groups, offline, now } = props;
-  const old = groups && isStale(answer?.fetchedAt ?? null, now);
-  const updated = groups && answer?.fetchedAt
-    ? `Оновлено о ${time.format(new Date(answer.fetchedAt))}`
-    : "Графік на сьогодні невідомий";
+  const { answer, groups, hoursDate, updatedAt, offline, today, now } = props;
+  const stale = !!groups && isStale(answer?.fetchedAt ?? null, now);
+  const text = barText({ hasHours: !!groups, hoursDate, updatedAt, offline, stale, today });
   return (
-    <div className="schedule-bar" role="status">
-      {updated} · Джерело: ЛОЕ{offline && " · офлайн"}{old && <strong> · дані можуть бути застарілими</strong>}
+    <div className={`schedule-bar${text.banner ? " old-hours" : ""}`} role="status">
+      {text.banner && <div className="old-hours-banner">{text.banner}</div>}
+      {text.line}{text.warning && <strong> · {text.warning}</strong>}
     </div>
   );
 }

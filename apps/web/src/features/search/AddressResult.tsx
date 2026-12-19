@@ -1,16 +1,17 @@
 import type { AddressAnswer } from "@svitlomap/shared";
+import { OldHoursTag } from "../../app/OldHoursTag.tsx";
 import type { AddressSearchProps } from "../../app/contracts.ts";
 import { placeReason, placeStatusLabel } from "../../app/report-text.ts";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import { addressState } from "./address-status.ts";
 import { addressLabel, answerDraft, answerPoint, outagesText } from "./address-text.ts";
 
-type Props = Pick<AddressSearchProps, "groups" | "feed" | "now" | "onNearby" | "onSave"> & {
+type Props = Pick<AddressSearchProps, "groups" | "hoursDate" | "feed" | "now" | "onNearby" | "onSave"> & {
   answer: AddressAnswer;
 };
 
 /** Status comes from the schedule and reports held by the app, not the answer's outages. */
-export function AddressResult({ answer, groups, feed, now, onNearby, onSave }: Props) {
+export function AddressResult({ answer, groups, hoursDate, feed, now, onNearby, onSave }: Props) {
   const subqueues = answer.subqueues.map((item) => item.subqueue);
   const label = addressLabel(answer.street, answer.house);
   const point = answerPoint(answer);
@@ -24,6 +25,7 @@ export function AddressResult({ answer, groups, feed, now, onNearby, onSave }: P
         <span className="dot" style={{ background: STATUS_COLORS[state.status] }} />
         {placeStatusLabel(state)}
       </p>
+      <OldHoursTag date={hoursDate} />
       {reason && <p className="search-reason">{reason}</p>}
       {subqueues.map((subqueue) => (
         <p key={subqueue}>

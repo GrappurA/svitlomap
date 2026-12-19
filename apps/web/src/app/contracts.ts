@@ -50,6 +50,7 @@ export interface LineDraft {
 export interface MapViewProps {
   places: MapPlace[];
   groups: Groups;
+  hoursDate?: string | null;       // set when `groups` are the hours of an earlier day
   feed: ReportFeed;                // everyone's reports; the same object until it changes
   now: Date;
   onReport: SendReport;            // report buttons in the building and place popups
@@ -67,6 +68,7 @@ export interface MapViewProps {
 export interface NearestSheetProps {
   places: MapPlace[];
   groups: Groups;
+  hoursDate?: string | null;
   now: Date;
   feed: ReportFeed;
   origin: Point | null;
@@ -86,6 +88,7 @@ export interface AddPlaceSheetProps {
 
 export interface AddressSearchProps {
   groups: Groups;
+  hoursDate?: string | null;
   now: Date;
   feed: ReportFeed;
   onNearby(point: Point | null, answer: AddressAnswer): void;  // null: no coordinates
@@ -95,6 +98,7 @@ export interface AddressSearchProps {
 
 export interface SavedLinesProps {
   groups: Groups;
+  hoursDate?: string | null;
   tomorrow: Groups;                // null until LOE has published tomorrow
   day: "today" | "tomorrow";
   onDay(day: "today" | "tomorrow"): void;

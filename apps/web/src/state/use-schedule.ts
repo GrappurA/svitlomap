@@ -1,5 +1,7 @@
 import { kyivDate, type ScheduleAnswer } from "@svitlomap/shared";
 import { useEffect, useMemo, useState } from "react";
+import { hoursForToday } from "./hours-for-today.ts";
+import { type LastHours, rememberHours } from "./last-hours-store.ts";
 import type { Groups } from "../app/contracts.ts";
 import { refreshWhileShown } from "./refresh-while-shown.ts";
 import { mergeAnswer, rollToDate, tomorrowGroups } from "./schedule-roll.ts";
@@ -9,6 +11,7 @@ const REFRESH_MS = 5 * 60 * 1000;
 
 export function useSchedule(now: Date) {
   const [stored, setStored] = useState<ScheduleAnswer | null>(readSchedule);
+  const [last, setLast] = useState<LastHours | null>(() => rememberHours(readSchedule()));
   const [offline, setOffline] = useState(false);
   const date = kyivDate(now);
 
@@ -24,6 +27,7 @@ export function useSchedule(now: Date) {
         const keep = mergeAnswer(readSchedule(), next);
         writeSchedule(keep);
         setStored(keep);
+        setLast(rememberHours(keep));
       } catch {
         if (!cancelled) setOffline(true);
       }
@@ -37,7 +41,8 @@ export function useSchedule(now: Date) {
 
   // At midnight the stored tomorrow becomes today, even before the next fetch.
   const answer = useMemo(() => rollToDate(stored, date), [stored, date]);
-  const groups: Groups = answer?.date === date ? answer.groups : null;
+  const { groups, hoursDate, updatedAt } = useMemo(
+    () => hoursForToday(answer, last, date), [answer, last, date]);
   const tomorrow: Groups = useMemo(() => tomorrowGroups(stored, date), [stored, date]);
-  return { answer, groups, tomorrow, offline };
+  return { answer, groups, hoursDate, updatedAt, tomorrow, offline, today: date };
 }

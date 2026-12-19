@@ -37,7 +37,7 @@ const NEW_PLACE = { point: null as Point | null, done: false };
 export function App() {
   useKeyboard();
   const now = useNow();
-  const { answer, groups, tomorrow, offline } = useSchedule(now);
+  const { answer, groups, hoursDate, updatedAt, tomorrow, offline, today } = useSchedule(now);
   const reports = useReportFeed();
   const places = usePlaces(reports.feed.places);
   const sendReport = useSendReport(reports.refresh);
@@ -113,12 +113,16 @@ export function App() {
   return (
     <main className="app">
       <HomeTop onSearch={() => open("search")} onSaved={openLines}>
-        <ScheduleBar answer={answer} groups={groups} offline={offline} now={now} />
+        <ScheduleBar
+          answer={answer} groups={groups} hoursDate={hoursDate} updatedAt={updatedAt}
+          offline={offline} today={today} now={now}
+        />
         {panel === "none" && <UpdateButton />}
         {panel === "none" && <InstallButton onOpen={() => open("install")} />}
       </HomeTop>
       <MapView
-        places={places} groups={groups} feed={reports.feed} now={now} onReport={sendReport}
+        places={places} groups={groups} hoursDate={hoursDate} feed={reports.feed} now={now}
+        onReport={sendReport}
         origin={origin} focus={focus}
         highlight={adding ? newPlace.point : markingNow ? marking.mark.point : highlight}
         onClearHighlight={() => setHighlight(null)} onPickPoint={setOrigin}
@@ -127,7 +131,8 @@ export function App() {
       />
       {panel === "nearby" && (
         <NearestSheet
-          places={places} groups={groups} now={now} feed={reports.feed} origin={origin}
+          places={places} groups={groups} hoursDate={hoursDate} now={now} feed={reports.feed}
+          origin={origin}
           onOrigin={moveOrigin} onShow={showPlace} onClose={close}
           onAddPlace={() => { setNewPlace(NEW_PLACE); open("add"); }}
         />
@@ -140,7 +145,7 @@ export function App() {
       )}
       {panel === "search" && (
         <AddressSearch
-          groups={groups} now={now} feed={reports.feed} onClose={close}
+          groups={groups} hoursDate={hoursDate} now={now} feed={reports.feed} onClose={close}
           onNearby={(point) => {
             if (point) moveOrigin(point);
             setPanel(point ? "nearby" : "none");
@@ -150,7 +155,7 @@ export function App() {
       )}
       {panel === "lines" && (
         <SavedLines
-          key={linesRun} groups={groups} tomorrow={tomorrow} day={linesDay} onDay={setLinesDay}
+          key={linesRun} groups={groups} hoursDate={hoursDate} tomorrow={tomorrow} day={linesDay} onDay={setLinesDay}
           now={now} onReport={sendReport} draft={draft} onDraft={setDraft}
           pickAddress={(start, onPick) => <DraftPicker start={start} onPick={onPick} />}
           onMark={(line) => { marking.start(line); open("mark"); }}

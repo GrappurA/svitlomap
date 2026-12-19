@@ -3,6 +3,7 @@ import type { ReportFeed } from "@svitlomap/shared";
 import { useMemo } from "react";
 import type { Groups, Point, SendReport } from "../../app/contracts.ts";
 import { DayList } from "../../app/DayList.tsx";
+import { OldHoursTag } from "../../app/OldHoursTag.tsx";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import { buildingRows } from "./building-status.ts";
@@ -11,6 +12,7 @@ import { type TappedBuilding, buildingTarget } from "./building-target.ts";
 export interface BuildingPopupProps {
   building: TappedBuilding;
   groups: Groups;
+  hoursDate?: string | null;
   feed: ReportFeed;
   now: Date;
   onReport: SendReport;
@@ -22,12 +24,13 @@ export const UNKNOWN_RULE =
   "повідомлять те саме.";
 
 export function BuildingPopup(props: BuildingPopupProps) {
-  const { building, groups, feed, now, onReport, onSearchFrom } = props;
+  const { building, groups, hoursDate, feed, now, onReport, onSearchFrom } = props;
   const rows = useMemo(() => buildingRows(building, groups, feed, now), [building, groups, feed, now]);
 
   return (
     <div className="place-popup building-popup">
       <strong className="place-popup-name">Будинок</strong>
+      <OldHoursTag date={hoursDate} />
       {rows.map((row) => {
         const outages = row.subqueue ? groups?.[row.subqueue] ?? null : null;
         // The list says the same as a schedule status, so the status line is for the rest.
