@@ -9,7 +9,7 @@ import type { Fetcher } from "../schedule/loe-client.ts";
 import { fetchSvitlobot } from "./svitlobot-client.ts";
 import { fetchSvitloLive } from "./svitlolive-client.ts";
 
-const COMPARE_EVERY_MIN = 15; // scripts/vinnytsia-compare/schedule.ps1
+const COMPARE_EVERY_MIN = 15; // .github/workflows/vinnytsia-compare.yml
 
 const nextDay = (day: string) =>
   new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);

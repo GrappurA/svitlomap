@@ -1,0 +1,28 @@
+# Вінниця hours comparison every 15 minutes (docs/vinnytsia-compare-plan.md, «GitHub Actions runner»).
+# svitlo.live refuses Cloudflare Workers, so the job runs here and writes to the live D1 over its HTTP API.
+name: vinnytsia-compare
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vinnytsia-compare
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --omit=dev
+      - run: node scripts/vinnytsia-compare/run.ts --d1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COMPARE_UNTIL: "2026-12-26"

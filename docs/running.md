@@ -92,9 +92,10 @@ summary: `npm run vinnytsia-report` (add `-- --remote` for the live database).
 
 The comparison itself runs on the user's PC (svitlo.live refuses Workers): one run is
 `node scripts/vinnytsia-compare/run.ts` (stores into `data/vinnytsia/compare.sqlite`, log
-`compare.log`); the Windows task is made by
-`powershell -ExecutionPolicy Bypass -File scripts\vinnytsia-compare\schedule.ps1` (`-Remove` deletes it);
-the summary is `npm run vinnytsia-report -- --pc`.
+`compare.log`); on a schedule it runs from GitHub Actions
+(`.github/workflows/vinnytsia-compare.yml`, `run.ts --d1`, secrets `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`, ends after `COMPARE_UNTIL`); the summary is `npm run vinnytsia-report -- --pc`
+(local file) or `-- --remote` (live table).
 
 ## Run the Worker
 The Worker serves the built web app, so build it first (and again after an import):

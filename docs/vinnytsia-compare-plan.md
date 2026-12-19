@@ -162,12 +162,30 @@ Node 24 on the user's PC, and svitlo.live answers them there (both sources read,
   stops storing error rows. The job code stays (tests keep covering it; feature 3 will need the
   Svitlobot client). The 2 error rows in the live table stay; they are harmless.
 - **Tests:** the D1 stand-in against the job's existing test cases; the report's `--pc` argument.
-- **Stop rule unchanged:** 3 agreeing days in a row, or 7 days; then `schedule.ps1 -Remove`.
+- **Stop rule unchanged:** 3 agreeing days in a row, or 7 days; then remove the task (replaced by the GitHub Actions runner below; `schedule.ps1` is deleted).
 
 ### Consequence for feature 3 itself
 svitlo.live refuses the Worker, so the round-3 rule «switch to svitlo.live when Svitlobot fails» cannot
 work from the Worker either. That needs a new decision before feature 3 is planned (another backup,
 svitlo.live's permission, or no backup). The comparison still answers which source is right.
+
+## GitHub Actions runner: step 1 built (2026-12-19, not pushed, not deployed)
+Replaces the PC task (the user wanted it not local). The full plan text (facts, storage, secrets, steps 1-6)
+is drafted in the main folder's copy of this file and merges with it; this section records what exists.
+- `scripts/vinnytsia-compare/http-d1.ts`: D1 surface (`prepare/bind/first/all/run`) over
+  `POST /accounts/{id}/d1/database/{db}/query`; rows from `result[0].results`; errors for non-ok HTTP and
+  `success:false`; the token only in the header, never in a message.
+- `run.ts --d1`: token and account id from `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`, database id
+  read from `apps/worker/wrangler.toml` (`d1-config.ts`); prints the result line only; non-zero exit on
+  error. Without `--d1`: the local SQLite file as before. `COMPARE_UNTIL` (`end-date.ts`, last Kyiv day
+  included): later days print «comparison period over» and exit 0 without fetching.
+- `.github/workflows/vinnytsia-compare.yml`: `*/15` + manual run, Node 24, `npm ci --ignore-scripts
+  --omit=dev` (checked in a clean copy: the workspace link `@svitlomap/shared` still resolves),
+  `COMPARE_UNTIL: "2026-12-26"`, 5 min timeout, `contents: read`, one run at a time.
+- `schedule.ps1` deleted. Tests: `http-d1.test.ts`, `compare-end-date.test.ts`, and the job over a fake D1
+  API in `vinnytsia-compare.test.ts` (763 tests pass, type check clean, local run works).
+- **Not done (each waits for the user's go):** deploy without `*/15`, push and fast-forward `main`, the
+  token and two secrets, deleting the error rows, the first manual run. `--d1` was never run against the live database.
 
 ## Open questions for the user
 - Deployed on its own (user, 2026-12-19: «Commit and deploy»).

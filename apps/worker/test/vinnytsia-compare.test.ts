@@ -6,7 +6,9 @@ import migration from "../migrations/0002_vinnytsia_compare.sql?raw";
 import type { Fetcher } from "../src/schedule/loe-client.ts";
 import { runVinnytsiaCompare } from "../src/vinnytsia/compare-job.ts";
 import { sqliteD1 } from "../../../scripts/vinnytsia-compare/sqlite-d1.ts";
+import { httpD1 } from "../../../scripts/vinnytsia-compare/http-d1.ts";
 import { fakeD1 } from "./fake-d1.ts";
+import { fakeD1Api } from "./fake-d1-api.ts";
 
 const fixture = (name: string) => readFileSync(
   new URL(`../../../packages/shared/test/fixtures/vinnytsia/${name}`, import.meta.url), "utf8");
@@ -112,5 +114,26 @@ describe("migration 0002", () => {
       .all().map((c) => [c.name, c.type, c.notnull, c.pk]);
     expect(shape(migrated)).toEqual(shape(fresh));
     expect(() => fresh.exec(migration)).not.toThrow();
+  });
+});
+
+describe("runVinnytsiaCompare over the D1 HTTP API", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("stores the same rows as the direct database, one API call per statement", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const direct = fakeD1();
+    await runVinnytsiaCompare(direct.db, sources().fetcher, NOW);
+
+    const remote = fakeD1();
+    const api = fakeD1Api(remote.sqlite);
+    const db = httpD1({ accountId: "a", databaseId: "d", token: "tok", fetcher: api.fetcher });
+    await runVinnytsiaCompare(db, sources().fetcher, NOW);
+    expect(rows(remote.sqlite)).toEqual(rows(direct.sqlite));
+    expect(api.calls.length).toBeGreaterThan(2);
+
+    // A second run only moves last_seen_at.
+    await runVinnytsiaCompare(db, sources().fetcher, new Date(NOW.getTime() + 900_000));
+    expect(rows(remote.sqlite)).toHaveLength(2);
   });
 });
