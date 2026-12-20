@@ -1,4 +1,4 @@
-import { REPORT_LIMITS, REPORT_RULES, REPORTS_MAX_AGE_S } from "@svitlomap/shared";
+import { inServiceArea, REPORT_LIMITS, REPORT_RULES, REPORTS_MAX_AGE_S } from "@svitlomap/shared";
 import { notifyReturns } from "../alerts/notify.ts";
 import { loadFeedRows } from "../db/reports.ts";
 import type { Env } from "../env.ts";
@@ -28,6 +28,10 @@ export async function postReport(request: Request, env: Env, now: Date, backgrou
   if (!body.ok) return refuse(body.reason);
   const report = parseReportRequest(body.value);
   if (!report) return refuse("bad_request");
+  // Before any database read: a phone or building outside the cities costs nothing.
+  const outside = !inServiceArea(report.phone)
+    || (report.target.type === "building" && !inServiceArea(report.target));
+  if (outside) return refuse("outside_area");
 
   const keys = await writerKeys(env.DB, request, report.device, now);
   const stored = await acceptReport(env.DB, report, keys, now);

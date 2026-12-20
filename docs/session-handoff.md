@@ -6,6 +6,14 @@ button, UX round 7, review emails, performance, install guide, launch steps 1-4,
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## Audit fixes F1 and F2, 2026-12-20 (BUILT on `claude/audit-fixes-f98b0d`, not deployed, not pushed)
+[audit-fixes-plan.md](audit-fixes-plan.md) (result at the end), findings in [audit-report.md](audit-report.md). Refused
+report tries are now counted (30 an hour per phone, 90 per network, table `rate_tries`), an area check comes before any
+database read, house lookups use the new index `houses_strip`; Lviv emails the owner after 6 failed schedule runs
+(once a Kyiv day, quiet until 06:00 Kyiv when LOE still shows yesterday). Migration `0005_report_limits.sql` must run
+before the Worker, not on an address-import day. **Migration `0006` (drop `houses_position`) is not written and must go
+before the next address import.** Tests: 864 pass, 1 known failure (CC BY credit).
+
 ## Blank page after a deploy, 2026-12-20 (BUILT on `ux-fixes`, not deployed, not pushed)
 [deploy-blank-page-plan.md](deploy-blank-page-plan.md), with result and checks. A missing file now gets a 404 from the Worker
 instead of the start page (`http/app-page.ts`, `not_found_handling = "none"`); the page reloads itself up to twice when its

@@ -39,4 +39,6 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/history-rewrite-plan.md](docs/history-rewrite-plan.md): remove the owner's email from git history (draft)
 - [docs/readme-plan.md](docs/readme-plan.md): GitHub README with pictures (done)
 - [docs/deploy-blank-page-plan.md](docs/deploy-blank-page-plan.md): blank page right after a deploy (built, not deployed)
+- [docs/audit-report.md](docs/audit-report.md): audit of 2026-12-20, findings F1-F8
+- [docs/audit-fixes-plan.md](docs/audit-fixes-plan.md): F1 report tries and F2 Lviv schedule alarm (built, not deployed)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

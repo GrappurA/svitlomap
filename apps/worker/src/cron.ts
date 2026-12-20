@@ -3,6 +3,7 @@ import { deleteOldData } from "./db/cleanup.ts";
 import type { Env } from "./env.ts";
 import type { Fetcher } from "./schedule/loe-client.ts";
 import { updateSchedules } from "./schedule/update.ts";
+import { trackLvivRun } from "./schedule/update-alarm.ts";
 import { updateVinnytsiaHours } from "./vinnytsia/hours-job.ts";
 
 const CRON_EVERY_MIN = 10; // wrangler.toml
@@ -20,12 +21,13 @@ async function runVinnytsia(env: Env, fetcher: Fetcher, now: Date): Promise<void
 
 /**
  * Every 10 minutes: the schedule, then schedule pushes from it. Old data goes in the first run of
- * each hour (to save CPU), even when the schedule fails. Schedule pushes never throw.
+ * each hour (to save CPU), even when the schedule fails. Schedule pushes never throw, and the
+ * failure alarm never stops them.
  */
 export async function runCron(env: Env, fetcher: Fetcher, now: Date, cron?: string): Promise<void> {
   if (cron === VINNYTSIA_CRON) return runVinnytsia(env, fetcher, now);
   try {
-    await updateSchedules(env.DB, fetcher, now);
+    await trackLvivRun(env, await updateSchedules(env.DB, fetcher, now), now);
     await sendSchedulePushes(env.DB, fetcher, env, now);
   } finally {
     if (now.getUTCMinutes() < CRON_EVERY_MIN) await deleteOldData(env.DB, now);

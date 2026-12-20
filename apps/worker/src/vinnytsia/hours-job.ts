@@ -10,7 +10,8 @@ import { loadSchedule, saveSchedule } from "../db/schedules.ts";
 import type { Env } from "../env.ts";
 import type { Fetcher } from "../schedule/loe-client.ts";
 import { nextDate } from "../schedule/next-date.ts";
-import { afterRun, alarmDue, alarmEmail } from "./hours-alarm.ts";
+import { afterRun, alarmDue } from "../schedule/alarm.ts";
+import { alarmEmail } from "./hours-alarm.ts";
 import { type Etags, readSvitlobot } from "./svitlobot-client.ts";
 
 export const CITY = "vinnytsia";
