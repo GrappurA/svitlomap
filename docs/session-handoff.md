@@ -9,12 +9,16 @@ or "not pushed" are history.
 ## City switch, 2026-12-20 (BUILT on `ux-fixes`, NOT DEPLOYED, not pushed)
 **The live site still has the bug:** switching the city inside the app never loads the new city's map data, so
 the map is uncoloured until the app is opened again (both directions). Fixed here: data loads on every switch
-(`followOpenCity` in `city-data/load-city.ts`), the map jumps instead of flying, «Де я» and «Де зарядитись»
-open the city the phone is in (`features/city/follow-point.ts`). 797 tests pass. Plan, result, timings and what
+(`followOpenCity` in `city-data/load-city.ts`), the flight between cities takes 1.8 s instead of 5-6 s (`features/map/city-flight.ts`; first built as a jump, changed by the user), «Де я» and «Де зарядитись»
+open the city the phone is in (`features/city/follow-point.ts`). 801 tests pass. Plan, result, timings and what
 was not checked: [city-switch-plan.md](city-switch-plan.md).
 - Next, on the user's go: deploy (needs `data/out` with `vinnytsia/`; web only, no migration). Rollback then:
   `npx wrangler rollback 84f4e13d-b841-42aa-82b1-6921e8245aa0` in `apps/worker`.
-- The speed target (1.5 s, saved city) was missed: 1.3-3.0 s. Proposed: hand saved files to the map one by one.
+- Saved city: coloured 2.3-3.2 s after the tap, 0.5-1.3 s after the flight ends. Proposed: hand saved files to
+  the map one by one, zones first.
+- **Not committed, the user's own edits in progress:** `features/about/about-cities.ts` and `about-text.ts`. As of this note
+  they drop the CC BY credits (a test fails; the licences need them) and hold a double comma (type check fails).
+  Deploy from a clean checkout, or after they are finished.
 
 ## Вінниця launch, 2026-12-20 (LIVE)
 **Live as Worker version `84f4e13d-b841-42aa-82b1-6921e8245aa0`, commit `904a4e2`, pushed to GitHub `main` and `ux-fixes` the same day.**

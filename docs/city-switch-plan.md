@@ -27,8 +27,9 @@ remaining downloads would keep running and compete with the new city's.
      Each load has its own token, so a quick Львів → Вінниця → Львів cannot mix files or end the other's
      progress badge.
    - The old city's zones, buildings and places leave the map at once, and an open popup closes.
-2. **Jump, not fly** (`use-city-fly.ts` → `use-city-move.ts`): `jumpTo` the new centre. Moves inside a city
-   still fly.
+2. **Fly in under 2 seconds** (`use-city-fly.ts` → `use-city-move.ts`, `city-flight.ts`). First planned and built
+   as a jump; changed by the user the same day: «flying is nice, just make it faster, so that its not more then
+   2 seconds». A fixed 1.8 s flight; the data starts loading at the tap. Moves inside a city are unchanged.
 3. **«Де я» switches the city**: the point is inside another city → open it, go straight to the point (not
    the centre first), and show the existing message «Відкрито Вінницю» with «Повернути Львів».
    - Outside all cities, or already in the right one: as today.
@@ -46,7 +47,7 @@ remaining downloads would keep running and compete with the new city's.
    - both directions with nothing saved and with both cities saved, switching while the first city loads,
      «Де я» and «Повернути», the chip, the picker, a saved line of the other city;
    - time from the tap to the first colours, saved and not saved, with nothing else running.
-     Target with saved files: under 1.5 s. If it misses, the result is reported before anything more is built.
+     Target with saved files: under 1.5 s (set for the jump; with the flight see «Flight» below). If it misses, the result is reported before anything more is built.
 8. **Commit** on `ux-fixes`, update the handoff. **Deploy only on the user's go.**
 
 ## Not in this plan
@@ -60,7 +61,7 @@ Main session (Opus 5.5), no subagents: the steps share the same city state.
 Steps 1-8 built as planned (steps 4 and 5 included: «Build it»). 797 JS tests (6 new in
 `apps/web/test/city-switch.test.ts`), type check and build pass.
 
-**Speed target missed.** Local Worker, 375 px, this PC, from the tap to the files being in the map (drawing
+**With the jump (replaced, see «Flight»): speed target missed.** Local Worker, 375 px, this PC, from the tap to the files being in the map (drawing
 the colours comes after that, so these are lower bounds):
 
 | Case | Zones in | All in |
@@ -88,3 +89,23 @@ only). Cancelling a download half-way is covered by tests, not seen in the brows
 
 Known: someone in Львів looking at Вінниця is taken back to Львів by «Де зарядитись» when it asks for the
 location. A press and hold on the map picks a point there without asking.
+
+## Flight (2026-12-20, replaces the jump)
+- A fixed `duration`. MapLibre's `maxDuration` is no limit: a longer flight becomes a jump (`camera.ts`).
+- «Де я» switches the city and moves the map to the phone. The second move used to be a flight of its own; now it
+  is skipped when the flight already goes there, or ends when the flight would have (`moveDuring`).
+- Phones set to reduce motion jump, as MapLibre does for every flight.
+
+Measured on the local Worker, 375 px, this PC, both cities saved, page drawing normally (7-21 ms per frame):
+
+| Switch | Flight | Coloured |
+|---|---|---|
+| Picker → Вінниця (2) | 1.83 / 1.81 s | 3.2 / 2.4 s |
+| Picker → Львів (2) | 1.90 / 1.82 s | 2.8 / 2.3 s |
+| «Де я» → Вінниця | 1.81 s | 2.7 s |
+| «Повернути Львів» | 1.82 s | 2.4 s |
+
+One movement per switch each time; the data is asked for about 1 ms after the tap (measured with a 2.0 s flight,
+also for «Де я» → Львів and «Повернути Вінницю»). So the colours come 0.5-1.3 s after the map stops.
+**Careful when timing in the Browser pane:** while it is hidden the page draws one frame a second, and times come
+out up to a second too long. Check the frame rate first. Whether this touched the jump table above is not known.

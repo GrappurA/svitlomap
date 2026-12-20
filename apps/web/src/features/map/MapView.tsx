@@ -17,6 +17,7 @@ import { useMapHold } from "./use-map-hold.ts";
 import { type Selection, useMapTap } from "./use-map-tap.ts";
 import { useCurrentCity } from "../../city-data/use-current-city.ts";
 import { FOCUS_ZOOM } from "./map-zoom.ts";
+import { moveDuring } from "./city-flight.ts";
 import { useCityMove } from "./use-city-move.ts";
 import { useMaplibre } from "./use-maplibre.ts";
 import { useReportOverrides } from "./use-report-overrides.ts";
@@ -36,7 +37,7 @@ export function MapView(props: MapViewProps) {
     updateZonePaint(map, stable);
     updateBuildingPaint(map, stable);
   }, [map, stable]);
-  useCityMove(map);
+  const flight = useCityMove(map);
   useReportOverrides(map, feed, groups, now);
   useLoneMarkers(map, feed, groups, now);
 
@@ -74,9 +75,12 @@ export function MapView(props: MapViewProps) {
   useOriginMarker(map, origin);
   useHighlightMarker(map, highlight);
   useEffect(() => {
-    if (map && focus) {
-      map.flyTo({ center: [focus.lon, focus.lat], zoom: Math.max(map.getZoom(), FOCUS_ZOOM) });
-    }
+    if (!map || !focus) return;
+    const move = moveDuring(flight.current, focus, performance.now());
+    if (!move) return; // the flight to the city already goes there
+    map.flyTo({
+      center: [focus.lon, focus.lat], zoom: Math.max(map.getZoom(), FOCUS_ZOOM), ...move,
+    });
   }, [map, focus]);
 
   const searchFrom = (point: Point) => {

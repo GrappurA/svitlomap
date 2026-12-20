@@ -1,6 +1,7 @@
 // Switching the city inside the app: its data loads, the old load stops, «Де я» opens the city
 // the phone is in (docs/city-switch-plan.md).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CITY_FLIGHT_MS, moveDuring } from "../src/features/map/city-flight.ts";
 import { FILE_KEYS } from "../src/city-data/manifest.ts";
 
 const VINNYTSIA = { lat: 49.2331, lon: 28.4682 };
@@ -141,5 +142,27 @@ describe("the phone found in another city", () => {
     expect(app.getCity()).toBe("lviv");
     expect(app.cityToast()).toBeNull();
     expect([LVIV, SEA, VINNYTSIA].map(app.inOpenCity)).toEqual([true, false, false]);
+  });
+});
+
+describe("a move of the map around the flight between cities", () => {
+  const flight = { to: VINNYTSIA, ends: 5000 };
+
+  it("is not repeated when the flight already goes to that point", () => {
+    expect(moveDuring(flight, { ...VINNYTSIA }, 3001)).toBeNull();
+  });
+
+  it("to another point ends when the flight would have", () => {
+    expect(moveDuring(flight, LVIV, 3500)).toEqual({ duration: 1500 });
+    expect(moveDuring({ to: null, ends: 5000 }, LVIV, 3000)).toEqual({ duration: 2000 });
+  });
+
+  it("the flight stays under the 2 seconds the user asked for", () => {
+    expect(CITY_FLIGHT_MS).toBeLessThan(2000);
+  });
+
+  it("is as always without a flight or after it", () => {
+    expect(moveDuring(null, LVIV, 3500)).toEqual({});
+    expect(moveDuring(flight, VINNYTSIA, 5000)).toEqual({});
   });
 });
