@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-async function debugAddress(profile) {
+export async function debugAddress(profile) {
   const file = join(profile, "DevToolsActivePort");
   for (let i = 0; i < 100; i++) {
     const port = existsSync(file) && readFileSync(file, "utf8").split("\n")[0];
@@ -15,7 +15,7 @@ async function debugAddress(profile) {
   throw new Error("The browser did not start");
 }
 
-async function connect(address) {
+export async function connect(address) {
   const tabs = await (await fetch(`${address}/json/list`)).json();
   const socket = new WebSocket(tabs.find((tab) => tab.type === "page").webSocketDebuggerUrl);
   await new Promise((done, fail) => Object.assign(socket, { onopen: done, onerror: fail }));
