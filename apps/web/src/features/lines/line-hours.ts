@@ -6,7 +6,7 @@ import type { CitySchedules } from "../../state/use-city-schedules.ts";
 import { lineCity } from "./line-city.ts";
 import type { SavedLine } from "./line-model.ts";
 
-interface Hours { groups: Groups; hoursDate?: string | null; tomorrow: Groups }
+export interface Hours { groups: Groups; hoursDate?: string | null; tomorrow: Groups }
 
 export function lineHours(line: Pick<SavedLine, "city">, schedules: CitySchedules, open: Hours): Hours {
   const own = schedules[dataCityOf(lineCity(line))];

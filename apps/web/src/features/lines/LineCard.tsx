@@ -13,6 +13,7 @@ import { AlertSwitch, useAlerts } from "./alerts/AlertSwitch.tsx";
 import { cityTag } from "./line-city.ts";
 import type { SavedLine } from "./line-model.ts";
 import { markButton } from "./mark-house.ts";
+import { TOMORROW_NOT_PUBLISHED } from "./tomorrow-ready.ts";
 
 export function LineCard(props: {
   line: SavedLine; groups: Groups; hoursDate?: string | null; tomorrow: Groups; day: LinesDay; now: Date;
@@ -38,7 +39,8 @@ export function LineCard(props: {
       ) : <div className="line-meta">{tag.name}</div>)}
       {today && <OldHoursTag date={props.hoursDate} />}
       {today && countdown && <div>{countdown.text}</div>}
-      {line.subqueues.map((subqueue) => (
+      {!today && !props.tomorrow && <p className="line-meta">{TOMORROW_NOT_PUBLISHED}</p>}
+      {(today || props.tomorrow) && line.subqueues.map((subqueue) => (
         <div key={subqueue}>
           <div className="line-meta">Підчерга {subqueue}</div>
           <DayList
