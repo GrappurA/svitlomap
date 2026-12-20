@@ -6,6 +6,18 @@ button, UX round 7, review emails, performance, install guide, launch steps 1-4,
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## Вінниця launch, 2026-12-20 (plan APPROVED, in progress)
+User: launch Вінниця with the data we have, add addresses later. The ≤25% grey bar is waived (58.7% grey).
+Steps, way back and checks: [vinnytsia-launch-plan.md](vinnytsia-launch-plan.md). Live is still `93958b4e`,
+without migration `0004`.
+
+## GitHub README, 2026-12-20 (DONE)
+[readme-plan.md](readme-plan.md): short Ukrainian README with three screenshots, pushed to GitHub `main` as
+`d434e35` (cut from `32e70ef`) and merged into `ux-fixes`. Feature 3 (`5c81522`) and two docs commits are
+still not pushed. Retake the pictures: `node scripts/readme-pictures/make.mjs` (needs Edge, 05:00-17:00 Kyiv).
+The plan file, this note and the CLAUDE.md line are uncommitted. User still to set the repo's description
+and website on GitHub.
+
 ## Round 8 planning, 2026-12-19 (nothing built)
 [next-features-plan.md](next-features-plan.md): six requests (offline schedule, location once,
 several cities, Вінниця + Стрижавка, faster loading, support button). Order 4 → 6 → 1 → 5 → 2 → 3.
@@ -20,6 +32,17 @@ planned. Both approved 2026-12-19. **Built 2026-12-19 and LIVE as Worker version
 fixed, or the user approves it as an exception, before Вінниця is shown to users.
 
 **Feature 3 re-grill done 2026-12-19** (Svitlobot only): half-hour cells, no source line, Svitlobot CC BY credit, read every 10 min on its own trigger, owner email after 1 h of failures, no more data hunting, launch only at ≤25% grey. See «Re-grill, feature 3» in [next-features-plan.md](next-features-plan.md). **«Plan, feature 3» approved 2026-12-19, build in progress** (import by an Opus subagent, D1/Worker/web in the main session). **BUILT 2026-12-19 (steps 1-12), committed on `ux-fixes` as `5c81522`, not deployed, Вінниця hidden.** See «Result, feature 3 import», «Result, feature 3» and the parity table at the end of [next-features-plan.md](next-features-plan.md). 791 JS + 137 Python tests pass. **Launch bar NOT met: 58.7% of Вінниця's addressed buildings are grey (bar ≤25%)**: VOE's PDF misses whole private-house districts. Next decisions for the user: (1) deploy the hidden build (remote migration `0004` first, then the two Вінниця seeds `--remote`, then deploy; running.md), (2) how to cut the grey share (more address data, looser whole-street rule = 50.4%, or launch anyway as an exception), (3) page title «у Львові» at launch. **Data search done 2026-12-19** («More address data for the grey share» in [data-sources.md](data-sources.md)): no new source; the VOE lookup is behind Cloudflare, the old PDF is the same list, zone fill only reaches 52.7%. Options for the user: ask VOE, crowd-shared підчерга, or launch with a named exception. Local DB has 0004 + Вінниця seeds. (13 steps: VOE PDF import, Стрижавка by nearest road, zones/places per city, a `city` column in D1 via migration `0004`, Svitlobot job on its own cron, failure email, API and web by city, parity check; 3 open questions in the plan).
+
+**Control sample built 2026-12-20, uncommitted:** 50 Вінниця houses with a known підчерга, for checking a new
+source: `data/vinnytsia/control-addresses.csv` and `control-expected.csv` (gitignored), made by
+`scripts/import/vinnytsia/{control,export_control}.py`, tests in `test_control.py`. 140 Python tests pass.
+Not yet used: there is still no source to check.
+
+**Address data spec drafted 2026-12-19, rest not built:** [vinnytsia-address-data-spec.md](vinnytsia-address-data-spec.md)
+(export of grey addresses, answers file, merge rules). Fetching from VOE's site is left out (bot check, needs
+VOE's permission). The user does not want to look houses up by hand and expects no answer from VOE. Counted:
+the 154 largest streets missing from the PDF would reach the 25% bar. Still for the user to decide: a formal
+information request to VOE, or launch grey and let residents share their підчерга.
 
 ### Plan: credits text not selectable (built 2026-12-19 as `3ce7093`, LIVE)
 Result: the rule is in `map.css`. Browser pane at 375 px on `wrangler dev`: a double and triple click

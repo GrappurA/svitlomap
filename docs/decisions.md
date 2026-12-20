@@ -73,6 +73,7 @@
 |---|---|
 | Same features | Every city has every feature Lviv has. A difference is a bug to fix before the city is shown to users, unless the user approves it as a named exception (written here) |
 | Parity check | When a city's work finishes, compare it with Lviv feature by feature; the list is «Parity check» in [next-features-plan.md](next-features-plan.md) |
+| Вінниця exception | Launch with 58.7% of addressed buildings grey, above the 25% bar; more addresses are added later (user, 2026-12-20) |
 
 ## Abuse protection for MVP
 Rate limits, expiring reports, no stored location history.
