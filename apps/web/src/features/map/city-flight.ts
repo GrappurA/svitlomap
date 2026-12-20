@@ -5,6 +5,11 @@ import type { Point } from "../../app/contracts.ts";
 /** MapLibre's own speed would take 5-6 s for Львів-Вінниця. Its `maxDuration` would jump instead. */
 export const CITY_FLIGHT_MS = 1800; // under 2 s with what surrounds the flight
 
+/** Soft start and landing, very fast middle: the middle half of the time covers 88% of the way. */
+export function cityFlightEasing(t: number): number {
+  return t < 0.5 ? 4 * t ** 3 : 1 - 4 * (1 - t) ** 3;
+}
+
 export interface CityFlight { to: Point | null; ends: number } // `to` null: the city's centre
 
 /** How to move to `point` now: null when the flight already goes there, else MapLibre options. */

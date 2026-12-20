@@ -7,6 +7,10 @@ It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).**
 or "not pushed" are history.
 
 ## City switch, 2026-12-20 (LIVE, not pushed to GitHub)
+**Built on `ux-fixes` after that, NOT DEPLOYED:** softer start and landing of the flight, faster middle (last section of
+[city-switch-plan.md](city-switch-plan.md)). Open: the user's PC has reduced motion on, so it jumps there instead of
+flying (show it anyway?); the flight freezes 0.4-0.5 s, as before the change.
+
 **Live as Worker version `a4b33298-1055-4c30-9967-7f22d4d3e9c7`, commit `c5e2c5c`.** The bug it fixes: switching the city inside the app never loaded the new city's map data, so
 the map stayed uncoloured until the app was opened again (both directions). Now data loads on every switch
 (`followOpenCity` in `city-data/load-city.ts`), the flight between cities takes 1.8 s instead of 5-6 s (`features/map/city-flight.ts`; first built as a jump, changed by the user), «Де я» and «Де зарядитись»

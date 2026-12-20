@@ -4,7 +4,7 @@ import type { Map as MapLibre } from "maplibre-gl";
 import { type RefObject, useEffect, useRef } from "react";
 import { takeLanding } from "../../city-data/current-city.ts";
 import { useCurrentCity } from "../../city-data/use-current-city.ts";
-import { CITY_FLIGHT_MS, type CityFlight } from "./city-flight.ts";
+import { CITY_FLIGHT_MS, type CityFlight, cityFlightEasing } from "./city-flight.ts";
 import { cityCenter } from "./map-setup.ts";
 import { FOCUS_ZOOM } from "./map-zoom.ts";
 
@@ -24,6 +24,7 @@ export function useCityMove(map: MapLibre | null): RefObject<CityFlight | null> 
       center: to ? [to.lon, to.lat] : cityCenter(city),
       zoom: to ? FOCUS_ZOOM : CITY_ZOOM,
       duration: CITY_FLIGHT_MS,
+      easing: cityFlightEasing,
     });
   }, [map, city]);
   return flight;

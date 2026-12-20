@@ -1,7 +1,7 @@
 // Switching the city inside the app: its data loads, the old load stops, «Де я» opens the city
 // the phone is in (docs/city-switch-plan.md).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CITY_FLIGHT_MS, moveDuring } from "../src/features/map/city-flight.ts";
+import { CITY_FLIGHT_MS, cityFlightEasing, moveDuring } from "../src/features/map/city-flight.ts";
 import { FILE_KEYS } from "../src/city-data/manifest.ts";
 
 const VINNYTSIA = { lat: 49.2331, lon: 28.4682 };
@@ -159,6 +159,12 @@ describe("a move of the map around the flight between cities", () => {
 
   it("the flight stays under the 2 seconds the user asked for", () => {
     expect(CITY_FLIGHT_MS).toBeLessThan(2000);
+  });
+
+  it("the flight starts and lands softly and is fast in the middle", () => {
+    expect([0, 0.5, 1].map(cityFlightEasing)).toEqual([0, 0.5, 1]);
+    expect(cityFlightEasing(0.25)).toBeLessThan(0.1);
+    expect(cityFlightEasing(0.75)).toBeGreaterThan(0.9);
   });
 
   it("is as always without a flight or after it", () => {

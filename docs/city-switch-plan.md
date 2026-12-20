@@ -111,3 +111,31 @@ also for «Де я» → Львів and «Повернути Вінницю»). 
 out up to a second too long. Check the frame rate first. Whether this touched the jump table above is not known.
 
 **Live** as Worker version `a4b33298-1055-4c30-9967-7f22d4d3e9c7` (commit `c5e2c5c`); checks and rollback in [session-handoff.md](session-handoff.md).
+
+## Plan: soft start and landing, very fast middle (2026-12-20, approved and BUILT, not deployed)
+User: «add that flying around, but make it fast, transition in/out is slower, while the flight is very fast».
+
+Now: 1.8 s with MapLibre's default easing, which leaves abruptly (about 40% of the path in the first quarter of
+the time) and only slows down at the end.
+1. `city-flight.ts`: a pure `cityFlightEasing` (cubic ease-in-out). First quarter of the time: 6% of the path;
+   middle half: 88%; last quarter: 6%. Top speed is 3 times the average.
+2. `use-city-move.ts`: pass it as `easing` to the city `flyTo`. The total stays 1.8 s (the user's limit is 2 s).
+3. Unchanged: moves inside a city; a move that redirects a flight under way (a soft start there would look like a
+   stop); reduced motion still jumps; data still loads at the tap.
+4. Tests: starts at 0, ends at 1, slow ends, fast middle. Then all JS tests, type check, build.
+5. Browser pane at 375 px: both directions and «Де я», checking the total time and the speed curve.
+6. Commit on `ux-fixes`, update the handoff. Deploy only on the user's go.
+
+If it still feels too even: quintic easing (middle half 97%), same place, one line.
+Built by the main session (Opus 5.5), no subagents.
+
+**Result.** 801 tests pass, 1 fails on purpose (the CC BY credit); type check and build pass. Browser pane, 375 px,
+local Worker, both cities saved, 7 ms per frame when still:
+- One flight per switch, ending at the right place: the picker both ways and «Де я» (faked location). 1.8-2.0 s.
+- **Reduced motion is on for this PC** (Windows animations are off), so the app jumps here and shows no flight, as
+  MapLibre does by default. The flights were measured with that bypassed in the page only (`essential: true`).
+  Open: should the flight between cities show anyway? One line in `use-city-move.ts`.
+- **The flight freezes for 0.4-0.5 s** about 0.4-0.8 s in, and for about 0.3 s a second time. The old easing has the
+  same freezes (4 runs each). Likely cause, not proven: the new city's saved files being put on the map during the
+  flight. The fast middle falls partly into the freeze, so it is seen as a skip.
+- Not checked: a real phone, how it looks by eye.
