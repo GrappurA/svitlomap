@@ -6,6 +6,7 @@ import { postPlace } from "../routes/places.ts";
 import { getReports, postReport } from "../routes/reports.ts";
 import { getSchedule } from "../routes/schedule.ts";
 import { getHouses } from "../routes/houses.ts";
+import { serveAppPage } from "./app-page.ts";
 import type { Background } from "./background.ts";
 import { serveDataFile } from "./data-files.ts";
 import { cachedAnswer, cacheKey, forget, keep } from "./edge-cache.ts";
@@ -50,7 +51,7 @@ export async function handleRequest(
   const url = new URL(request.url);
   if (url.pathname.startsWith("/data/")) return serveDataFile(request, env.ASSETS);
   const route = ROUTES.get(url.pathname);
-  if (!route) return error(404, "not found");
+  if (!route) return serveAppPage(request, env.ASSETS);
   try {
     // Only the path is ever logged: query strings and bodies may hold positions.
     if (request.method === "GET" && route.GET) {

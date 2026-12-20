@@ -14,7 +14,7 @@ function contentType(path: string): string | undefined {
   return TYPES[path.slice(path.lastIndexOf(".") + 1)];
 }
 
-/** A missing asset comes back as the app's index.html (single-page fallback), never as data. */
+/** Never a page in place of data, whatever the assets answer for a missing file. */
 function isFile(response: Response): boolean {
   return response.ok && !(response.headers.get("content-type") ?? "").startsWith("text/html");
 }

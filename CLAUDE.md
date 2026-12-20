@@ -38,4 +38,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/city-switch-plan.md](docs/city-switch-plan.md): city switch loads its data, faster switch, «Де я» changes city (live)
 - [docs/history-rewrite-plan.md](docs/history-rewrite-plan.md): remove the owner's email from git history (draft)
 - [docs/readme-plan.md](docs/readme-plan.md): GitHub README with pictures (done)
+- [docs/deploy-blank-page-plan.md](docs/deploy-blank-page-plan.md): blank page right after a deploy (built, not deployed)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

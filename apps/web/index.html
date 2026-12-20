@@ -10,6 +10,47 @@
         location.replace("https://" + location.host + location.pathname + location.search + location.hash);
       }
     </script>
+    <script id="load-guard">
+      // Right after a deploy this page can be one version behind and ask for files that are gone. Then
+      // it reloads itself, at most twice in a row, and after that shows #load-failed (below).
+      (function () {
+        var KEY = "svitlomap.load-retries";
+        var failed = false;
+
+        function show() {
+          document.getElementById("load-failed").hidden = false;
+        }
+        function retry() {
+          try {
+            var tries = Number(window.sessionStorage.getItem(KEY)) || 0;
+            if (tries >= 2) return false;
+            window.sessionStorage.setItem(KEY, String(tries + 1));
+          } catch (blocked) {
+            return false; // nothing to count in, so a reload could go on forever
+          }
+          setTimeout(function () { location.reload(); }, 2000);
+          return true;
+        }
+        function onError(event) {
+          var file = event.target;
+          var address = file.tagName === "SCRIPT" ? file.src
+            : file.tagName === "LINK" && file.rel === "stylesheet" ? file.href : "";
+          if (failed || !address || address.indexOf(location.origin + "/") !== 0) return;
+          failed = true;
+          if (retry()) return;
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
+          else show();
+        }
+
+        window.addEventListener("error", onError, true); // a missing file's event does not bubble
+        // By now the app's files have loaded and run, or failed. Later errors are not ours to reload for.
+        window.addEventListener("load", function () {
+          window.removeEventListener("error", onError, true);
+          if (failed) return;
+          try { window.sessionStorage.removeItem(KEY); } catch (blocked) { /* nothing was counted */ }
+        });
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#232f63" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
@@ -32,6 +73,13 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Styled here: the app's own styles may be what is missing. -->
+    <div id="load-failed" role="alert" hidden>
+      <div style="position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; background: #f4f0f4; color: #1d2f6f; font: 500 17px/1.4 system-ui, sans-serif; text-align: center">
+        <p style="margin: 0; max-width: 22em">Не вдалося завантажити застосунок. Перевірте інтернет і спробуйте ще раз.</p>
+        <button type="button" onclick="location.reload()" style="min-height: 48px; padding: 8px 20px; border: 0; border-radius: 14px; background: #fac748; color: inherit; font: 700 17px/1.4 system-ui, sans-serif; cursor: pointer">Оновити сторінку</button>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

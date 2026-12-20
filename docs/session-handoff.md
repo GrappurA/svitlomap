@@ -6,6 +6,14 @@ button, UX round 7, review emails, performance, install guide, launch steps 1-4,
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## Blank page after a deploy, 2026-12-20 (BUILT on `ux-fixes`, not deployed, not pushed)
+[deploy-blank-page-plan.md](deploy-blank-page-plan.md), with result and checks. A missing file now gets a 404 from the Worker
+instead of the start page (`http/app-page.ts`, `not_found_handling = "none"`); the page reloads itself up to twice when its
+script or styles are gone, then shows a message with a button (`apps/web/index.html`). 832 tests pass, 1 known failure
+(CC BY credit). **Next:** deploy on the user's go (no migration; rollback to `002f85ba-5959-4ebd-9dc7-fb9c905c9c99`), then check
+live: `/assets/none.js` 404, `/vinnytsia` 200, `sw.js` 200. It protects pages opened from this version on, so the deploy that brings it
+can still show the old fault once.
+
 ## City switch, 2026-12-20 (LIVE, not pushed to GitHub)
 **New city flight, LIVE 2026-12-20 as Worker version `002f85ba-5959-4ebd-9dc7-fb9c905c9c99`, commit `92ffb40`, not pushed:** softer start and landing of the flight, faster middle (last section of
 [city-switch-plan.md](city-switch-plan.md)). The user's PC has reduced motion on, so it jumps there instead of
@@ -17,7 +25,7 @@ Live checks: page, `sw.js`, main JS, picture and both manifests match the build;
 (reduced motion bypassed) is coloured with the picture in every frame. Not checked: a real phone.
 **Seen right after the deploy:** one blank page in a browser without the service worker. It got the old start page,
 whose script is no longer on the server (the answer is `index.html` with status 200). A reload fixed it. Any deploy can
-do this to someone for a short time. Idea, not planned: reload once by itself when the main script fails to load.
+do this to someone for a short time. Fix built, see the next section.
 
 **Live as Worker version `a4b33298-1055-4c30-9967-7f22d4d3e9c7`, commit `c5e2c5c`.** The bug it fixes: switching the city inside the app never loaded the new city's map data, so
 the map stayed uncoloured until the app was opened again (both directions). Now data loads on every switch
