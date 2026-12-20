@@ -4,6 +4,7 @@ import {
   distanceM, type Point, REPORT_LIMITS, REPORT_RULES, type ReportError, type ReportRequest,
 } from "@svitlomap/shared";
 import { countHits, hitStatement } from "../db/rate.ts";
+import { countTry } from "../db/rate-tries.ts";
 import { powerStatement, recentPowerReports, socketStatement } from "../db/reports.ts";
 import { findHousesNear, findPlacePoint } from "../db/targets.ts";
 import type { Keys } from "./keys.ts";
@@ -42,6 +43,11 @@ async function powerSpots(
 export async function acceptReport(
   db: D1Database, request: ReportRequest, keys: Keys, now: Date,
 ): Promise<ReportError | PowerSpot[]> {
+  // Every try is counted, the network first: made-up phone IDs cost nothing once it is over.
+  if (!(await countTry(db, keys.ipHash, REPORT_LIMITS.ipTriesPerHour, now))) return "rate_limited";
+  if (!(await countTry(db, keys.deviceHash, REPORT_LIMITS.deviceTriesPerHour, now))) {
+    return "rate_limited";
+  }
   if (await overHourlyCaps(db, keys, now)) return "rate_limited";
   const at = now.toISOString();
   const { deviceHash } = keys;
