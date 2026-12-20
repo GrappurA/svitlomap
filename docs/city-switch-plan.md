@@ -112,7 +112,7 @@ out up to a second too long. Check the frame rate first. Whether this touched th
 
 **Live** as Worker version `a4b33298-1055-4c30-9967-7f22d4d3e9c7` (commit `c5e2c5c`); checks and rollback in [session-handoff.md](session-handoff.md).
 
-## Plan: soft start and landing, very fast middle (2026-12-20, approved and BUILT, not deployed)
+## Plan: soft start and landing, very fast middle (2026-12-20, approved, built and LIVE)
 User: «add that flying around, but make it fast, transition in/out is slower, while the flight is very fast».
 
 Now: 1.8 s with MapLibre's default easing, which leaves abruptly (about 40% of the path in the first quarter of
@@ -140,7 +140,7 @@ local Worker, both cities saved, 7 ms per frame when still:
   flight. The fast middle falls partly into the freeze, so it is seen as a skip.
 - Not checked: a real phone, how it looks by eye.
 
-## Plan: no freeze, no empty map in flight (2026-12-20, approved and BUILT, not deployed)
+## Plan: no freeze, no empty map in flight (2026-12-20, approved, built and LIVE)
 User: «fix + map is not loaded during flight (fixable or not)».
 
 ### What was found (Browser pane, local Worker, this PC, reduced motion bypassed, flights both ways)
@@ -205,3 +205,5 @@ ends in the right city with its buildings; the jump (reduced motion) holds nothi
 - **«Де я» to another city:** the buildings were drawn 4.2 s after the tap, 2.4 s after landing (one try; not
   timed before this change). The zones do not show at that zoom, so until then there are no colours.
 - Not checked: a real phone, a slow network, how the picture looks in motion, offline.
+
+**Live** as Worker version `002f85ba-5959-4ebd-9dc7-fb9c905c9c99` (commit `92ffb40`); checks and rollback in [session-handoff.md](session-handoff.md).
