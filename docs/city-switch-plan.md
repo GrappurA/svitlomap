@@ -1,4 +1,4 @@
-# City switch plan (approved and BUILT 2026-12-20, not deployed)
+# City switch plan (approved, built and LIVE 2026-12-20)
 
 User, 2026-12-20: «1) Transition between cities faster 2) 'De ya' should auto change city
 3) Vinnytsia had no data at all, not colored».
@@ -109,3 +109,5 @@ One movement per switch each time; the data is asked for about 1 ms after the ta
 also for «Де я» → Львів and «Повернути Вінницю»). So the colours come 0.5-1.3 s after the map stops.
 **Careful when timing in the Browser pane:** while it is hidden the page draws one frame a second, and times come
 out up to a second too long. Check the frame rate first. Whether this touched the jump table above is not known.
+
+**Live** as Worker version `a4b33298-1055-4c30-9967-7f22d4d3e9c7` (commit `c5e2c5c`); checks and rollback in [session-handoff.md](session-handoff.md).

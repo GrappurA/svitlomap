@@ -35,7 +35,7 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/vinnytsia-compare-plan.md](docs/vinnytsia-compare-plan.md): Вінниця hours comparison job (live since 2026-12-19)
 - [docs/vinnytsia-address-data-spec.md](docs/vinnytsia-address-data-spec.md): address → підчерга files, input and output (draft)
 - [docs/vinnytsia-launch-plan.md](docs/vinnytsia-launch-plan.md): show Вінниця to users, addresses later (live)
-- [docs/city-switch-plan.md](docs/city-switch-plan.md): city switch loads its data, faster switch, «Де я» changes city (built, not deployed)
+- [docs/city-switch-plan.md](docs/city-switch-plan.md): city switch loads its data, faster switch, «Де я» changes city (live)
 - [docs/history-rewrite-plan.md](docs/history-rewrite-plan.md): remove the owner's email from git history (draft)
 - [docs/readme-plan.md](docs/readme-plan.md): GitHub README with pictures (done)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

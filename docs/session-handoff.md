@@ -1,26 +1,27 @@
 # Session handoff
 
-**Now live: `84f4e13d`, see "Вінниця launch" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `a4b33298`, see "City switch" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## City switch, 2026-12-20 (BUILT on `ux-fixes`, NOT DEPLOYED, not pushed)
-**The live site still has the bug:** switching the city inside the app never loads the new city's map data, so
-the map is uncoloured until the app is opened again (both directions). Fixed here: data loads on every switch
+## City switch, 2026-12-20 (LIVE, not pushed to GitHub)
+**Live as Worker version `a4b33298-1055-4c30-9967-7f22d4d3e9c7`, commit `c5e2c5c`.** The bug it fixes: switching the city inside the app never loaded the new city's map data, so
+the map stayed uncoloured until the app was opened again (both directions). Now data loads on every switch
 (`followOpenCity` in `city-data/load-city.ts`), the flight between cities takes 1.8 s instead of 5-6 s (`features/map/city-flight.ts`; first built as a jump, changed by the user), «Де я» and «Де зарядитись»
 open the city the phone is in (`features/city/follow-point.ts`). 801 tests pass. Plan, result, timings and what
 was not checked: [city-switch-plan.md](city-switch-plan.md).
-- Next, on the user's go: deploy (needs `data/out` with `vinnytsia/`; web only, no migration). Rollback then:
-  `npx wrangler rollback 84f4e13d-b841-42aa-82b1-6921e8245aa0` in `apps/worker`.
+- Rollback: `npx wrangler rollback 84f4e13d-b841-42aa-82b1-6921e8245aa0` in `apps/worker` (brings the bug back). No migration.
+- Live checks: page, `sw.js`, main JS, CSS and both data manifests match the build; both schedules answer 200; a switch
+  each way in the Browser pane is coloured; the new «Про застосунок» text shows. Not checked: a real phone.
 - Saved city: coloured 2.3-3.2 s after the tap, 0.5-1.3 s after the flight ends. Proposed: hand saved files to
   the map one by one, zones first.
 - **«Про застосунок» texts shortened by the user, committed as written.** They drop the CC BY credits (Світлобот
   with its link, Lviv's address register), the note that the format was changed, and the line that OpenFreeMap sees the
   IP address. **One test fails on purpose** (`city-hours.test.ts`, «credits Svitlobot under CC BY 4.0»): it was not
   loosened, since the licence asks for the credit. Open: the user restores the credit, or decides about the test.
-- The deploy was stopped by the user before anything was built or published.
+  Told about it, the user chose «Deploy as is».
 
 ## Вінниця launch, 2026-12-20 (LIVE)
 **Live as Worker version `84f4e13d-b841-42aa-82b1-6921e8245aa0`, commit `904a4e2`, pushed to GitHub `main` and `ux-fixes` the same day.**
