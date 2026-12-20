@@ -7,14 +7,14 @@ It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).**
 or "not pushed" are history.
 
 ## Вінниця launch, 2026-12-20 (LIVE)
-**Live as Worker version `84f4e13d-b841-42aa-82b1-6921e8245aa0`, commit `904a4e2` on `ux-fixes`, not pushed.**
+**Live as Worker version `84f4e13d-b841-42aa-82b1-6921e8245aa0`, commit `904a4e2`, pushed to GitHub `main` and `ux-fixes` the same day.**
 Both cities are shown to users. Plan, result and what was not checked:
 [vinnytsia-launch-plan.md](vinnytsia-launch-plan.md).
 - **Hide Вінниця again:** `npx wrangler rollback 10174a60-aeb2-417b-ab91-ac2950a93fa6` in `apps/worker` (same code,
   `live: false`). **Never roll back to `93958b4e` or older**: migration `0004` is applied, and those versions
   cannot save schedules.
 - Later deploys need `data/out/vinnytsia/` in the main folder, or the city's map data disappears.
-- Next: try it on a real phone; more Вінниця addresses (58.7% grey); push to GitHub and post only on the
+- Next: try it on a real phone; more Вінниця addresses (58.7% grey); a Threads post only on the
   user's go.
 
 ## GitHub README, 2026-12-20 (DONE)
