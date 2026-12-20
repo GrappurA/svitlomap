@@ -1,4 +1,5 @@
 // Changing the open city and keeping the choice. Every way to switch goes through here.
+import type { Point } from "@svitlomap/shared";
 import { getCity, setCity } from "../../city-data/current-city.ts";
 import { readChoice, writeChoice } from "../../state/city-choice.ts";
 
@@ -12,6 +13,15 @@ export function chooseCity(id: string): void {
 export function autoCity(id: string): void {
   writeChoice({ city: id, by: "auto", locationOk: true });
   setCity(id);
+}
+
+/**
+ * The phone was found in another city (the start-up check, «Де я»). A hand choice stays one, now of
+ * the new city, so starts still do not switch by themselves. `at`: where the map goes.
+ */
+export function foundCity(id: string, at: Point | null): void {
+  writeChoice({ city: id, by: readChoice()?.by ?? "auto", locationOk: true });
+  setCity(id, at);
 }
 
 /** The location request was refused or failed: starts never ask again. */

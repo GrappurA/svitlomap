@@ -28,8 +28,9 @@ export function readManifest(value: unknown, city: string): CityManifest | null 
 
 const TIMEOUT_MS = 10_000; // a stuck network must not keep the saved map from settling
 
-export async function fetchManifest(city: string): Promise<CityManifest | null> {
+export async function fetchManifest(city: string, stop?: AbortSignal): Promise<CityManifest | null> {
   const abort = new AbortController(); // AbortSignal.timeout is missing before iOS 16
+  stop?.addEventListener("abort", () => abort.abort(), { once: true });
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
     const url = `${cityFolder(city)}manifest.json`;

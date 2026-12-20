@@ -28,8 +28,10 @@ export async function readSaved(url: string): Promise<Blob | null> {
  * Downloads `url`, telling `onBytes` how many bytes arrived since the last call. Bytes are
  * counted after decoding, so they add up to the manifest's plain size.
  */
-export async function download(url: string, onBytes: (bytes: number) => void): Promise<Blob> {
-  const response = await fetch(url);
+export async function download(
+  url: string, onBytes: (bytes: number) => void, signal?: AbortSignal,
+): Promise<Blob> {
+  const response = await fetch(url, { signal });
   if (!response.ok || !response.body) throw new Error(`${url}: ${response.status}`);
   const reader = response.body.getReader();
   const parts: Uint8Array[] = [];

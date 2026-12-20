@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { CityToastState } from "./use-city-start.ts";
+import type { CityToastState } from "../../state/city-toast.ts";
 
 const SHOW_MS = 6000;
 

@@ -2,6 +2,8 @@
 // between. Pure expressions only.
 import type { ExpressionSpecification } from "maplibre-gl";
 
+/** A point the map is taken to (an address, a place, the phone) is shown at least this near. */
+export const FOCUS_ZOOM = 16;
 /** Below this zoom only zones show; place dots appear from here. */
 export const FADE_START = 14;
 /** From this zoom only buildings show. */

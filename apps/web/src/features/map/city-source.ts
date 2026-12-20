@@ -8,11 +8,13 @@ import type { FileKey } from "../../city-data/manifest.ts";
 export const EMPTY = () => ({ type: "FeatureCollection" as const, features: [] });
 
 export function feedSource(map: MapLibre, source: string, key: FileKey): void {
-  const stop = onCityFile(key, ({ blob }) => {
+  const stop = onCityFile(key, (file) => {
     // The map may have been removed meanwhile; then it has no sources to fill.
-    const target = blob && map.style ? map.getSource<GeoJSONSource>(source) : undefined;
-    if (!blob || !target) return;
-    const url = URL.createObjectURL(blob);
+    const target = map.style ? map.getSource<GeoJSONSource>(source) : undefined;
+    if (!target) return;
+    if (!file) return void target.setData(EMPTY()); // another city was opened
+    if (!file.blob) return;
+    const url = URL.createObjectURL(file.blob);
     target.setData(url)
       .catch((cause: unknown) => console.warn(source, cause))
       .finally(() => URL.revokeObjectURL(url));

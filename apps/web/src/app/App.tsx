@@ -1,9 +1,11 @@
 import type { MapPlace } from "@svitlomap/shared";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AboutSheet } from "../features/about/AboutSheet.tsx";
 import { chooseCity } from "../features/city/city-actions.ts";
 import { CityLayer } from "../features/city/CityLayer.tsx";
+import { inOpenCity, inOtherCity, openCityAt } from "../features/city/follow-point.ts";
 import { AddPlaceSheet } from "../features/add-place/AddPlaceSheet.tsx";
+import { lineCity } from "../features/lines/line-city.ts";
 import { homePoint } from "../features/lines/line-model.ts";
 import { getLines } from "../features/lines/line-store.ts";
 import { InstallSheet } from "../features/install/InstallSheet.tsx";
@@ -15,6 +17,8 @@ import { MapView } from "../features/map/MapView.tsx";
 import { NearestSheet } from "../features/places/NearestSheet.tsx";
 import { AddressSearch } from "../features/search/AddressSearch.tsx";
 import { DraftPicker } from "../features/search/DraftPicker.tsx";
+import { getCity } from "../city-data/current-city.ts";
+import { useCurrentCity } from "../city-data/use-current-city.ts";
 import { severalCities } from "../city-data/test-city.ts";
 import { useAddPlace } from "../state/use-add-place.ts";
 import { useNow } from "../state/use-now.ts";
@@ -47,6 +51,7 @@ export function App() {
   useKeyboard();
   useCityLink();
   const now = useNow();
+  const city = useCurrentCity();
   const { open: openCity, needed } = useNeededCities();
   const schedules = useCitySchedules(now, needed);
   const { answer, groups, hoursDate, updatedAt, tomorrow, offline, today } = scheduleOf(schedules, openCity);
@@ -86,11 +91,24 @@ export function App() {
     setHighlight(null);
   };
 
+  // The phone's own location: in another city that city opens, so the places around are shown.
+  const located = (point: Point) => {
+    if (inOtherCity(point)) openCityAt(point, true);
+    moveOrigin(point);
+  };
+
+  // A point left from the city before would measure distances from there.
+  useEffect(() => {
+    const keep = (point: Point | null) => (point && inOpenCity(point) ? point : null);
+    setOrigin(keep);
+    setHighlight(keep);
+  }, [city]);
+
   // «Мої місця» also takes the map home, with a ring that stays after the panel closes.
   const openLines = () => {
     open("lines");
     setLinesDay("today");
-    const home = homePoint(getLines());
+    const home = homePoint(getLines().filter((line) => lineCity(line) === getCity()));
     if (!home) return;
     setFocus({ ...home }); // a new object, so it flies there again
     setHighlight(home);
@@ -147,7 +165,8 @@ export function App() {
         <NearestSheet
           places={places} groups={groups} hoursDate={hoursDate} now={now} feed={reports.feed}
           origin={origin}
-          onOrigin={moveOrigin} onShow={showPlace} onClose={close}
+          onOrigin={located} onShow={showPlace} onClose={close}
+          onFollow={(point) => { if (!inOtherCity(point)) moveOrigin(point); }}
           onAddPlace={() => { setNewPlace(NEW_PLACE); open("add"); }}
           onHelp={() => open("location")}
         />
@@ -160,6 +179,7 @@ export function App() {
       )}
       {panel === "search" && (
         <AddressSearch
+          key={city} // a street chosen in one city is not in the other
           groups={groups} hoursDate={hoursDate} now={now} feed={reports.feed} onClose={close}
           onNearby={(point) => {
             if (point) moveOrigin(point);
@@ -172,8 +192,11 @@ export function App() {
         <SavedLines
           key={linesRun} groups={groups} hoursDate={hoursDate} tomorrow={tomorrow} day={linesDay} onDay={setLinesDay}
           now={now} onReport={sendReport} draft={draft} onDraft={setDraft} schedules={schedules}
-          pickAddress={(start, onPick) => <DraftPicker start={start} onPick={onPick} />}
-          onMark={(line) => { marking.start(line); open("mark"); }}
+          pickAddress={(start, onPick) => <DraftPicker key={city} start={start} onPick={onPick} />}
+          onMark={(line) => {
+            if (lineCity(line) !== getCity()) chooseCity(lineCity(line)); // its houses must be on the map
+            marking.start(line); open("mark");
+          }}
           onClose={() => { setDraft(null); close(); }}
           onSwitchCity={(city) => { chooseCity(city); setDraft(null); close(); }}
         />
@@ -182,7 +205,7 @@ export function App() {
         <MarkHouse
           marking={marking}
           onClose={(saved) => { if (saved) setHighlight(saved); open("lines"); }}
-          locate={<LocateButton origin={origin} onLocated={moveOrigin} />}
+          locate={<LocateButton origin={origin} onLocated={located} />}
         />
       )}
       {panel === "about" && (
@@ -194,7 +217,7 @@ export function App() {
       {panel === "location" && <LocationHelpSheet onClose={close} />}
       {panel === "none" && (
         <MapButtons
-          origin={origin} onAbout={() => open("about")} onLocated={moveOrigin}
+          origin={origin} onAbout={() => open("about")} onLocated={located}
           onHelp={() => open("location")}
         />
       )}

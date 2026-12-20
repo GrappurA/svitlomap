@@ -15,12 +15,12 @@ import { useHighlightMarker } from "./use-highlight-marker.ts";
 import { useLoneMarkers } from "./use-lone-markers.ts";
 import { useMapHold } from "./use-map-hold.ts";
 import { type Selection, useMapTap } from "./use-map-tap.ts";
-import { useCityFly } from "./use-city-fly.ts";
+import { useCurrentCity } from "../../city-data/use-current-city.ts";
+import { FOCUS_ZOOM } from "./map-zoom.ts";
+import { useCityMove } from "./use-city-move.ts";
 import { useMaplibre } from "./use-maplibre.ts";
 import { useReportOverrides } from "./use-report-overrides.ts";
 import { updateZonePaint } from "./zone-layer.ts";
-
-const FOCUS_ZOOM = 16;
 
 export function MapView(props: MapViewProps) {
   const { places, groups, hoursDate, feed, now, onReport, origin, focus, highlight } = props;
@@ -36,7 +36,7 @@ export function MapView(props: MapViewProps) {
     updateZonePaint(map, stable);
     updateBuildingPaint(map, stable);
   }, [map, stable]);
-  useCityFly(map);
+  useCityMove(map);
   useReportOverrides(map, feed, groups, now);
   useLoneMarkers(map, feed, groups, now);
 
@@ -51,6 +51,8 @@ export function MapView(props: MapViewProps) {
 
   const [selection, setSelection] = useState<Selection>(null);
   const close = () => setSelection(null);
+  const city = useCurrentCity();
+  useEffect(() => setSelection(null), [city]); // a popup of the city left behind
   const placeId = selection?.kind === "place" ? selection.id : null;
   // Kept by content, so a refreshed list does not reopen the popup and lose its message.
   const found = places.find((p) => p.id === placeId) ?? null;

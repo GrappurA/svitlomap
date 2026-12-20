@@ -74,6 +74,7 @@ export interface NearestSheetProps {
   feed: ReportFeed;
   origin: Point | null;
   onOrigin(point: Point): void;    // the phone's location
+  onFollow(point: Point): void;    // the phone moved while the list is open
   onShow(point: Point): void;      // show a place on the map
   onAddPlace(): void;
   onHelp(): void;                  // the guide that stops the phone asking every time

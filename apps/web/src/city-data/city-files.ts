@@ -1,9 +1,10 @@
 // The city files the app has right now, one per key: the saved one at start, replaced when a
-// newer one arrives. Map layers and React hooks subscribe; each is told about every new file.
+// newer one arrives. Map layers and React hooks subscribe; each is told about every new file, and
+// with null when the files of a city that is no longer open go.
 import type { FileKey } from "./manifest.ts";
 
 export type CityFile = { blob: Blob; failed: false } | { blob: null; failed: true };
-type Listener = (file: CityFile) => void;
+type Listener = (file: CityFile | null) => void;
 
 const files = new Map<FileKey, CityFile>();
 const listeners = new Map<FileKey, Set<Listener>>();
@@ -27,9 +28,10 @@ export function onCityFile(key: FileKey, listener: Listener): () => void {
   return () => set.delete(listener);
 }
 
-/** A switch to another data set: the old files go, so a failed download is not hidden by them. */
+/** A switch to another data set: the old files leave the screen at once. */
 export function clearFiles(): void {
   files.clear();
+  for (const set of listeners.values()) for (const listener of set) listener(null);
 }
 
 export function deliverFile(key: FileKey, blob: Blob): void {

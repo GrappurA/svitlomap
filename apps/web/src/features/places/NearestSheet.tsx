@@ -9,9 +9,10 @@ import { LOCATION_MESSAGES, useLocation } from "./use-location.ts";
 import "./places.css";
 
 export function NearestSheet(props: NearestSheetProps) {
-  const { places, groups, hoursDate, feed, now, origin, onOrigin, onShow, onAddPlace, onHelp, onClose } = props;
+  const { places, groups, hoursDate, feed, now, origin, onOrigin } = props;
+  const { onFollow, onShow, onAddPlace, onHelp, onClose } = props;
   const { busy, problem, old, located, request } = useLocation(origin, onOrigin);
-  useFollow(located, origin, onOrigin);
+  useFollow(located, origin, onFollow);
   // An older saved point fills the list while a fresh one is asked for.
   const from = origin ?? old?.point ?? null;
   const nearest = useMemo(

@@ -6,6 +6,16 @@ button, UX round 7, review emails, performance, install guide, launch steps 1-4,
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## City switch, 2026-12-20 (BUILT on `ux-fixes`, NOT DEPLOYED, not pushed)
+**The live site still has the bug:** switching the city inside the app never loads the new city's map data, so
+the map is uncoloured until the app is opened again (both directions). Fixed here: data loads on every switch
+(`followOpenCity` in `city-data/load-city.ts`), the map jumps instead of flying, «Де я» and «Де зарядитись»
+open the city the phone is in (`features/city/follow-point.ts`). 797 tests pass. Plan, result, timings and what
+was not checked: [city-switch-plan.md](city-switch-plan.md).
+- Next, on the user's go: deploy (needs `data/out` with `vinnytsia/`; web only, no migration). Rollback then:
+  `npx wrangler rollback 84f4e13d-b841-42aa-82b1-6921e8245aa0` in `apps/worker`.
+- The speed target (1.5 s, saved city) was missed: 1.3-3.0 s. Proposed: hand saved files to the map one by one.
+
 ## Вінниця launch, 2026-12-20 (LIVE)
 **Live as Worker version `84f4e13d-b841-42aa-82b1-6921e8245aa0`, commit `904a4e2`, pushed to GitHub `main` and `ux-fixes` the same day.**
 Both cities are shown to users. Plan, result and what was not checked:

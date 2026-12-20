@@ -13,6 +13,7 @@ export function useCityJson<T>(key: FileKey): { data: T | null; failed: boolean 
     let latest = 0; // a newer file wins even if the older one parses slower
     return onCityFile(key, (file) => {
       const turn = ++latest;
+      if (!file) return setState({ data: null, failed: false }); // another city was opened
       if (!file.blob) return setState((now) => (now.data ? now : { data: null, failed: true }));
       file.blob.text()
         .then((text) => turn === latest && setState({ data: JSON.parse(text) as T, failed: false }))
