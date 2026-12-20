@@ -16,9 +16,11 @@ was not checked: [city-switch-plan.md](city-switch-plan.md).
   `npx wrangler rollback 84f4e13d-b841-42aa-82b1-6921e8245aa0` in `apps/worker`.
 - Saved city: coloured 2.3-3.2 s after the tap, 0.5-1.3 s after the flight ends. Proposed: hand saved files to
   the map one by one, zones first.
-- **Not committed, the user's own edits in progress:** `features/about/about-cities.ts` and `about-text.ts`. As of this note
-  they drop the CC BY credits (a test fails; the licences need them) and hold a double comma (type check fails).
-  Deploy from a clean checkout, or after they are finished.
+- **«Про застосунок» texts shortened by the user, committed as written.** They drop the CC BY credits (Світлобот
+  with its link, Lviv's address register), the note that the format was changed, and the line that OpenFreeMap sees the
+  IP address. **One test fails on purpose** (`city-hours.test.ts`, «credits Svitlobot under CC BY 4.0»): it was not
+  loosened, since the licence asks for the credit. Open: the user restores the credit, or decides about the test.
+- The deploy was stopped by the user before anything was built or published.
 
 ## Вінниця launch, 2026-12-20 (LIVE)
 **Live as Worker version `84f4e13d-b841-42aa-82b1-6921e8245aa0`, commit `904a4e2`, pushed to GitHub `main` and `ux-fixes` the same day.**
