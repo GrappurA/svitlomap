@@ -139,3 +139,69 @@ local Worker, both cities saved, 7 ms per frame when still:
   same freezes (4 runs each). Likely cause, not proven: the new city's saved files being put on the map during the
   flight. The fast middle falls partly into the freeze, so it is seen as a skip.
 - Not checked: a real phone, how it looks by eye.
+
+## Plan: no freeze, no empty map in flight (2026-12-20, approved and BUILT, not deployed)
+User: «fix + map is not loaded during flight (fixable or not)».
+
+### What was found (Browser pane, local Worker, this PC, reduced motion bypassed, flights both ways)
+- **The freeze is the city data.** All three map files go to the map at the tap. With all of them held until landing
+  there is no freeze at all: about 260 frames per flight instead of 48-80. Labels and background do not cause it.
+- But then the colours come late: 3.0-3.4 s after the tap. With the zones given at the tap and only the two building
+  files held: coloured after 0.35-0.75 s, before the landing; longest freeze 0.11-0.24 s (was 0.44-0.47 s).
+  In the first flight after opening the app, with no background tiles saved: longest 0.13-0.27 s (was 0.70-0.77 s)
+  and coloured after 0.4-0.9 s (was 2.8-3.0 s). Buildings only show from zoom 14, the flight lands at 13.
+- **The empty map:** the background tiles cannot keep up. Nothing saved and freezes gone: empty for 0.9-1.4 s of 1.8 s
+  (about 50 tiles are asked for on the way). Flown before in the same visit: mostly 0-0.5 s.
+- Tried and not enough: downloading the route's tiles at the tap (still 0.4-1.1 s empty); a simple overview layer from
+  far-out tiles, also loaded ahead (0.2-0.9 s). MapLibre processes tiles again at each zoom level.
+- **Works:** one picture of the region under the background. A placeholder picture: no fully empty frame (0 of 26 and
+  0 of 32; without it 10 of 25 and 13 of 31), and no more freezing than without it.
+
+### Steps
+1. **Hold the building files during the flight** (`city-source.ts`, `use-city-move.ts`): zones and places go in at once,
+   `buildings` and `unlisted` when the flight ends. Clearing the old city is never held. A second switch or a removed
+   map drops what is held. With reduced motion (the jump) nothing is held.
+   - «Де я» lands at zoom 16, where buildings show: they would appear after the landing, later than now.
+2. **The region picture** (new `scripts/flight-picture/make.mjs`, like `scripts/readme-pictures`): the app's own background
+   style without labels, both cities and the land between, saved as one WebP in `public/`. Aim: under 200 KB (an
+   estimate; measured when made). Credits are the ones already shown on the map.
+3. **Show it only in flight** (new `features/map/flight-picture.ts`): an image layer under the background, visible below
+   zoom 12 and gone before 13, removed after landing so it never shows in normal use.
+   - Loaded when the city list opens, or when «Де я» finds another city (there it may come late the first time).
+     Kept by the service worker after that. People who never switch city never download it. Offline and not
+     saved: the flight is as now.
+4. **Tests:** what is held and released, a second switch during a flight, the jump. Then all JS tests, type check, build.
+5. **Check in the Browser pane** at 375 px, as above, nothing saved and saved. Targets: no fully empty frame after
+   opening the city list; longest freeze under 0.3 s on this PC; coloured no later than the landing.
+6. Commit on `ux-fixes`, update the handoff. Deploy only on the user's go.
+
+### Limits
+- The picture is blurred close up; at the speed of the flight that should not stand out (to be judged by eye).
+- One short hitch of 0.1-0.3 s stays at the start, from drawing the zones. Holding them too removes it, but the
+  city would be coloured about 1.5 s after landing.
+- A phone is slower than this PC: times there are unknown until tried.
+- A third city needs the picture made again.
+
+Built by the main session (Opus 5.5), no subagents: small steps in the same files.
+
+### Result
+Built as planned: `landing-gate.ts` (holds the building files), `flight-picture.ts` with `flight-picture.webp` (150 KB)
+and its bounds `flight-picture.json`, all in `features/map/`; maker `scripts/flight-picture/make.mjs`; kept by the
+service worker (`pwa/basemap-cache.ts`). The picture lies beside the code, not in `public/`, so its name carries a hash.
+808 tests pass (7 new), 1 fails on purpose (the CC BY credit); type check and build pass.
+
+Browser pane, 375 px, local Worker, this PC, reduced motion bypassed, first flight after opening the app, background tiles
+not saved, city data saved, 0.6 s between opening the list and the tap (2 flights each way):
+
+| | Before | Now |
+|---|---|---|
+| Longest freeze | 0.70-0.77 s | 0.22 s to Львів, 0.09 s to Вінниця |
+| Coloured after the tap | 2.8-3.0 s | 0.64 s to Львів, 0.28-0.31 s to Вінниця |
+| Frames in a flight | not counted | 209-239 |
+| Picture under the map below zoom 12 | - | every frame |
+
+Also seen: pictures of the flight show land all the way; the layer is gone after landing; a switch back during the flight
+ends in the right city with its buildings; the jump (reduced motion) holds nothing; the picture is in the cache.
+- **«Де я» to another city:** the buildings were drawn 4.2 s after the tap, 2.4 s after landing (one try; not
+  timed before this change). The zones do not show at that zoom, so until then there are no colours.
+- Not checked: a real phone, a slow network, how the picture looks in motion, offline.

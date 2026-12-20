@@ -1,0 +1,27 @@
+<!doctype html>
+<link rel="stylesheet" href="/maplibre/maplibre-gl.css">
+<style>body { margin: 0 } .maplibregl-control-container { display: none }</style>
+<div id="map"></div>
+<script type="module">
+  // Draws the app's background without labels, once, at exactly the bounds of the picture.
+  import * as maplibregl from "/maplibre/maplibre-gl.mjs";
+  maplibregl.setWorkerUrl(`${location.origin}/maplibre/maplibre-gl-worker.mjs`);
+  const { bounds, zoom, styleUrl } = await (await fetch("/job.json")).json();
+  const world = 512 * 2 ** zoom;
+  const x = (lon) => ((lon + 180) / 360) * world;
+  const y = (lat) => ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * world;
+  const box = document.getElementById("map");
+  box.style.width = `${Math.round(x(bounds.east) - x(bounds.west))}px`;
+  box.style.height = `${Math.round(y(bounds.south) - y(bounds.north))}px`;
+  const style = await (await fetch(styleUrl)).json();
+  style.layers = style.layers.filter((layer) => layer.type !== "symbol");
+  const map = new maplibregl.Map({
+    container: box, style, interactive: false, attributionControl: false, pixelRatio: 1,
+    fadeDuration: 0, canvasContextAttributes: { preserveDrawingBuffer: true },
+    bounds: [[bounds.west, bounds.south], [bounds.east, bounds.north]],
+    fitBoundsOptions: { padding: 0 },
+  });
+  map.on("error", (event) => { window.failed = String(event.error); });
+  map.once("idle", () => { window.ready = { zoom: map.getZoom(), bounds: map.getBounds().toArray() }; });
+  window.picture = (quality) => map.getCanvas().toDataURL("image/webp", quality).split(",")[1];
+</script>

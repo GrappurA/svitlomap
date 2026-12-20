@@ -8,6 +8,16 @@ const ANY_VARY = { ignoreVary: true };
 
 export const basemapCaching: RuntimeCaching[] = [
   {
+    // The land between the cities (src/features/map/flight-picture.ts), once it was asked for.
+    urlPattern: /\/assets\/flight-picture-[^/]+\.webp$/,
+    handler: "CacheFirst",
+    options: {
+      cacheName: "flight-picture",
+      expiration: { maxEntries: 1 },
+      cacheableResponse: ONLY_OK,
+    },
+  },
+  {
     // Style and TileJSON: answer from the cache at once, refresh in the background.
     urlPattern: /^https:\/\/tiles\.openfreemap\.org\/(styles\/[^?]+|planet)$/,
     handler: "StaleWhileRevalidate",

@@ -9,7 +9,10 @@ or "not pushed" are history.
 ## City switch, 2026-12-20 (LIVE, not pushed to GitHub)
 **Built on `ux-fixes` after that, NOT DEPLOYED:** softer start and landing of the flight, faster middle (last section of
 [city-switch-plan.md](city-switch-plan.md)). The user's PC has reduced motion on, so it jumps there instead of
-flying; the user chose to keep that. Open: the flight freezes 0.4-0.5 s, as before the change; deploy.
+flying; the user chose to keep that. **Also built, not deployed:** the building files wait for the
+landing (no long freeze, city coloured before it lands) and a 150 KB picture of the land lies under the map in flight
+(end of the same plan). A new city needs the picture made again: `node scripts/flight-picture/make.mjs`.
+Next: deploy on the user's go (web only, no migration; rollback `npx wrangler rollback a4b33298-1055-4c30-9967-7f22d4d3e9c7`).
 
 **Live as Worker version `a4b33298-1055-4c30-9967-7f22d4d3e9c7`, commit `c5e2c5c`.** The bug it fixes: switching the city inside the app never loaded the new city's map data, so
 the map stayed uncoloured until the app was opened again (both directions). Now data loads on every switch

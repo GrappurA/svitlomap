@@ -40,8 +40,8 @@ export function addBuildingLayers(
   map.addSource(UNLISTED_SOURCE, {
     type: "geojson", data: EMPTY(), maxzoom: 16, tolerance: 0.5,
   });
-  feedSource(map, BUILDINGS_SOURCE, "buildings");
-  feedSource(map, UNLISTED_SOURCE, "unlisted");
+  feedSource(map, BUILDINGS_SOURCE, "buildings", true);
+  feedSource(map, UNLISTED_SOURCE, "unlisted", true);
   // Fade in over the zones between FADE_START and FADE_END.
   map.addLayer({
     id: UNLISTED_FILL, type: "fill", source: UNLISTED_SOURCE, minzoom: FADE_START,
