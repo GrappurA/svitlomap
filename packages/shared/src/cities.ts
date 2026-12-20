@@ -1,6 +1,6 @@
 // The cities the app knows (docs/next-features-plan.md, feature 2). Only live cities count for
 // users; `test` is a hidden stand-in with a made-up box and Lviv's data, switched on per phone
-// with `?testcity=1`, so the several-city screens can be checked while only Lviv has data.
+// with `?testcity=1`, so a city can be checked before it is live.
 import type { Point } from "./geo.ts";
 
 export interface AreaBox { minLat: number; maxLat: number; minLon: number; maxLon: number }
@@ -25,10 +25,9 @@ export const CITIES: readonly City[] = [
     ],
   },
   {
-    // Вінниця with Стрижавка (feature 3): one box holds both. Hidden until launch; `?testcity=1`
-    // shows it.
+    // Вінниця with Стрижавка (feature 3): one box holds both.
     id: "vinnytsia", name: "Вінниця", nameAcc: "Вінницю", dataCity: "vinnytsia",
-    center: { lat: 49.2331, lon: 28.4682 }, live: false,
+    center: { lat: 49.2331, lon: 28.4682 }, live: true,
     areas: [{ minLat: 49.185, maxLat: 49.335, minLon: 28.365, maxLon: 28.595 }],
   },
   {

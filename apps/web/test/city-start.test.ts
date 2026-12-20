@@ -6,7 +6,7 @@ import { parseLines } from "../src/features/lines/line-model.ts";
 import { cityFromPath, planStart, switchTarget } from "../src/features/city/start-city.ts";
 import { type CityChoice, parseChoice } from "../src/state/city-choice.ts";
 
-const ONE = activeCities(false);
+const ONE = activeCities(false).slice(0, 1);
 const TWO = activeCities(true);
 const NOW = 1_800_000_000_000;
 const HOUR = 3_600_000;

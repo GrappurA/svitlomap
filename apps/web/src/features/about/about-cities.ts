@@ -17,6 +17,8 @@ const VINNYTSIA: Piece[][] = [
   ["Графіки: ", { text: "Світлобот", href: "https://svitlobot.in.ua" }, " (svitlobot.in.ua), ",
     { text: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/deed.uk" },
     ", формат змінено. Адреси та черги: «Вінницяобленерго». Дані можуть бути неточними."],
+  ["Понад половина будинків поки сірі: їхньої підчерги немає у відкритому списку. Свою можна "
+    + "обрати вручну, додавши адресу."],
   ["Будинки — з OpenStreetMap. Місця — з OpenStreetMap та Overture Maps."],
 ];
 

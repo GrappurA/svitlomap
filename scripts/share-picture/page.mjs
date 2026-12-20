@@ -40,7 +40,7 @@ p { margin-top: 30px; font-size: 30px; line-height: 1.35; font-weight: 600; colo
 <div class="text">
   <div class="name">${icon}SvitloMap</div>
   <h1>Де зарядитись, коли немає світла</h1>
-  <p>Мапа світла у Львові: будинки, графіки та місця з розетками</p>
+  <p>Мапа світла у Львові та Вінниці: будинки, графіки та місця з розетками</p>
 </div>
 <div class="credit">© OpenStreetMap contributors</div>
 </body></html>`;
