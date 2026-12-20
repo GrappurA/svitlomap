@@ -66,6 +66,7 @@ most 25% of addressed buildings grey).
 
     ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/fetch_overture.py   # network, once
     ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/run.py
+    ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/export_control.py   # optional: 50 known houses
     ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py --city vinnytsia
     ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py --city vinnytsia
 
