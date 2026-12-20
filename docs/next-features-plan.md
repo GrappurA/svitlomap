@@ -840,9 +840,11 @@ Subagent (Opus 5.5). Commands in [running.md](running.md) («Вінниця + С
 | Reports, places, «Додати місце» | same | 740 places; area includes Вінниця |
 | Auto city, `/vinnytsia` link, chip, picker | same | checked |
 | «Про застосунок» credits | same | per city, checked |
-| Page title and share preview | **differs** | `index.html` says «у Львові»: change at launch (one static page) |
+| Page title and share preview | same | both cities named since the launch |
 | Install guide, review email, support button | same | no city in them |
 
-**Before Вінниця can be shown:** the grey share (find more address data or decide on a looser rule),
+**Launched 2026-12-20** with the grey share as an approved exception ([vinnytsia-launch-plan.md](vinnytsia-launch-plan.md)).
+
+As written before the launch: **before Вінниця can be shown:** the grey share (find more address data or decide on a looser rule),
 the page title at launch, and the user's go.
 

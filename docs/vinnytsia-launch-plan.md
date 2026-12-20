@@ -1,4 +1,4 @@
-# Вінниця launch plan (approved 2026-12-20)
+# Вінниця launch plan (approved and LIVE 2026-12-20)
 
 User, 2026-12-20: «lets launch vinnytsia with what we have now and add adresses later». This waives the
 launch bar (≤25% grey): **58.7% of Вінниця's addressed buildings will be grey** at launch (Lviv 21.5%),
@@ -57,3 +57,22 @@ build, deploy. Each seed replaces only Вінниця's rows, so Lviv is never t
 Pushing to GitHub, a Threads post, and real-phone checks (those need the user's phone).
 
 Built in the main session (Opus 5.5), no subagents: the steps are few and depend on each other.
+
+## Result (2026-12-20)
+- **Commits:** `5caaa17` (earlier leftovers), `be2364c` (plan, deployed hidden), `904a4e2` (launch).
+- **Tests:** 791 JS and 140 Python tests, type check and build pass.
+- **Hidden:** version `10174a60-aeb2-417b-ab91-ac2950a93fa6`, built from `be2364c` checked out in the main folder
+  (a worktree would share `node_modules` links to the main folder's packages). Migration to deploy: about 30 s.
+- **Restore point before `0004`** (Time Travel keeps a limited number of days):
+  `000003d0-00000000-00005147-133e1691ce8ce70661a03366a58d51d2`.
+- **Seeds:** 9,844 house rows, 367 streets, 740 places; 32,119 rows written. Lviv's 27,805 house rows unchanged.
+- **First runs:** Lviv 14:10 on the new version OK (11 ms CPU). The new Вінниця trigger skipped 14:05 (Cloudflare
+  had not picked it up yet) and ran at 14:15: today stored.
+- **Launch:** version `84f4e13d-b841-42aa-82b1-6921e8245aa0`. `sw.js`, main JS and CSS, `share.png` and both data
+  manifests match the build; both schedules answer; title and preview tags name both cities.
+- **Seen in the Browser pane at 375 px, local:** first-open question, picker, `/vinnytsia`, 4.1 turning from
+  orange to red at 14:00, half-hour period 05:30-06:00 in the address text, saved address card, places nearby,
+  unknown street → підчерга by hand, the new «Про застосунок» line. Live: question, `/vinnytsia`, coloured map.
+- **After-launch runs:** both OK, Lviv 13 ms CPU (14:20) and Вінниця 10 ms (14:25), within the usual 8-24 ms.
+- **Not checked:** a real phone, a push for a Вінниця address on a device, tapping a grey house, tomorrow's
+  hours (Svitlobot had not published them), the update from the old version.

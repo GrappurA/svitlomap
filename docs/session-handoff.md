@@ -1,15 +1,21 @@
 # Session handoff
 
-**Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `84f4e13d`, see "Вінниця launch" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## Вінниця launch, 2026-12-20 (plan APPROVED, in progress)
-User: launch Вінниця with the data we have, add addresses later. The ≤25% grey bar is waived (58.7% grey).
-Steps, way back and checks: [vinnytsia-launch-plan.md](vinnytsia-launch-plan.md). Live is still `93958b4e`,
-without migration `0004`.
+## Вінниця launch, 2026-12-20 (LIVE)
+**Live as Worker version `84f4e13d-b841-42aa-82b1-6921e8245aa0`, commit `904a4e2` on `ux-fixes`, not pushed.**
+Both cities are shown to users. Plan, result and what was not checked:
+[vinnytsia-launch-plan.md](vinnytsia-launch-plan.md).
+- **Hide Вінниця again:** `npx wrangler rollback 10174a60-aeb2-417b-ab91-ac2950a93fa6` in `apps/worker` (same code,
+  `live: false`). **Never roll back to `93958b4e` or older**: migration `0004` is applied, and those versions
+  cannot save schedules.
+- Later deploys need `data/out/vinnytsia/` in the main folder, or the city's map data disappears.
+- Next: try it on a real phone; more Вінниця addresses (58.7% grey); push to GitHub and post only on the
+  user's go.
 
 ## GitHub README, 2026-12-20 (DONE)
 [readme-plan.md](readme-plan.md): short Ukrainian README with three screenshots, pushed to GitHub `main` as
