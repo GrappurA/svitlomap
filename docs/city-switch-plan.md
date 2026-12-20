@@ -134,7 +134,7 @@ local Worker, both cities saved, 7 ms per frame when still:
 - One flight per switch, ending at the right place: the picker both ways and «Де я» (faked location). 1.8-2.0 s.
 - **Reduced motion is on for this PC** (Windows animations are off), so the app jumps here and shows no flight, as
   MapLibre does by default. The flights were measured with that bypassed in the page only (`essential: true`).
-  Open: should the flight between cities show anyway? One line in `use-city-move.ts`.
+  Decided by the user, 2026-12-20: keep the jump for devices with reduced motion.
 - **The flight freezes for 0.4-0.5 s** about 0.4-0.8 s in, and for about 0.3 s a second time. The old easing has the
   same freezes (4 runs each). Likely cause, not proven: the new city's saved files being put on the map during the
   flight. The fast middle falls partly into the freeze, so it is seen as a skip.
