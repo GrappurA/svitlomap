@@ -1,4 +1,4 @@
-# Івано-Франківськ, then Хмельницький (night of 2026-12-22)
+# Івано-Франківськ, Хмельницький, Полтава (night of 2026-12-22)
 
 User, 2026-12-22: build Івано-Франківськ alone overnight, same rules and same UI/UX as Lviv and Вінниця, at
 least 75% coverage, each feature in its own session, then another big city with easy data.
@@ -28,13 +28,22 @@ Known traps: in the Івано-Франківськ PDFs a long settlement name 
 by column, not by line. «Івано-Франківський» is also a district, so rows are picked by settlement. A non-household
 list exists for Хмельницький but seems to give only whole черги: not to be mixed in without a check.
 
-## Sessions, in order
-1. **Hours for several cities** (Worker, shared, web texts): the Вінниця job becomes one job per Svitlobot city;
-   Івано-Франківськ added hidden with its own cron; migration `0007` (drop `houses_position`).
-2. **Івано-Франківськ addresses** (Python import, data): runs beside 1, no shared files.
-3. **Івано-Франківськ places and zones** (after 2).
-4. **Івано-Франківськ in the app** and the parity check against Lviv (after 1 and 3).
-5. **Хмельницький addresses**, then 6. **places, zones, app, parity check**.
+## Third city: Полтава (chosen 2026-12-22, user: «look for one more city»)
+- **Hours:** Svitlobot folder `poltava`, live, half-hour cells. City id `poltava`. Rough box 49.53-49.65 N, 34.45-34.65 E.
+- **Address list:** «Графік погодинного відключення» for 2026-10-01 to 2027-04-01, reissued 9 December 2026, 140 pages:
+  <https://www.poe.pl.ua/wp-content/uploads/2026/12/HPV_26_27-hruden-onovlenyj-.sajt.pdf>. Free text («вул. Довга, … 10, 12-16»), many
+  streets named with no houses, so it is the hardest of the three to read. OSM counts not taken yet (Overpass overloaded).
+- **Not chosen:** Чернігів (the cleanest table with houses, but headed «з 25.12.2025», and no proof that it is still in force);
+  Черкаси (current, but mostly street names); Рівне (free text). Чернівці is not on Svitlobot. No list found by search for
+  Житомир, Тернопіль, Луцьк; their power companies' sites were not opened.
+
+## Sessions
+User, 2026-12-22: more, smaller sessions; Sonnet by default, Opus only for difficult pieces.
+1. Together: hours for several cities (Sonnet); list readers: Івано-Франківськ with its OSM files (Sonnet), Хмельницький
+   (Sonnet), Полтава (Opus, free text).
+2. Івано-Франківськ matching, seed, coverage (Opus); the matching code is written to be reused.
+3. Хмельницький and Полтава matching (model by how hard the lists prove to be).
+4. Per city: places and zones (Sonnet); then the app and the parity check against Lviv (Sonnet).
 
 The main session checks each result, applies migrations, loads seeds and deploys. A city below 75% is
 still built hidden, with the shortfall written here.
