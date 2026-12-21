@@ -1,27 +1,28 @@
 # Session handoff
 
-**Now live: `fb65711f` (deploy A), see "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `4ac57535` (deploy B), see "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## Release of F1-F5, 2026-12-21 (deploy A LIVE, deploy B ready, not deployed)
+## Release of F1-F5, 2026-12-21 (both deploys LIVE, not pushed)
 Everything is on branch `release`, worktree `.claude/worktrees/release` (from `9543fed`, map speed left out on the
 user's choice). Not merged into `ux-fixes`, not pushed.
 - **Deploy A = F1 + F2 + F5, LIVE 2026-12-20** as Worker version `fb65711f-c549-4e77-b0ea-deb071362aae`, commit
   `9c8e7df`, migration `0005` applied. Rollback: `npx wrangler rollback b26aa766-58a9-46b7-b40f-a1d95e6f3a6b`.
-- **Deploy B = F4 (`a61afb8`) + F3 (`ba3e20b`): built and committed, waiting for the user's go.** 888 tests pass,
-  1 known failure (CC BY credit), type check and web build pass, dry-run deploy works, map data equals the live data.
-  In `apps/worker`: `npx wrangler d1 migrations apply svitlomap --remote` (`0006`, two small indexes), then
-  `npx wrangler deploy`. Rollback: `npx wrangler rollback fb65711f-c549-4e77-b0ea-deb071362aae`; `0006` can stay.
+- **Deploy B = F4 (`a61afb8`) + F3 (`ba3e20b`): LIVE 2026-12-21** as Worker version
+  `4ac57535-847f-437a-8286-d568a0f31b70`, migration `0006` applied. 888 tests pass,
+  1 known failure (CC BY credit), type check and web build pass. Live checks: page, `sw.js`, `push-handler.js`,
+  main JS, CSS and both manifests match the build; both schedules 200; missing file 404; both indexes exist; a Lviv cron
+  run on this version ended "ok". Rollback: `npx wrangler rollback fb65711f-c549-4e77-b0ea-deb071362aae`; `0006` can stay.
 - **F4:** each cron run undoes push claims held over 15 minutes (`db/stale-claims.ts`), so the push is planned again.
 - **F3:** a new push address gets one test push «Сповіщення увімкнено» before it is stored (`alerts/push-check.ts`);
   refused sign-ups answer 424 `push_failed`; 120 alert writes a day per IPv6 /48; the owner is emailed once a Kyiv day
   from 400 alerts (`alerts/cap-alarm.ts`). Beyond the plan: when an already enabled address is re-sent and the test push
   fails, the app shows it as unconfirmed and tries again later instead of turning it off.
 - Not checked: a real phone sign-up, a real owner email.
-- After deploy B: merge `release` into `ux-fixes`. The main folder holds uncommitted docs with the same names and the
+- **Next:** merge `release` into `ux-fixes`. The main folder holds uncommitted docs with the same names and the
   map-speed work, so commit those first. Map speed: the user dropped its step 5; the last comparison stopped in run 3
   of 5 on a locked Edge file (a fault of the script, not of the app).
 - Migration `0007` (drop `houses_position`) is not written; it must go before the next address import.
