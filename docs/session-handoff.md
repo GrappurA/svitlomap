@@ -9,8 +9,7 @@ or "not pushed" are history.
 ## Івано-Франківськ addresses, 2026-12-21 (import only, not in the app)
 Address import built on branch `claude/great-bell-es6gel`: 91.8% of addressed buildings coloured, 8.2% grey. Findings:
 [data-sources.md](data-sources.md); commands: [running.md](running.md). `data/frankivsk/` is not in git: run `fetch.py` again.
-- Next, only on the user's go: a plan for the rest (hours, seed and street search, places, zones, city entry, launch), and
-  whether to include Крихівці, Угорники, Вовчинець, Микитинці and Хриплин.
+- Next: the user's answers to the 3 questions in [frankivsk-launch-plan.md](frankivsk-launch-plan.md), then its step 1.
 
 ## Вінниця launch, 2026-12-20 (LIVE)
 **Live as Worker version `84f4e13d-b841-42aa-82b1-6921e8245aa0`, commit `904a4e2`, pushed to GitHub `main` and `ux-fixes` the same day.**

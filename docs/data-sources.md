@@ -234,7 +234,8 @@ hand already works). User to decide.
 
 ## Івано-Франківськ (Прикарпаттяобленерго), checked 2026-12-21
 As easy as Lviv, far easier than Вінниця. Address import built 2026-12-21 (`scripts/import/frankivsk/`, see
-[running.md](running.md)); no plan yet for the app, hours or places.
+[running.md](running.md)); the rest is planned in
+[frankivsk-launch-plan.md](frankivsk-launch-plan.md).
 - **Subqueues:** the same 12 (1.1 to 6.2).
 - **Address list (good):** 12 official PDFs, one per subqueue, for 01.10.2026 to 01.04.2027, on
   <https://oe.if.ua/uk/sections/5e9f1c5fdb9c42704449b999> under «Графіки погодинних вимкнень». Ignore the
@@ -247,7 +248,7 @@ As easy as Lviv, far easier than Вінниця. Address import built 2026-12-21
   `be-svitlo.oe.if.ua/schedule-by-search`; no bot check seen. Request limits not tested.
 - **Hours, two sources:** official JSON `be-svitlo.oe.if.ua/schedule-by-queue?queue=1.1` (today and tomorrow,
   from/to times, approval time), and Svitlobot `ivano_frankivsk/<1.1..6.2>.json` (CC BY 4.0, archive since
-  2026-11-16). Both gave the same hours for 1.1 on 22.12. Not tested from a Cloudflare Worker.
+  2026-11-16). Both gave the same hours on 22.12 for all 12. Not tested from a Cloudflare Worker.
 - **City address register** (data.gov.ua, CC BY, `c38eb2a8-dd9e-4e8c-87b4-4293270697c7`): about 1,000 rows, no
   coordinate columns, and has an applicant name column (never use it). Little use.
 - **Terms:** not looked for. robots.txt of `svitlo.oe.if.ua` allows everything; `oe.if.ua` disallows
