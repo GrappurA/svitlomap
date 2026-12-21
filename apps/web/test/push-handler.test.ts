@@ -47,6 +47,13 @@ describe("push handler", () => {
     });
   });
 
+  it("says alerts are on for the test push of a new address", async () => {
+    const { self, fire } = load({ a: "Дім" });
+    await fire("push", push({ type: "welcome" }));
+    expect(self.registration.showNotification)
+      .toHaveBeenCalledWith("Сповіщення увімкнено", expect.objectContaining({ tag: "welcome" }));
+  });
+
   it("does not claim power for an unreadable message", async () => {
     const { self, fire } = load({});
     await fire("push", push({ type: "other" }));

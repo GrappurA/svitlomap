@@ -1,4 +1,4 @@
-# Plan: audit fixes F3, F4, F5 (APPROVED 2026-12-20 with the recommended answers; F5 being built, F3 and F4 wait for F1/F2)
+# Plan: audit fixes F3, F4, F5 (APPROVED 2026-12-20; LIVE: F5 in deploy A, F4 and F3 in deploy B)
 
 User, 2026-12-20: «plan f3, f4, f5 bug fixes, check if building them will interfere with ongoing work».
 Findings: [audit-report.md](audit-report.md). F1 and F2: [audit-fixes-plan.md](audit-fixes-plan.md).
@@ -104,3 +104,7 @@ folder, clear tests).
 4. F5 and F3 texts: «Графік на завтра ще не опубліковано», «Сповіщення увімкнено», «Не вдалося увімкнути
    сповіщення. Спробуйте ще раз.» Change them if you want other wording.
 5. Build F5 now, before F1/F2 is merged? Recommended: yes.
+
+## Result (2026-12-21)
+F5 went live in deploy A (Worker `fb65711f`), F4 and F3 in deploy B (Worker `4ac57535`, migration `0006`). Details of
+what was built and checked live: "Release of F1-F5" in [session-handoff.md](session-handoff.md).

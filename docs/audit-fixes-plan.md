@@ -1,4 +1,4 @@
-# Plan: audit fixes F1 and F2 (APPROVED 2026-12-20, being built in its own worktree)
+# Plan: audit fixes F1 and F2 (APPROVED 2026-12-20, BUILT on branch `claude/audit-fixes-f98b0d`, not deployed)
 
 User, 2026-12-20: «Plan F1 and F2». Findings: [audit-report.md](audit-report.md).
 
@@ -71,7 +71,7 @@ No subagents: the two parts are small and share the worker's files.
 1. Migration first, then the Worker. Building the index writes about 35,000 rows of the free
    100,000 a day, so **not on the same day as an address import**.
 2. The old index `houses_position` stays at first, so going back to `b26aa766` keeps working normally.
-   **Before the next address import it must go** (migration `0006`): an import already writes about 91,000
+   **Before the next address import it must go** (migration `0007`; `0006` is F4): an import already writes about 91,000
    rows, and a second index would push it over the daily limit.
 3. Check live: schedules answer 200, one report from a real phone, and the `lviv` row after the next runs.
 
@@ -79,3 +79,31 @@ No subagents: the two parts are small and share the worker's files.
 1. Are 30 tries an hour per phone and 90 per network fine? Many phones on mobile internet can share one
    network address. Recommended: yes.
 2. Should Lviv's email come at most once a day, like Вінниця's? Recommended: yes.
+
+## Result (built 2026-12-20, not deployed, not pushed)
+**Built as planned.** Files: `schedule/alarm.ts` (shared rules), `schedule/update-alarm.ts` (Lviv counter and
+email), `schedule/update.ts` (returns the outcome), `db/rate-tries.ts`, `routes/reports.ts` (area check),
+`reports/accept.ts`, `db/targets.ts` (strip index), `db/cleanup.ts`, migration `0005_report_limits.sql`, `schema.sql`,
+limits `deviceTriesPerHour: 30` and `ipTriesPerHour: 90` in `packages/shared/src/report-settings.ts`.
+
+**Checks:** full JS tests 864 pass, 1 known failure (CC BY credit); type check clean. New tests: `update-alarm.test.ts`
+(14), `report-tries.test.ts`, `houses-index.test.ts` (300 random points match the old query, plan uses `houses_strip`),
+`migration-report-limits.test.ts`. Local run on a copy of the real seed (37,649 houses, in memory, not wrangler):
+a good report 201; outside the area 422; 32 tries from one phone gave 30 × 404 then 429; 7 simulated LOE failures
+(HTTP 503) sent one email with reason and the next run none; counter row `lviv` fail_count 7.
+
+**Small behaviours to know**
+- The network is checked first, so a try refused by the *phone* limit still raises the network counter by one (at most
+  90 an hour in total). A try refused by the network limit writes nothing.
+- The Lviv alarm counts only today's item. Unknown subqueues in tomorrow's page are not a failure (plan point 4).
+- The night exception writes nothing and leaves the count as it was. `fetch_state.last_error` still shows
+  `not today: <date>` as before.
+- The email's "last good read" comes from `fetch_state.last_success_at` (set only by a run that stores today).
+- The Lviv email subject: «SvitloMap: ЛОЕ не оновлює графіки».
+
+**Not checked:** a real `wrangler dev` run (needs the built web app, and the cron would call LOE), a real email
+send, the live database (row reads before/after in production), a deploy. The test that the alarm never stops the
+schedule pushes proves the run resolves; the pushes themselves are covered by their own tests.
+
+**Next (only on the user's go):** deploy as in "Deploy" above (migration `0005` first, not on an address-import day).
+Migration `0007` (drop `houses_position`) is **not written**; it must be done before the next address import.

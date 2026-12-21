@@ -1,29 +1,47 @@
 # Session handoff
 
-**Now live: `b26aa766`, see "Blank page after a deploy" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `4ac57535` (deploy B), see "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## Audit, 2026-12-20 (REPORT ONLY, nothing fixed)
-[audit-report.md](audit-report.md): no critical bug; 1 high, 4 medium, 3 low. Most urgent: F1 (refused reports
-can use up the free daily database reads) and F2 (no email when the Lviv source breaks). Uncommitted.
-**F1 and F2 planned 2026-12-20, waiting for approval, nothing built:** [audit-fixes-plan.md](audit-fixes-plan.md).
-**F3, F4, F5 planned 2026-12-20, waiting for approval, nothing built:** [audit-fixes-f3-f5-plan.md](audit-fixes-f3-f5-plan.md).
-**F5 built 2026-12-20, uncommitted, in worktree `.claude/worktrees/f5-tomorrow` (branch `claude/f5-tomorrow`)**, see the plan's F5 result. F5 does not touch the map-speed files; F3 and F4 share `cron.ts`, `schema.sql` and the
-alarm email with the F1/F2 worktree, so they wait until that is merged (their migration becomes `0006`).
+## Release of F1-F5, 2026-12-21 (both deploys LIVE, not pushed)
+Built on branch `release`, worktree `.claude/worktrees/release` (from `9543fed`, map speed left out on the
+user's choice). **Merged into `ux-fixes` on 2026-12-21** (the live code is `release`, not this merged tree). Not pushed.
+- **Deploy A = F1 + F2 + F5, LIVE 2026-12-20** as Worker version `fb65711f-c549-4e77-b0ea-deb071362aae`, commit
+  `9c8e7df`, migration `0005` applied. Rollback: `npx wrangler rollback b26aa766-58a9-46b7-b40f-a1d95e6f3a6b`.
+- **Deploy B = F4 (`a61afb8`) + F3 (`ba3e20b`): LIVE 2026-12-21** as Worker version
+  `4ac57535-847f-437a-8286-d568a0f31b70`, migration `0006` applied. 888 tests pass,
+  1 known failure (CC BY credit), type check and web build pass. Live checks: page, `sw.js`, `push-handler.js`,
+  main JS, CSS and both manifests match the build; both schedules 200; missing file 404; both indexes exist; a Lviv cron
+  run on this version ended "ok". Rollback: `npx wrangler rollback fb65711f-c549-4e77-b0ea-deb071362aae`; `0006` can stay.
+- **F4:** each cron run undoes push claims held over 15 minutes (`db/stale-claims.ts`), so the push is planned again.
+- **F3:** a new push address gets one test push «Сповіщення увімкнено» before it is stored (`alerts/push-check.ts`);
+  refused sign-ups answer 424 `push_failed`; 120 alert writes a day per IPv6 /48; the owner is emailed once a Kyiv day
+  from 400 alerts (`alerts/cap-alarm.ts`). Beyond the plan: when an already enabled address is re-sent and the test push
+  fails, the app shows it as unconfirmed and tries again later instead of turning it off.
+- Not checked: a real phone sign-up, a real owner email.
+- Migration `0007` (drop `houses_position`) is not written; it must go before the next address import.
 
-## Map speed, 2026-12-20 (BUILT, uncommitted, step 5 waiting for the user)
-[map-speed-plan.md](map-speed-plan.md), see «Result so far». Steps 2-4 and 6 work: a saved open shows zones in about
-4.5 s instead of 30 s (4x slower processor; the 30 s is not understood, at normal speed it is 2.8-3.8 s → 1.0 s).
-Step 5 (buildings wait) has two versions measured, each slower somewhere: «near» makes the first zoom in 10 s
-(was 1 s), «near or idle» (in the code now) makes a switch right after opening 8.4 s (was 1.5 s) on the slow
-processor. Next: the user chooses, then the browser check, one commit per step, deploy only on the user's go.
-Measuring script: `scripts/measure-map/` (old and new builds in turns; nothing else may run meanwhile).
+## Audit fixes F1 and F2, 2026-12-20 (LIVE in deploy A, not pushed)
+[audit-fixes-plan.md](audit-fixes-plan.md) (result at the end), findings in [audit-report.md](audit-report.md). Refused
+report tries are now counted (30 an hour per phone, 90 per network, table `rate_tries`), an area check comes before any
+database read, house lookups use the new index `houses_strip`; Lviv emails the owner after 6 failed schedule runs
+(once a Kyiv day, quiet until 06:00 Kyiv when LOE still shows yesterday). Migration `0005_report_limits.sql` must run
+before the Worker, not on an address-import day. **Migration `0007` (drop `houses_position`) is not written and must go
+before the next address import.** Tests: 864 pass, 1 known failure (CC BY credit).
 
-## Blank page after a deploy, 2026-12-20 (LIVE, not pushed)
-**Live as Worker version `b26aa766-58a9-46b7-b40f-a1d95e6f3a6b`, commit `9543fed`.**
+## Map speed, 2026-12-21 (BUILT and committed on `ux-fixes`, NOT deployed)
+[map-speed-plan.md](map-speed-plan.md), see "Final result". Steps 2, 3, 4 and 6 are in; the user dropped step 5
+(buildings wait until needed). A saved open shows the zones about 3x sooner on the 4x slower processor (30.4 s → 11.4 s,
+5 runs); no other case is slower beyond the spread. Checked in the Browser pane at 375 px on the local app; what needs a
+phone's location (reports, «Де я», «Повернути») was not. **Next: deploy on the user's go** (web only, no migration; rollback
+`npx wrangler rollback 4ac57535-847f-437a-8286-d568a0f31b70` in `apps/worker`). The deploy must come from `ux-fixes` (merged
+with `release`), with `data/out/` and `data/out/vinnytsia/` in place. Measuring script: `scripts/measure-map/`.
+
+## Blank page after a deploy, 2026-12-20 (LIVE since deploy A, not pushed)
+**First live as Worker version `b26aa766-58a9-46b7-b40f-a1d95e6f3a6b`, commit `9543fed`.**
 [deploy-blank-page-plan.md](deploy-blank-page-plan.md), with result and checks. A missing file now gets a 404 from the Worker
 instead of the start page (`http/app-page.ts`, `not_found_handling = "none"`); the page reloads itself up to twice when its
 script or styles are gone, then shows a message with a button (`apps/web/index.html`). 832 tests pass, 1 known failure

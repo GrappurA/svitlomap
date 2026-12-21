@@ -63,6 +63,10 @@ CREATE TABLE IF NOT EXISTS city_fetch_state (
 
 -- Nearest-house lookups for reports. Dropped with houses above, so re-created after each import.
 CREATE INDEX IF NOT EXISTS houses_position ON houses (lat, lon);
+-- The index the lookups use (db/targets.ts): a 0.001° east-west strip, then latitude. houses_position
+-- stays until migration 0007 (not written yet; it must go before the next address import).
+CREATE INDEX IF NOT EXISTS houses_strip
+  ON houses (CAST(lon * 1000 AS INTEGER), lat, lon, subqueue);
 
 -- Phase 3. IF NOT EXISTS: re-running this file re-imports the tables above and keeps these.
 -- Times are ISO 8601 UTC, so text order is time order. The cron job deletes rows after 24 hours.
@@ -100,6 +104,14 @@ CREATE TABLE IF NOT EXISTS rate_hits (
 );
 CREATE INDEX IF NOT EXISTS rate_hits_key ON rate_hits (key, action, created_at);
 CREATE INDEX IF NOT EXISTS rate_hits_time ON rate_hits (created_at);
+
+-- Every report try, refused ones too, per hashed device or network and hour (db/rate-tries.ts).
+CREATE TABLE IF NOT EXISTS rate_tries (
+  key TEXT NOT NULL,
+  hour TEXT NOT NULL,       -- "2026-12-20T14", UTC
+  tries INTEGER NOT NULL,
+  PRIMARY KEY (key, hour)
+) WITHOUT ROWID;
 
 -- A random salt per Kyiv day for hashing IPs; deleted with old data, so old hashes cannot be redone.
 CREATE TABLE IF NOT EXISTS ip_salts (
@@ -142,6 +154,8 @@ CREATE TABLE IF NOT EXISTS alert_sent (
   PRIMARY KEY (device_hash, line_id, subqueue)
 );
 CREATE INDEX IF NOT EXISTS alert_sent_time ON alert_sent (sent_at);
+-- Claims held too long are undone by each cron run (src/db/stale-claims.ts, migration 0006).
+CREATE INDEX IF NOT EXISTS alert_sent_claimed ON alert_sent (sent_at) WHERE claim IS NOT NULL;
 
 -- Schedule pushes (docs/schedule-alerts-plan.md), per hashed device. Holds no position.
 -- kind "tomorrow", key the date: fingerprint is the LinePeriods[] JSON last sent.
@@ -163,6 +177,7 @@ CREATE TABLE IF NOT EXISTS schedule_sent (
   PRIMARY KEY (device_hash, kind, key)
 );
 CREATE INDEX IF NOT EXISTS schedule_sent_time ON schedule_sent (sent_at);
+CREATE INDEX IF NOT EXISTS schedule_sent_claimed ON schedule_sent (sent_at) WHERE claim IS NOT NULL;
 
 -- Phase 5: messages from the in-app form. No device ID or IP is kept with them; the cron deletes
 -- rows after 90 days.

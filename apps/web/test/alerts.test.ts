@@ -7,18 +7,17 @@ import {
   type AlertEnv, alertBlocker, alertLine, type AlertRecords, alertState, EXPIRY_MS, isOutdated,
   keyBytes, parseRecords, RENEW_MS, sameKey, syncStep,
 } from "../src/features/lines/alerts/alert-model.ts";
-import { noticeText } from "../src/features/lines/alerts/alert-text.ts";
+import { noticeText, PROBLEM_TEXTS } from "../src/features/lines/alerts/alert-text.ts";
 import { lineNames } from "../src/features/lines/line-names.ts";
 import { parseLines, type SavedLine } from "../src/features/lines/line-model.ts";
-import { readPushKey } from "../src/state/alert-api.ts";
-import type { PostResult } from "../src/state/report-api.ts";
+import { type AlertPostResult, readAlertRefusal, readPushKey } from "../src/state/alert-api.ts";
 
 const line: SavedLine = {
   id: "a", name: "Дім", label: "вул. Х, 1", subqueues: ["1.1"], point: { lat: 49.8, lon: 24 },
 };
 const sub: PushSubscriptionData = { endpoint: "https://push/1", p256dh: "p", auth: "s" };
-const OK: PostResult = { ok: true };
-const refused = (problem: "offline" | "failed" | "rate_limited"): PostResult =>
+const OK: AlertPostResult = { ok: true };
+const refused = (problem: "offline" | "failed" | "rate_limited" | "push_failed"): AlertPostResult =>
   ({ ok: false, problem });
 
 const NOW = Date.parse("2026-12-14T10:00:00Z");
@@ -162,6 +161,16 @@ describe("turnOn and turnOff", () => {
     expect(lost.held.records).toEqual({ a: open });
   });
 
+  it("stays off, with its own message, when the test push did not arrive", async () => {
+    expect(readAlertRefusal({ error: "push_failed" })).toBe("push_failed");
+    expect(readAlertRefusal({ error: "rate_limited" })).toBe("rate_limited");
+    expect(readAlertRefusal({ error: "other" })).toBe("failed");
+    const s = steps({}, { post: async () => refused("push_failed") });
+    expect(await turnOn(line, s)).toBe("push_failed");
+    expect(s.held.records).toEqual({});
+    expect(PROBLEM_TEXTS.push_failed).toBe("Не вдалося увімкнути сповіщення. Спробуйте ще раз.");
+  });
+
   it("is off only when the server confirms", async () => {
     const s = steps({ a: on() }, { off: async () => refused("offline") });
     expect(await turnOff("a", s)).toBe("offline");
@@ -247,7 +256,7 @@ describe("reconcile", () => {
 
   it("does not claim on or off without an answer", async () => {
     const cases: Partial<AlertSteps>[] = [
-      { post: async () => refused("offline") },
+      { post: async () => refused("offline") }, { post: async () => refused("push_failed") },
       { key: async () => undefined, existing: async () => null },
       { permission: () => "denied", off: async () => refused("offline") },
     ];

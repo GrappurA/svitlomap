@@ -61,6 +61,7 @@ export const PROBLEM_TEXTS: Record<AlertProblem, string> = {
   get outside_area() { return `Ця адреса за межами ${areaNames()}, тож сповіщення для неї недоступні.`; },
   rate_limited: "Сервер відмовив: забагато змін за добу або вичерпано ліміт сповіщень. " +
     "Спробуйте пізніше.",
+  push_failed: "Не вдалося увімкнути сповіщення. Спробуйте ще раз.",
   permission: "Без дозволу на сповіщення увімкнути їх не можна.",
   no_key: BLOCKER_TEXTS.no_key,
   old_worker: BLOCKER_TEXTS.old_worker,

@@ -17,6 +17,8 @@ export const REPORT_LIMITS = {
   spotCooldownMs: 5 * MINUTE, // one power report per spot per device
   deviceReportsPerHour: 10,
   ipReportsPerHour: 30,
+  deviceTriesPerHour: 30,     // every try counts, refused ones too (db/rate-tries.ts)
+  ipTriesPerHour: 90,         // many phones may share one mobile network
   devicePlacesPerDay: 5,
   ipPlacesPerDay: 15,         // fresh device IDs cannot flood; several people may share an IP
   placeWindowMs: 24 * 60 * MINUTE,  // the span of both place caps; rate rows live this long

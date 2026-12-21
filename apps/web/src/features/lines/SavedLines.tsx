@@ -6,6 +6,7 @@ import { DaySwitch } from "./DaySwitch.tsx";
 import { LineCard } from "./LineCard.tsx";
 import { LineForm } from "./LineForm.tsx";
 import { lineHours } from "./line-hours.ts";
+import { tomorrowReady } from "./tomorrow-ready.ts";
 import type { SavedLine } from "./line-model.ts";
 import { useLines } from "./use-lines.ts";
 import "./lines.css";
@@ -13,9 +14,10 @@ import "./lines.css";
 /** The saved addresses; adding one takes the list's place: pick the address, then name it. */
 export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): void }) {
   const { groups, hoursDate, tomorrow, now, onReport, draft, onDraft, onClose } = props;
-  // «Завтра» is only shown once it is published, whatever day was asked for.
-  const day = tomorrow ? props.day : "today";
   const { lines, failed, add } = useLines();
+  // «Завтра» is only shown once some saved address's city has it, whatever day was asked for.
+  const ready = tomorrowReady(lines, props.schedules, { groups, hoursDate, tomorrow });
+  const day = ready ? props.day : "today";
   const [picking, setPicking] = useState(false);
   const [asked, setAsked] = useState<AskedAddress | null>(null); // what «Змінити» starts from
 
@@ -53,7 +55,7 @@ export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): v
   } else {
     body = (
       <>
-        <DaySwitch day={day} tomorrowReady={Boolean(tomorrow)} onDay={props.onDay} />
+        <DaySwitch day={day} tomorrowReady={ready} onDay={props.onDay} />
         <ul className="line-list">
           {lines.map((line) => (
             <LineCard

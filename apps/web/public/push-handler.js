@@ -1,6 +1,7 @@
 // Loaded into the generated service worker with importScripts. Shows the notifications; the
 // messages are PushMessage from packages/shared/src/alert-types.ts: «power is back» (return)
-// and the schedule kinds (tomorrow, tomorrow_changed, warning, today_changed). Messages hold
+// and the schedule kinds (tomorrow, tomorrow_changed, warning, today_changed), and «welcome», the test push
+// of a new address. Messages hold
 // line IDs and times only; names are read here from Cache Storage.
 (() => {
   // The same as in src/features/lines/line-names.ts.
@@ -33,6 +34,8 @@
           return TIME.test(message.at) && isLineList(
             message.lines, (line) => TIME.test(line.until) && typeof line.nextDay === "boolean",
           ) ? message : null;
+        case "welcome":
+          return message;
         default:
           return null;
       }
@@ -132,6 +135,11 @@
     if (!message) {
       return self.registration.showNotification("SvitloMap", {
         ...options, body: "Є нове повідомлення. Відкрийте застосунок.",
+      });
+    }
+    if (message.type === "welcome") {
+      return self.registration.showNotification("Сповіщення увімкнено", {
+        ...options, body: "Так виглядатимуть сповіщення SvitloMap.", tag: "welcome", data: {},
       });
     }
     const names = await lineNames();

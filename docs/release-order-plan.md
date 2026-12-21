@@ -1,4 +1,4 @@
-# Release order: F1-F5 and map speed (drafted 2026-12-20, waiting for approval)
+# Release order: F1-F5 and map speed (DONE 2026-12-21: F1-F5 live, merged into `ux-fixes`)
 
 User, 2026-12-20: «check the ongoing work + f1-f5 bug fixes, and deploy everything in proper order».
 Live now: Worker `b26aa766` (commit `9543fed`).
@@ -34,3 +34,10 @@ Two deploys instead of one: each has a single migration and a clean rollback poi
 
 ## Open
 - Leave map speed out of deploy A (recommended) or wait for it.
+
+## Result (2026-12-21)
+- Deploy A (F1 + F2 + F5, Worker `fb65711f`) and deploy B (F4 + F3, Worker `4ac57535`) are LIVE, built from branch
+  `release`; migrations `0005` and `0006` applied. Map speed was left out of both.
+- `release` is merged into `ux-fixes` (docs conflicts only). Map speed is committed on `ux-fixes`, not deployed:
+  the next deploy ships both, web only, no migration. Rollback: `npx wrangler rollback 4ac57535-847f-437a-8286-d568a0f31b70`.
+- The Open question above was settled: map speed left out of deploy A.

@@ -1,4 +1,4 @@
-# Map speed plan (approved 2026-12-20 «Build it»; built, step 5 waiting for a decision)
+# Map speed plan (approved 2026-12-20 «Build it»; built and committed 2026-12-21, step 5 dropped, not deployed)
 
 User, 2026-12-20: «Any map loading / flight performance tweaks we can implement?», then «Write the plan».
 Follows [performance-plan.md](performance-plan.md), feature 5 in [next-features-plan.md](next-features-plan.md)
@@ -37,7 +37,7 @@ Reading and indexing one file, Node on this PC, nothing else running, median of 
 4. **Order of saved files** (`load-city.ts`): zones and places are handed over first, then coloured buildings, then
    streets, then grey buildings. The zones must be in the map before the buildings are handed to it (`city-source.ts`).
    A switch in the middle still cancels everything that is left.
-5. **Buildings wait until they are needed** (new `features/map/near-gate.ts`, beside `landing-gate.ts`): they go to the
+5. **DROPPED by the user (2026-12-21, «Drop step 5»; the code was removed).** Buildings wait until they are needed (new `features/map/near-gate.ts`, beside `landing-gate.ts`): they go to the
    map once the zoom passes 13.5, coloured first, and then stay. Files are still downloaded and saved as now.
    - Both gates must be open: no flight under way and near enough.
    - The gate opens at once when the map is sent to zoom 14 or nearer (search, saved place, «Де я»), not when it arrives.
@@ -77,19 +77,40 @@ The flight's duration, easing and picture stay as they are.
 Main session (Opus 5.5), no subagents: steps 2-5 touch the same few files. A real phone is not covered by any step
 here; the user tries it after the deploy.
 
-## Result so far (2026-12-20, nothing committed or deployed)
-Built: steps 2-4 and 6 as planned (`base-style.ts`, `use-maplibre.ts`, `load-city.ts`, `index.html`); step 5 as
-`gate.ts` (shared by both gates), `near-gate.ts`, changes in `city-source.ts`, `use-city-move.ts`, `MapView.tsx`;
-tests in `apps/web/test/map-start.test.ts`. Measuring: `node scripts/measure-map/measure.mjs [--runs 5] [--cpu 4] <builds>`
-(own local server, one shared 1.6 Mbit/s link with 150 ms delay, Brotli sizes charged, background tiles through it).
-Tests (1 known failure, the CC BY credit), type check and build pass.
+## Final result (2026-12-21)
+Built: steps 2, 3, 4 and 6 (`base-style.ts`, `basemap-labels.ts`, `map-setup.ts`, `use-maplibre.ts`, `load-city.ts`,
+`index.html`), tests in `apps/web/test/map-start.test.ts`, measuring script `scripts/measure-map/`. Step 5 was
+measured in two versions (below, kept as history), each slower somewhere, and the user dropped it.
 
-**Changes from the plan.**
-- The zones are not made to wait for anything: MapLibre's single worker takes files in the order given, so handing
-  them over in load order is enough.
-- Step 5 missed its target (below), so the planned fallback was added: buildings also go to the map when it is idle.
-  That made a switch right after opening slower, so step 5 waits for the user's choice.
+**Old (`9543fed`) against new, 5 runs each in turns, 4x slower processor, ms, median (range):**
 
+| Case | Before | After |
+|---|---|---|
+| Saved open: zones drawn | 30404 (30329-30467) | 11420 (8611-12283) |
+| Same, no background saved | 30325 (30312-30380) | 7823 (5485-7878) |
+| First visit: zones drawn | 17394 (16724-17765) | 17308 (16787-17689) |
+| First visit: all saved | 33260 (31749-33575) | 32672 (31355-33073) |
+| First zoom in: coloured buildings | 1309 (1123-1426) | 1167 (945-1195) |
+| First zoom in: longest freeze | 243 (201-319) | 250 (202-250) |
+| Switch to Вінниця: zones / freeze | 2025 / 736 | 2037 / 778 |
+| Switch to Львів: zones / freeze | 3655 / 1715 | 3515 / 1694 |
+| «Де я» to Вінниця: buildings / freeze | 11225 / 806 | 11024 / 757 |
+
+Judged by «Done when» without step 5: saved open no longer waits for the background tiles (30 s → 11 s; an earlier
+run of the same build gave 4.5-5.5 s, so the gain is 2.7x to 6x, with more spread than the other cases); no case is slower
+beyond the spread; the longest freeze in a flight is the same. The old build's 30 s is still not understood (see below).
+Full log: `measure-final.log` in the session notes folder, not in the repo.
+
+**Style download (step 6), cold first visit, Edge over the protocol:** the style `liberty` is requested once (by the
+preload); the app's own fetch is answered from that cache (`fromCache=true`). So the preload stays.
+
+**Browser pane at 375 px, local app (`wrangler dev`):** first visit, picker both ways (Вінниця drew its zones, then the
+background; back to Львів), zoom to buildings and dots, place popups open, address search finds «Городоцька, 11» with its
+підчерга, no console errors seen. **Not checked:** colours other than grey (the local database has no schedule), reports
+on a house and on a place beyond their «allow location» message, marking a house, «Де я», «Повернути»: all need the
+phone's location, which the pane cannot give. The user tries them on a phone after the deploy.
+
+## History: first measurements, 2026-12-20 (with step 5)
 Medians of 5 runs, old and new build in turns, 4x slower processor (ms; range in brackets):
 
 | Case | Before | Step 5 «near» | Step 5 «near or idle» |
@@ -115,5 +136,3 @@ Before has two values where it was measured in both comparisons.
   the switch right after opening is about 1.1 s in all three builds (2 runs each), so it shows only on a slow phone.
 - Flights and «Де я» are as before within the spread, apart from the switch above.
 
-Open: the user picks step 5 «near», «near or idle», or dropping it (unmeasured). Then: browser check (step 8), commits,
-handoff.

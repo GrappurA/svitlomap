@@ -1,14 +1,14 @@
 // Turning alerts on and off and repairing them at app start. The browser, storage and server
 // are passed in, so this can be tested.
 import type { AlertOffRequest, AlertRequest, PushSubscriptionData } from "@svitlomap/shared";
-import type { PostResult } from "../../../state/report-api.ts";
+import type { AlertPostResult } from "../../../state/alert-api.ts";
 import type { SavedLine } from "../line-model.ts";
 import {
   type AlertRecords, alertLine, EXPIRY_MS, type Permission, syncStep, withoutRecord,
 } from "./alert-model.ts";
 
 export type AlertProblem =
-  | Extract<PostResult, { ok: false }>["problem"]
+  | Extract<AlertPostResult, { ok: false }>["problem"]
   | "permission" | "old_worker" | "no_key" | "subscribe" | "storage";
 
 export interface AlertSteps {
@@ -19,8 +19,8 @@ export interface AlertSteps {
   key(): Promise<string | null | undefined>;   // undefined: the server was not reached
   subscribe(key: string): Promise<PushSubscriptionData | null>;  // reuses a matching one
   existing(): Promise<PushSubscriptionData | null>;
-  post(request: AlertRequest): Promise<PostResult>;
-  off(request: AlertOffRequest): Promise<PostResult>;
+  post(request: AlertRequest): Promise<AlertPostResult>;
+  off(request: AlertOffRequest): Promise<AlertPostResult>;
   lines(): SavedLine[];
   records(): AlertRecords;
   save(records: AlertRecords): boolean;        // false: will not survive a reload
@@ -138,7 +138,8 @@ export async function reconcile(steps: AlertSteps): Promise<Record<string, SyncN
       } else if (step === "renew") {
         // The server still has the earlier copy, until it expires.
         notices[id] = { kind: "not_renewed", until: (record.at ?? steps.now()) + EXPIRY_MS };
-      } else if (unclear(result.problem)) unsure(id);
+        // A failed test push may be a short outage of the push service: try again later, not off.
+      } else if (unclear(result.problem) || result.problem === "push_failed") unsure(id);
       else await drop(id);
     }
   }
