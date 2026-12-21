@@ -38,5 +38,9 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/city-switch-plan.md](docs/city-switch-plan.md): city switch loads its data, faster switch, «Де я» changes city (live)
 - [docs/history-rewrite-plan.md](docs/history-rewrite-plan.md): remove the owner's email from git history (draft)
 - [docs/readme-plan.md](docs/readme-plan.md): GitHub README with pictures (done)
-- [docs/deploy-blank-page-plan.md](docs/deploy-blank-page-plan.md): blank page right after a deploy (built, not deployed)
+- [docs/deploy-blank-page-plan.md](docs/deploy-blank-page-plan.md): blank page right after a deploy (live)
+- [docs/map-speed-plan.md](docs/map-speed-plan.md): map draws sooner, less work at the start (draft)
+- [docs/audit-report.md](docs/audit-report.md): bug and security audit of 2026-12-20
+- [docs/audit-fixes-plan.md](docs/audit-fixes-plan.md): fixes for F1 and F2 of the audit (draft)
+- [docs/audit-fixes-f3-f5-plan.md](docs/audit-fixes-f3-f5-plan.md): fixes for F3, F4, F5 of the audit (draft)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

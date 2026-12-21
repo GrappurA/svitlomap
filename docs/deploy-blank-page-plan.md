@@ -1,4 +1,4 @@
-# Blank page right after a deploy (BUILT 2026-12-20, not deployed)
+# Blank page right after a deploy (LIVE 2026-12-20)
 
 User, 2026-12-20: «Plan the fix», after a blank page seen on the live site just after the city flight deploy.
 
@@ -50,7 +50,10 @@ Approved («build blank page fix») and built on `ux-fixes`. Files: `apps/worker
 Checked on the local Worker: pages, files, data and API answer as before, missing files 404, `/vinnytsia` keeps its ETag
 (304) and `X-Robots-Tag`. In the Browser pane: one outdated page → the app opened by itself on `/vinnytsia`, count
 cleared; always outdated → message after two reloads, no loop, the button reloads once; the new service worker installs;
-the app starts offline. Not checked: the live site, a real phone, a service worker installing while files are missing.
+the app starts offline. Not checked: a real phone, a service worker installing while files are missing.
+
+**Live 2026-12-20** as Worker version `b26aa766-58a9-46b7-b40f-a1d95e6f3a6b`. The live site matches the build, missing files answer 404 with
+`no-store`, `/vinnytsia` opens. The reload and its message were not tried live.
 
 ## Who builds
 Main session (Opus 5.5), no subagents: a few small files.

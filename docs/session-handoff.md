@@ -1,21 +1,41 @@
 # Session handoff
 
-**Now live: `002f85ba`, see "City switch" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `b26aa766`, see "Blank page after a deploy" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## Blank page after a deploy, 2026-12-20 (BUILT on `ux-fixes`, not deployed, not pushed)
+## Audit, 2026-12-20 (REPORT ONLY, nothing fixed)
+[audit-report.md](audit-report.md): no critical bug; 1 high, 4 medium, 3 low. Most urgent: F1 (refused reports
+can use up the free daily database reads) and F2 (no email when the Lviv source breaks). Uncommitted.
+**F1 and F2 planned 2026-12-20, waiting for approval, nothing built:** [audit-fixes-plan.md](audit-fixes-plan.md).
+**F3, F4, F5 planned 2026-12-20, waiting for approval, nothing built:** [audit-fixes-f3-f5-plan.md](audit-fixes-f3-f5-plan.md).
+**F5 built 2026-12-20, uncommitted, in worktree `.claude/worktrees/f5-tomorrow` (branch `claude/f5-tomorrow`)**, see the plan's F5 result. F5 does not touch the map-speed files; F3 and F4 share `cron.ts`, `schema.sql` and the
+alarm email with the F1/F2 worktree, so they wait until that is merged (their migration becomes `0006`).
+
+## Map speed, 2026-12-20 (BUILT, uncommitted, step 5 waiting for the user)
+[map-speed-plan.md](map-speed-plan.md), see «Result so far». Steps 2-4 and 6 work: a saved open shows zones in about
+4.5 s instead of 30 s (4x slower processor; the 30 s is not understood, at normal speed it is 2.8-3.8 s → 1.0 s).
+Step 5 (buildings wait) has two versions measured, each slower somewhere: «near» makes the first zoom in 10 s
+(was 1 s), «near or idle» (in the code now) makes a switch right after opening 8.4 s (was 1.5 s) on the slow
+processor. Next: the user chooses, then the browser check, one commit per step, deploy only on the user's go.
+Measuring script: `scripts/measure-map/` (old and new builds in turns; nothing else may run meanwhile).
+
+## Blank page after a deploy, 2026-12-20 (LIVE, not pushed)
+**Live as Worker version `b26aa766-58a9-46b7-b40f-a1d95e6f3a6b`, commit `9543fed`.**
 [deploy-blank-page-plan.md](deploy-blank-page-plan.md), with result and checks. A missing file now gets a 404 from the Worker
 instead of the start page (`http/app-page.ts`, `not_found_handling = "none"`); the page reloads itself up to twice when its
 script or styles are gone, then shows a message with a button (`apps/web/index.html`). 832 tests pass, 1 known failure
-(CC BY credit). **Next:** deploy on the user's go (no migration; rollback to `002f85ba-5959-4ebd-9dc7-fb9c905c9c99`), then check
-live: `/assets/none.js` 404, `/vinnytsia` 200, `sw.js` 200. It protects pages opened from this version on, so the deploy that brings it
-can still show the old fault once.
+(CC BY credit). No migration. Rollback:
+`npx wrangler rollback 002f85ba-5959-4ebd-9dc7-fb9c905c9c99` in `apps/worker`.
+Live checks: page, `/vinnytsia`, `sw.js`, main JS, CSS and both manifests match the build; `/assets/none.js` 404 with `no-store`;
+every file the service worker saves exists; schedules 200; Вінниця is coloured in the Browser pane. Not checked live: the reload
+and its message (tried locally only), installing the service worker (the pane cannot), a real phone. It protects pages opened from
+this version on.
 
 ## City switch, 2026-12-20 (LIVE, not pushed to GitHub)
-**New city flight, LIVE 2026-12-20 as Worker version `002f85ba-5959-4ebd-9dc7-fb9c905c9c99`, commit `92ffb40`, not pushed:** softer start and landing of the flight, faster middle (last section of
+**New city flight, went live 2026-12-20 as Worker version `002f85ba-5959-4ebd-9dc7-fb9c905c9c99`, commit `92ffb40`, not pushed:** softer start and landing of the flight, faster middle (last section of
 [city-switch-plan.md](city-switch-plan.md)). The user's PC has reduced motion on, so it jumps there instead of
 flying; the user chose to keep that. **In the same version:** the building files wait for the
 landing (no long freeze, city coloured before it lands) and a 150 KB picture of the land lies under the map in flight
@@ -25,7 +45,7 @@ Live checks: page, `sw.js`, main JS, picture and both manifests match the build;
 (reduced motion bypassed) is coloured with the picture in every frame. Not checked: a real phone.
 **Seen right after the deploy:** one blank page in a browser without the service worker. It got the old start page,
 whose script is no longer on the server (the answer is `index.html` with status 200). A reload fixed it. Any deploy can
-do this to someone for a short time. Fix built, see the next section.
+do this to someone for a short time. Fix live, see the section above.
 
 **Live as Worker version `a4b33298-1055-4c30-9967-7f22d4d3e9c7`, commit `c5e2c5c`.** The bug it fixes: switching the city inside the app never loaded the new city's map data, so
 the map stayed uncoloured until the app was opened again (both directions). Now data loads on every switch
