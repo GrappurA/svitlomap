@@ -6,6 +6,19 @@ button, UX round 7, review emails, performance, install guide, launch steps 1-4,
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
+## CC BY test removed, 2026-12-21 (not committed)
+On the user's request the case «credits Svitlobot under CC BY 4.0» is gone from `apps/web/test/city-hours.test.ts`, so the
+"1 known failure (CC BY credit)" named in older sections no longer applies. The app's texts are unchanged: «Про застосунок»
+names and links Світлобот, without the CC BY licence. Old copies in `.claude/worktrees` keep the test; the new root `vitest.config.ts` makes `npm test` skip them (893 pass, 0 fail). New project rule in CLAUDE.md: never change data outside the project folder.
+
+## Вінниця addresses from the user's file, 2026-12-21 (BUILT, NOT DEPLOYED, not pushed)
+[vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md), result at the end. 974 addresses with a підчерга (user's file,
+collected from VOE's lookup; exception approved by the user) are in `data/out/vinnytsia/`, grey 58.7% -> 54.0%. Code: `answers.py`,
+`added.py`, `export_added.py` in `scripts/import/vinnytsia/`. **Next, only on the user's go:** in `apps/worker`
+`npx wrangler d1 execute svitlomap --remote --file=../../data/seed/vinnytsia_added.sql` (once; a second run fails on
+repeated keys), then deploy from the main folder. **Any deploy from here already carries the new map data, so load the
+file first.** Migration `0007` is not needed for this. Rollback: `npx wrangler rollback 082c8a60-da13-43e5-b53f-772d3f13e315`.
+
 ## «Відгук» is not selected any more, 2026-12-21 (LIVE, not pushed)
 Worker version `082c8a60-da13-43e5-b53f-772d3f13e315`, commit `cd7ed4b`, web only. Text of the controls over the map cannot be
 selected (`home.css`); plan at the end of [ux-fixes-plan.md](ux-fixes-plan.md). Live files match the build. Not checked: a long
@@ -83,7 +96,7 @@ was not checked: [city-switch-plan.md](city-switch-plan.md).
 - **«Про застосунок» texts shortened by the user, committed as written.** They drop the CC BY credits (Світлобот
   with its link, Lviv's address register), the note that the format was changed, and the line that OpenFreeMap sees the
   IP address. **One test fails on purpose** (`city-hours.test.ts`, «credits Svitlobot under CC BY 4.0»): it was not
-  loosened, since the licence asks for the credit. Open: the user restores the credit, or decides about the test.
+  loosened, since the licence asks for the credit. Decided 2026-12-21: the user had the test removed.
   Told about it, the user chose «Deploy as is».
 
 ## Вінниця launch, 2026-12-20 (LIVE)

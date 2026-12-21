@@ -7,6 +7,7 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - Modular code: small single-purpose files, split anything near 300 lines.
 - UI, data access and pure logic stay in separate modules.
 - Keep details out of this file; link to docs instead.
+- Never change data outside this project folder (no edits, moves or deletes elsewhere). Reading is fine.
 
 ## Docs
 - [docs/architecture.md](docs/architecture.md): stack, layout, phases
@@ -35,6 +36,7 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/vinnytsia-compare-plan.md](docs/vinnytsia-compare-plan.md): Вінниця hours comparison job (live since 2026-12-19)
 - [docs/vinnytsia-address-data-spec.md](docs/vinnytsia-address-data-spec.md): address → підчерга files, input and output (draft)
 - [docs/vinnytsia-launch-plan.md](docs/vinnytsia-launch-plan.md): show Вінниця to users, addresses later (live)
+- [docs/vinnytsia-voe-answers-plan.md](docs/vinnytsia-voe-answers-plan.md): add 974 Вінниця addresses from the user's file (built, not deployed)
 - [docs/city-switch-plan.md](docs/city-switch-plan.md): city switch loads its data, faster switch, «Де я» changes city (live)
 - [docs/history-rewrite-plan.md](docs/history-rewrite-plan.md): remove the owner's email from git history (draft)
 - [docs/readme-plan.md](docs/readme-plan.md): GitHub README with pictures (done)

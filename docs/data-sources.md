@@ -218,6 +218,9 @@ plus a Worker error log. Reader kept: `packages/shared/src/{hour-slots,svitlobot
 - **Our own data:** grey addressed buildings inside an already coloured zone are 1,602 of 21,670; giving
   them the zone's підчерга would only reach 52.7% grey. Most grey buildings are whole districts with no
   coloured neighbour.
+**Exception, 2026-12-21:** the user supplied a file of 974 answers they collected from this lookup and approved its
+use ([vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md)). The rule stays: our code does not fetch from it.
+
 Left: ask VOE for the full list or access to its lookup; let users share the підчерга they pick by
 hand (a new feature); or launch with the grey share as a named exception (choosing the підчерга by
 hand already works). User to decide.

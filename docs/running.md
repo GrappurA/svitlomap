@@ -66,9 +66,14 @@ most 25% of addressed buildings grey).
 
     ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/fetch_overture.py   # network, once
     ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/run.py
+    ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/export_added.py <copy of the live seed>   # optional
     ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/export_control.py   # optional: 50 known houses
     ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py --city vinnytsia
     ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py --city vinnytsia
+
+`voe-answers.csv` (optional) holds VOE's answers for single houses ([vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md));
+two підчерги are written `2.2;5.1`. To add addresses to a loaded database, copy `vinnytsia_addresses.sql` before
+re-running `run.py`, then `export_added.py` writes `data/seed/vinnytsia_added.sql` with only the new rows.
 
 Parser: `scripts/import/voe/` (text -> rows; a subqueue label sits mid-cell, `voe/cells.py`).
 Matching: `scripts/import/vinnytsia/` (street names by `street_match.py`, hand fixes in

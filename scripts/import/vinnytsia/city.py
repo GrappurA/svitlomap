@@ -5,7 +5,8 @@ names the street with no numbers («whole»). A house takes every subqueue whose
 a building listed under 2+ subqueues gets them all («кілька черг»). A whole-street mention only
 counts on a street VOE never lists with numbers: there it is the whole street; on a street with
 numbered lists it is a part VOE did not spell out («вул.Хм.Шосе» beside «Хм.шосе 2,2а,4»), and
-using it would colour houses wrongly.
+using it would colour houses wrongly. A house VOE's lists leave out can have an answer of its own
+(answers.py).
 """
 from dataclasses import dataclass, field
 
@@ -20,12 +21,15 @@ class StreetPlan:
     numbered: dict = field(default_factory=dict)  # subqueue -> HouseList
     whole: set = field(default_factory=set)       # subqueues
     voe_names: set = field(default_factory=set)
+    answers: dict = field(default_factory=dict)   # house key -> subqueues
 
     def subqueues(self, house_keys):
         found = {q for q, houses in self.numbered.items()
                  if any(houses.has(key) for key in house_keys)}
         if not found and not self.numbered:
             found = set(self.whole)
+        if not found:
+            found = {q for key in house_keys for q in self.answers.get(key, ())}
         return sorted(found)
 
 

@@ -2,7 +2,8 @@
 
 Run from the project root (no network):
     ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/run.py
-Reads data/vinnytsia/ (voe-gpv.txt, osm-buildings.json, osm-roads.json, osm-boundaries.json).
+Reads data/vinnytsia/ (voe-gpv.txt, osm-buildings.json, osm-roads.json, osm-boundaries.json, and
+voe-answers.csv if there: VOE's answers for single houses, answers.py).
 Writes data/out/vinnytsia/buildings.geojson and streets.json, data/seed/vinnytsia_addresses.sql,
 and prints the coverage report. The city register (register.xlsx) is not used.
 """
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "import"))  # -I leaves the import roo
 
 from addresses.streets import key_of  # noqa: E402
 from common.geo import contains  # noqa: E402
+from vinnytsia.answers import add_answers, read_answers  # noqa: E402
 from vinnytsia.area import STRYZHAVKA, VINNYTSIA, boundary  # noqa: E402
 from vinnytsia.city import street_plans  # noqa: E402
 from vinnytsia.colour import colour_city, colour_town, listed_houses, town_outlines  # noqa: E402
@@ -59,6 +61,10 @@ def main():
 
     osm_names = {(e.get("tags") or {}).get("addr:street", "").strip() for e, _, _ in in_city}
     plans, missing = street_plans(rows, OsmStreets(n for n in osm_names if n))
+    answers_path, answer_notes = IN / "voe-answers.csv", []
+    if answers_path.exists():
+        with answers_path.open(encoding="utf-8-sig", newline="") as lines:
+            answer_notes = add_answers(plans, read_answers(lines), {key_of(n) for n in osm_names if n})
     named = [(e["id"], (e.get("tags") or {})["name"]) for e, _, _ in in_city
              if (e.get("tags") or {}).get("name")]
     site_subqueues, missed_sites = match_sites(rows, named)
@@ -106,6 +112,7 @@ def main():
                      f"{len(town_missing)} Стрижавка unmatched (listed by VOE name); "
                      f"seed houses: {len(houses)} ({sum(1 for v in houses.values() if v[1])} "
                      "with coordinates)")
+    cov.notes += answer_notes
     print(format_report(cov, missing, missed_sites, town_missing, ids_ok))
     written = (OUT / "buildings.geojson", OUT / "streets.json", seed_path)
     print("wrote " + ", ".join(str(p.relative_to(ROOT)) for p in written))

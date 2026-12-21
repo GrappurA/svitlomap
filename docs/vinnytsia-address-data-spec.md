@@ -1,6 +1,7 @@
 # Вінниця address → підчерга data: input and output spec
 
-Status: **draft spec, 2026-12-19. Only the control sample is built (2026-12-20).** Goal: cut Вінниця's grey share (58.7%, bar ≤25%).
+Status: **draft spec, 2026-12-19; control sample built 2026-12-20. The answers import was built 2026-12-21 in a simpler
+form that reads the user's CSV directly: [vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md).** Goal: cut Вінниця's grey share (58.7%, bar ≤25%).
 
 ## Scope
 Two files and the steps on our side. The source of the answers is left open: an export or feed from
