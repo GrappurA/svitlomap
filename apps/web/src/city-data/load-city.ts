@@ -51,7 +51,13 @@ async function load(city: string, signal: AbortSignal): Promise<void> {
   const manifest = fetchManifest(city, signal);
   const saved = savedNames(await savedUrls(), folder);
   const savedPlan = planFiles(saved, null);
-  const shown = await Promise.all(savedPlan.steps.map((step) => showSaved(folder, step, signal)));
+  // One after the other, in load order: the map works through them in turn, so the zones never
+  // wait behind the much bigger building files.
+  const shown: boolean[] = [];
+  for (const step of savedPlan.steps) {
+    shown.push(await showSaved(folder, step, signal));
+    if (signal.aborted) return;
+  }
   const plan = planFiles(saved, await manifest);
   if (signal.aborted) return;
   if (plan.total > 0) loadProgress.start(plan.kind, plan.total);
