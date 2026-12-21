@@ -6,7 +6,12 @@ button, UX round 7, review emails, performance, install guide, launch steps 1-4,
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## CC BY test removed, 2026-12-21 (not committed)
+## Two new cities, night of 2026-12-22 (IN PROGRESS)
+[two-cities-plan.md](two-cities-plan.md): Івано-Франківськ, then Хмельницький, each piece in its own session, deployed hidden only
+(`live: false`); showing them to users waits for the user. Not pushed. Progress and results are kept in that file.
+The two earlier edits (Світлобот link emptied, CC BY test removed) and `vitest.config.ts` are committed as they were live.
+
+## CC BY test removed, 2026-12-21 (committed 2026-12-22)
 On the user's request the case «credits Svitlobot under CC BY 4.0» is gone from `apps/web/test/city-hours.test.ts`, so the
 "1 known failure (CC BY credit)" named in older sections no longer applies. The app's texts are unchanged: «Про застосунок»
 names and links Світлобот, without the CC BY licence. Old copies in `.claude/worktrees` keep the test; the new root `vitest.config.ts` makes `npm test` skip them (893 pass, 0 fail). New project rule in CLAUDE.md: never change data outside the project folder.

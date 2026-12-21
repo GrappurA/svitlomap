@@ -1,4 +1,4 @@
-// Feature 3 in the app: each city's schedule kept apart, lines read their own city, credits per city.
+// Feature 3 in the app: each city's schedule kept apart, lines read their own city, About lines per city.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { aboutLines } from "../src/features/about/about-cities.ts";
 import { lineHours } from "../src/features/lines/line-hours.ts";
@@ -52,12 +52,6 @@ describe("lineHours", () => {
 describe("aboutLines", () => {
   const text = (city: string) => aboutLines(city).flat()
     .map((p) => (typeof p === "string" ? p : `[${p.text}](${p.href})`)).join(" ");
-  it("credits Svitlobot under CC BY 4.0 for Вінниця, with links", () => {
-    expect(text("vinnytsia")).toContain("[Світлобот](https://svitlobot.in.ua)");
-    expect(text("vinnytsia")).toContain("[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.uk)");
-    expect(text("vinnytsia")).toContain("формат змінено");
-    expect(text("vinnytsia")).toContain("«Вінницяобленерго»");
-  });
   it("keeps Lviv's lines as they were", () => {
     expect(text("lviv")).toContain("«Львівобленерго»");
     expect(text("lviv")).not.toContain("Світлобот");

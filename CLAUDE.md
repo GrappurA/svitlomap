@@ -46,4 +46,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/audit-fixes-plan.md](docs/audit-fixes-plan.md): fixes for F1 and F2 of the audit (live)
 - [docs/audit-fixes-f3-f5-plan.md](docs/audit-fixes-f3-f5-plan.md): fixes for F3, F4, F5 of the audit (live)
 - [docs/release-order-plan.md](docs/release-order-plan.md): order of the F1-F5 release and the merge (done)
+- [docs/two-cities-plan.md](docs/two-cities-plan.md): Івано-Франківськ and Хмельницький (in progress, hidden)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps
