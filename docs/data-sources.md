@@ -235,6 +235,31 @@ hand already works). User to decide.
 - Стрижавка: no open register; its council site (stryzhavska-rada.gov.ua) posts address decisions.
 - OSM address points (not on outlines): count not done, Overpass gave 502/504 repeatedly.
 
+## Івано-Франківськ (Прикарпаттяобленерго), checked 2026-12-22
+- **Address list:** 12 PDFs, one per підчерга (`1.1.pdf` … `6.2.pdf`, winter 2026-27), linked under «Графіки
+  погодинних вимкнень» on <https://oe.if.ua/uk/sections/5e9f1c5fdb9c42704449b999> (the page needs
+  `curl --compressed`; `robots.txt` does not ban `/uploads/`). Saved to `data/ivano-frankivsk/pdf/`. The
+  «Графіки аварійних вимкнень» lists (10 черги) are another scheme and are not used.
+- **Shape:** a ruled table: черга, підчерга, район, населений пункт, вулиця, будинки. 15,226 rows, oblast-wide.
+  A long settlement name is printed over the street column; the parser (`scripts/import/oeif/`) reads each
+  cell's characters in the order the file writes them. 1,006 rows name no house numbers: they colour nothing
+  (a list of customers' addresses, so an empty cell is not «the whole street»).
+- **Checked:** a second, position-based extraction of all 12 files matches row for row for the city and its ten
+  villages; it differs on 250 rows elsewhere, all with over-long settlement names. 50 random coloured buildings
+  agree with it.
+- **OSM** (box 48.855-48.975 N, 24.635-24.795 E): 35,109 outlines, 6,451 with street and number (18%), 550
+  address points (a point inside an unaddressed outline gives it its address). Big building queries time out:
+  fetch in tiles, and check each answer is JSON (one server answered an error page with status 200).
+- **No address register with coordinates.** data.gov.ua has two «Адресний реєстр» sets for the city (CC BY):
+  `c38eb2a8-dd9e-4e8c-87b4-4293270697c7` (999 rows of address decisions) and
+  `d3c522b4-28bc-4a46-95c6-55d41d44010d` (2020 XLS). Neither has coordinates, so neither can place a house; both
+  hold applicants' names. Not used. The city's urban-cadastre GeoJSON sets have no addresses.
+- **Street names:** the lists write surnames with initials and no street type, and some old names. OSM's
+  `old_name` on roads gives the renames; spellings and typos are in `ivano_frankivsk/aliases.py`.
+- **Result:** 6,550 addressed buildings: 86.5% one підчерга, 3.5% several, 10.0% grey (without the address
+  points: 6,434 addressed, 636 grey, 9.9%). Grey is mostly houses the lists do not name (546) and streets not
+  found (109, the largest «Української Перемоги», 27).
+
 ## Хмельницький (Хмельницькобленерго, HOE): address list read, checked 2026-12-22
 - **Source:** households list of Хмельницький РЕМ, edition **18.12.2026** (replaces the 09.10.2026 one),
   linked with an XLSX twin on <https://hoe.com.ua/page/pogodinni-vidkljuchennja>, files under

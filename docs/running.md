@@ -79,6 +79,22 @@ Parser: `scripts/import/voe/` (text -> rows; a subqueue label sits mid-cell, `vo
 Matching: `scripts/import/vinnytsia/` (street names by `street_match.py`, hand fixes in
 `aliases.py`, Стрижавка by the nearest listed road within 40 m in `nearest_road.py`).
 
+### Івано-Франківськ
+Inputs in `data/ivano-frankivsk/` (gitignored): `pdf/1.1.pdf` … `6.2.pdf` (see data-sources.md), and Overpass
+answers for the box `48.855,24.635,48.975,24.795`: `osm-buildings.json` (`way["building"](box);out geom tags;`,
+fetched in 3x3 tiles and merged), `osm-roads.json` (highways and `railway=rail`, `out geom`), `osm-admin.json`
+(`relation["boundary"="administrative"](box);relation["place"](box);`, `out geom`), `osm-boundaries.json`
+(relation 2362670, `out geom`), `osm-addrnodes.json` (`node["addr:housenumber"](box);out;`). Outputs:
+`data/out/ivano-frankivsk/buildings.geojson` and `streets.json`, and `data/seed/ivano-frankivsk_addresses.sql`
+(rows with `city = 'ivano-frankivsk'`, street ids from 400000001). The first run reads the PDFs (about 3 min)
+into `rows.json`; `--reparse` reads them again.
+
+    ./.venv/Scripts/python -I -X utf8 scripts/import/ivano_frankivsk/run.py
+
+Parser: `scripts/import/oeif/`. Matching: `scripts/import/citylist/` (city-neutral: settlements, street names,
+house lists, seed); this city's settings and hand fixes: `scripts/import/ivano_frankivsk/`. Load locally, in
+`apps/worker`: `npx wrangler d1 execute svitlomap --local --file=../../data/seed/ivano-frankivsk_addresses.sql`.
+
 ## Load the local database (in `apps/worker`)
     npx wrangler d1 execute svitlomap --local --file=schema.sql
     npx wrangler d1 execute svitlomap --local --file=../../data/seed/addresses.sql

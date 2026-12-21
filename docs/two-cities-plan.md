@@ -71,3 +71,17 @@ your files, commit only your paths, never deploy, never write to the remote data
   Svitlobot crons with real hours for 2026-12-22 (no local push subscriptions, so no pushes were exercised live).
   Not checked: the app's screens in a browser (no city data yet), CPU time on Cloudflare.
 
+### Session 2: Івано-Франківськ addresses (built 2026-12-22, local database only)
+- **Coverage, 6,550 addressed buildings:** one підчерга 5,668 (86.5%), several 227 (3.5%), grey 655 (10.0%).
+  City alone 6,018: grey 9.0%. Target (grey at most 25%) met. Without OSM address points: 9.9% grey of 6,434.
+  Villages over 25% grey: Хриплин 75% (18 of 24), Угорники 40% (12 of 30), Микитинці 27% (24 of 88), Загвіздя
+  36% (4 of 11): the lists do not name those houses.
+- **Box** 48.855-48.975 N, 24.635-24.795 E; suggested centre 48.9225 N, 24.7103 E (OSM city node).
+- **Seed:** 1,107 streets, 24,714 house rows (5,852 with coordinates), loaded into the local D1 only.
+- **Sources:** OSM only for buildings (no usable address register, see data-sources.md), so places and zones
+  need nothing extra.
+- Defaults chosen: rows without house numbers colour nothing; a corpus «18 к1» is the lists' «18/1» (plain «18»
+  only when no «18/…» is listed); garages, premises and plots colour nothing; a renamed street takes its old
+  name's list too, unless another road still has that name; villages in the box are included.
+- Checked: Python tests, 50 random buildings and every row of the box's settlements against a second PDF
+  extraction, Lviv's and Вінниця's `data/out` and `data/seed` files unchanged. Not checked: the data in the app.
