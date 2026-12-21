@@ -234,3 +234,24 @@ hand already works). User to decide.
   over OSM, which already has most apartment blocks; the gap is private houses.
 - Стрижавка: no open register; its council site (stryzhavska-rada.gov.ua) posts address decisions.
 - OSM address points (not on outlines): count not done, Overpass gave 502/504 repeatedly.
+
+## Хмельницький (Хмельницькобленерго, HOE): address list read, checked 2026-12-22
+- **Source:** households list of Хмельницький РЕМ, edition **18.12.2026** (replaces the 09.10.2026 one),
+  linked with an XLSX twin on <https://hoe.com.ua/page/pogodinni-vidkljuchennja>, files under
+  `hoe.com.ua/Content/Uploads/GPV6/{pdf,xls}/`. Local copies in `data/khmelnytskyi/` (gitignored):
+  `hoe-households.pdf` (105 pages), `hoe-households.xlsx`, `hoe-non-households.pdf`.
+- **Reader:** `scripts/import/hoe/` (`python -m hoe.run` from `scripts/import`) reads the PDF by its table
+  lines and writes `list.json` (`settlement`, `street` with its type, `house`, `subqueue`) and `report.json`.
+- **Result:** 3,729 table rows, 61,612 entries, 134 settlements; 22,599 street+house pairs in Хмельницький.
+- **Check:** all rows equal the XLSX except one cell (пров. Незалежності: PDF `11,13`, XLSX `11.13`; the
+  PDF is used). 50 random rows also found whole in the PDF's plain text (pdfium).
+- **Changed while reading:** glued street types spaced («проїздМиру»), «проїздд» → «проїзд», «корп.1»,
+  «к.1», «п.2», «під.1», «буд.4» joined to the house before, `-` and empty list items dropped.
+- **Left as printed, listed in `report.json`:** 921 houses under more than one підчерга (692 in the city);
+  683 numbers more than 100 above the next lower one on their street (e.g. Антонівці 334, 378; some
+  may be real); 5 odd entries (`оп 217`, `12-ий км`, `5Є(2)`, `1А К1`, `1А К2`). Street spellings such as
+  «шоссе» and road-kilometre "streets" are also as printed.
+- **Matching must know:** a house under several підчерги has one entry for each; «шосе», «проїзд» and
+  «масив» often follow no «вул.».
+- **Non-household list:** also 18.12.2026, 37 pages, all 12 підчерги. Not used.
+- **robots.txt:** `hoe.com.ua/robots.txt` answers with the 404 page, so no bans. No terms of use looked for.
