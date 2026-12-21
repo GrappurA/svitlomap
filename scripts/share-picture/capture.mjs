@@ -8,7 +8,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 export async function debugAddress(profile) {
   const file = join(profile, "DevToolsActivePort");
   for (let i = 0; i < 100; i++) {
-    const port = existsSync(file) && readFileSync(file, "utf8").split("\n")[0];
+    let port = false;
+    try {
+      port = existsSync(file) && readFileSync(file, "utf8").split("\n")[0];
+    } catch {
+      // The browser may hold the file for a moment (EBUSY): try again.
+    }
     if (port) return `http://127.0.0.1:${port}`;
     await sleep(100);
   }
