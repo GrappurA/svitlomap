@@ -1,6 +1,6 @@
 # Session handoff
 
-**Now live: `082c8a60` (2026-12-21, `ux-fixes` with map speed + F1-F5; rollback in the next section), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `e3f4fcd8` (2026-12-21, more Вінниця addresses; rollback in the next section), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
@@ -11,13 +11,17 @@ On the user's request the case «credits Svitlobot under CC BY 4.0» is gone fro
 "1 known failure (CC BY credit)" named in older sections no longer applies. The app's texts are unchanged: «Про застосунок»
 names and links Світлобот, without the CC BY licence. Old copies in `.claude/worktrees` keep the test; the new root `vitest.config.ts` makes `npm test` skip them (893 pass, 0 fail). New project rule in CLAUDE.md: never change data outside the project folder.
 
-## Вінниця addresses from the user's file, 2026-12-21 (BUILT, NOT DEPLOYED, not pushed)
-[vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md), result at the end. 956 addresses with a підчерга (user's file, 18 wrong or doubtful ones dropped,
-collected from VOE's lookup; exception approved by the user) are in `data/out/vinnytsia/`, grey 58.7% -> 54.1%. Code: `answers.py`,
-`added.py`, `export_added.py` in `scripts/import/vinnytsia/`. **Next, only on the user's go:** in `apps/worker`
-`npx wrangler d1 execute svitlomap --remote --file=../../data/seed/vinnytsia_added.sql` (once; a second run fails on
-repeated keys), then deploy from the main folder. **Any deploy from here already carries the new map data, so load the
-file first.** Migration `0007` is not needed for this. Rollback: `npx wrangler rollback 082c8a60-da13-43e5-b53f-772d3f13e315`.
+## Вінниця addresses from the user's file, 2026-12-21 (LIVE, not pushed)
+**Worker version `e3f4fcd8-e1ba-4a65-b503-682c57b1660f`**, code of `9704290` plus two uncommitted edits by someone else (user:
+«deploy as is»): `about-cities.ts` (the «Світлобот» link is emptied) and `city-hours.test.ts` (CC BY credit test removed).
+`vitest.config.ts` is new and also uncommitted. **Commit the `about-cities.ts` edit or decide against it: a deploy without it undoes it.**
+[vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md), result at the end: 956 addresses with a підчерга (user's file, 18 wrong
+or doubtful ones dropped, collected from VOE's lookup; exception approved by the user), grey 58.7% -> 54.1%.
+`vinnytsia_added.sql` was loaded `--remote` (20 streets, 962 house rows, 3,868 writes); **do not load it again**, it fails on repeated
+keys. `data/seed/vinnytsia_addresses.sql` now equals the live rows: copy it before the next import.
+Rollback: `npx wrangler rollback 082c8a60-da13-43e5-b53f-772d3f13e315` in `apps/worker`; the added rows can stay. Database before the load:
+bookmark `00000513-00000004-00005148-82ca64fb3c587f2eea264939187bbb54`. Not checked, on the user's word: the live site after the
+deploy, a real phone.
 
 ## «Відгук» is not selected any more, 2026-12-21 (LIVE, not pushed)
 Worker version `082c8a60-da13-43e5-b53f-772d3f13e315`, commit `cd7ed4b`, web only. Text of the controls over the map cannot be

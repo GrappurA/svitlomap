@@ -1,4 +1,4 @@
-# Вінниця: add the user's VOE answers (built 2026-12-21, not deployed)
+# Вінниця: add the user's VOE answers (LIVE 2026-12-21)
 
 User, 2026-12-21: «i've got these streets data, add them to vinnytsia». File: `D:\Dev\code\voeScript\voe_results.csv`
 (snapshot of 2026-12-21 18:02, 1,851 rows). Approved the same day («Build it»).
@@ -43,7 +43,7 @@ A later, larger CSV goes through the same steps from 1.
 
 Built in the main session (Opus 5.5), no subagents: the steps are few and depend on each other.
 
-## Result (built 2026-12-21, NOT deployed)
+## Result (built and LIVE 2026-12-21 as `e3f4fcd8`)
 - **Import:** 956 of 956 answers used, 0 rejected, 20 new streets; grey 58.7% -> **54.1%** (12,121 -> 11,164 buildings).
   First built with 974; 7 wrong and 11 doubtful ones dropped the same day, see «Wrong matches» below.
   Without the answers file the three outputs are byte-identical to before. Lviv's files are unchanged.
