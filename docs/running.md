@@ -74,6 +74,13 @@ Parser: `scripts/import/voe/` (text -> rows; a subqueue label sits mid-cell, `vo
 Matching: `scripts/import/vinnytsia/` (street names by `street_match.py`, hand fixes in
 `aliases.py`, Стрижавка by the nearest listed road within 40 m in `nearest_road.py`).
 
+### Івано-Франківськ (addresses only, not in the app)
+    ./.venv/Scripts/python -I -X utf8 scripts/import/frankivsk/fetch.py   # network, about 5 min
+    ./.venv/Scripts/python -I -X utf8 scripts/import/frankivsk/run.py     # --reparse re-reads the PDFs
+
+Inputs in `data/frankivsk/`: `gpv/1.1.pdf` to `6.2.pdf` and `osm.json`. Output:
+`data/out/frankivsk/buildings.geojson` and a printed coverage report; no seed, streets, places or zones yet.
+
 ## Load the local database (in `apps/worker`)
     npx wrangler d1 execute svitlomap --local --file=schema.sql
     npx wrangler d1 execute svitlomap --local --file=../../data/seed/addresses.sql

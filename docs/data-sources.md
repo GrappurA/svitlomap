@@ -233,7 +233,8 @@ hand already works). User to decide.
 - OSM address points (not on outlines): count not done, Overpass gave 502/504 repeatedly.
 
 ## Івано-Франківськ (Прикарпаттяобленерго), checked 2026-12-21
-Research only: nothing imported, no plan approved. Close to Lviv in difficulty, far easier than Вінниця.
+As easy as Lviv, far easier than Вінниця. Address import built 2026-12-21 (`scripts/import/frankivsk/`, see
+[running.md](running.md)); no plan yet for the app, hours or places.
 - **Subqueues:** the same 12 (1.1 to 6.2).
 - **Address list (good):** 12 official PDFs, one per subqueue, for 01.10.2026 to 01.04.2027, on
   <https://oe.if.ua/uk/sections/5e9f1c5fdb9c42704449b999> under «Графіки погодинних вимкнень». Ignore the
@@ -251,6 +252,14 @@ Research only: nothing imported, no plan approved. Close to Lviv in difficulty, 
   coordinate columns, and has an applicant name column (never use it). Little use.
 - **Terms:** not looked for. robots.txt of `svitlo.oe.if.ua` allows everything; `oe.if.ua` disallows
   `*/shutdowns_table` and a few others, not the PDFs.
-- **Grey share: not measured yet.** On 2026-12-21 overpass-api.de dropped connections and the kumi.systems
-  mirror answered «No such file or directory» for its database. Needs addressed OSM buildings inside relation
-  2362670, matched with `addresses/` as for Lviv.
+- **Grey share: 8.2%** of addressed buildings (Lviv 21.5%, Вінниця 58.7%). OSM has 17,168 outlines in the city
+  (relation 2362670), 5,956 with street and number: 88.0% one subqueue, 3.8% several, 1.0% street not found, 6.9%
+  house not listed, 0.4% number not readable. With Lviv's matching unchanged it was 18.5%.
+- **Of all outlines 31.8% are coloured**, as most have no address in OSM. 1,930 more have a number but no street;
+  taking the street from the nearest road is untested.
+- **What the matching adds:** renamed streets by OSM's `old_name` (the PDF still has Реміснича for вулиця
+  Дмитра Павличка), first names on one side only, «18 к38» = the PDF's `18/38`, «ОПР» (Опришівці) dropped.
+  КР, МК and УГ mark village streets and are not matched to the city's.
+- **Checked against the live lookup:** 34 random coloured buildings, 30 the same, 0 different, 4 not found there.
+- **OSM route:** both Overpass servers failed on 2026-12-21, so `fetch.py` uses the OpenStreetMap API in 99 small
+  boxes, as for Оброшине.
