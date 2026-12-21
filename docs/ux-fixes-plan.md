@@ -103,7 +103,7 @@ building popups and socket reports get the colours too. **(default)**
 
 No subagents: the steps share the same few files.
 
-## Follow-up: «Відгук» gets selected (drafted 2026-12-21, waiting for approval)
+## Follow-up: «Відгук» gets selected (LIVE 2026-12-21 as `082c8a60-da13-43e5-b53f-772d3f13e315`, commit `cd7ed4b`; not tried on a real phone)
 User, 2026-12-21: «remove 'vidguk' selecting».
 
 **Cause (from the code, not reproduced on a phone):** the map and its credits have `user-select: none` (`map.css`),

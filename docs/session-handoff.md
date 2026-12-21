@@ -1,10 +1,15 @@
 # Session handoff
 
-**Now live: `1ba3af89-574b-481f-9916-2fbda12725ab` (2026-12-21, `ux-fixes` with map speed + F1-F5; rollback `npx wrangler rollback 4ac57535-847f-437a-8286-d568a0f31b70`), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `082c8a60` (2026-12-21, `ux-fixes` with map speed + F1-F5; rollback `npx wrangler rollback 4ac57535-847f-437a-8286-d568a0f31b70`), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
+
+## «Відгук» is not selected any more, 2026-12-21 (LIVE, not pushed)
+Worker version `082c8a60-da13-43e5-b53f-772d3f13e315`, commit `cd7ed4b`, web only. Text of the controls over the map cannot be
+selected (`home.css`); plan at the end of [ux-fixes-plan.md](ux-fixes-plan.md). Live files match the build. Not checked: a long
+press on a real phone. Rollback: `npx wrangler rollback 1ba3af89-574b-481f-9916-2fbda12725ab` in `apps/worker`.
 
 ## Release of F1-F5, 2026-12-21 (both deploys LIVE, not pushed)
 Built on branch `release`, worktree `.claude/worktrees/release` (from `9543fed`, map speed left out on the
