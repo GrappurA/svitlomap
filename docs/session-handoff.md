@@ -1,6 +1,6 @@
 # Session handoff
 
-**Now live: `082c8a60` (2026-12-21, `ux-fixes` with map speed + F1-F5; rollback `npx wrangler rollback 4ac57535-847f-437a-8286-d568a0f31b70`), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `082c8a60` (2026-12-21, `ux-fixes` with map speed + F1-F5; rollback in the next section), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
@@ -13,7 +13,7 @@ press on a real phone. Rollback: `npx wrangler rollback 1ba3af89-574b-481f-9916-
 
 ## Release of F1-F5, 2026-12-21 (both deploys LIVE, not pushed)
 Built on branch `release`, worktree `.claude/worktrees/release` (from `9543fed`, map speed left out on the
-user's choice). **Merged into `ux-fixes` on 2026-12-21** (the live code is `release`, not this merged tree). Not pushed.
+user's choice). **Merged into `ux-fixes` on 2026-12-21**. Not pushed.
 - **Deploy A = F1 + F2 + F5, LIVE 2026-12-20** as Worker version `fb65711f-c549-4e77-b0ea-deb071362aae`, commit
   `9c8e7df`, migration `0005` applied. Rollback: `npx wrangler rollback b26aa766-58a9-46b7-b40f-a1d95e6f3a6b`.
 - **Deploy B = F4 (`a61afb8`) + F3 (`ba3e20b`): LIVE 2026-12-21** as Worker version
