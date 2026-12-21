@@ -1,6 +1,6 @@
 # Session handoff
 
-**Now live: `4ac57535` (deploy B), see "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `1ba3af89-574b-481f-9916-2fbda12725ab` (2026-12-21, `ux-fixes` with map speed + F1-F5; rollback `npx wrangler rollback 4ac57535-847f-437a-8286-d568a0f31b70`), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
@@ -32,11 +32,11 @@ database read, house lookups use the new index `houses_strip`; Lviv emails the o
 before the Worker, not on an address-import day. **Migration `0007` (drop `houses_position`) is not written and must go
 before the next address import.** Tests: 864 pass, 1 known failure (CC BY credit).
 
-## Map speed, 2026-12-21 (BUILT and committed on `ux-fixes`, NOT deployed)
+## Map speed, 2026-12-21 (LIVE as `1ba3af89`, not pushed)
 [map-speed-plan.md](map-speed-plan.md), see "Final result". Steps 2, 3, 4 and 6 are in; the user dropped step 5
 (buildings wait until needed). A saved open shows the zones about 3x sooner on the 4x slower processor (30.4 s → 11.4 s,
 5 runs); no other case is slower beyond the spread. Checked in the Browser pane at 375 px on the local app; what needs a
-phone's location (reports, «Де я», «Повернути») was not. **Next: deploy on the user's go** (web only, no migration; rollback
+phone's location (reports, «Де я», «Повернути») was not. **Deployed on the user's go; live checks: page, sw.js, both manifests 200, main JS matches the build, preload present, missing file 404. Next: the user tries reports, Де я, Повернути on a phone.** Before it: (web only, no migration; rollback
 `npx wrangler rollback 4ac57535-847f-437a-8286-d568a0f31b70` in `apps/worker`). The deploy must come from `ux-fixes` (merged
 with `release`), with `data/out/` and `data/out/vinnytsia/` in place. Measuring script: `scripts/measure-map/`.
 
