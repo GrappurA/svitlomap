@@ -71,7 +71,7 @@ No subagents: the two parts are small and share the worker's files.
 1. Migration first, then the Worker. Building the index writes about 35,000 rows of the free
    100,000 a day, so **not on the same day as an address import**.
 2. The old index `houses_position` stays at first, so going back to `b26aa766` keeps working normally.
-   **Before the next address import it must go** (migration `0006`): an import already writes about 91,000
+   **Before the next address import it must go** (migration `0007`; `0006` is F4): an import already writes about 91,000
    rows, and a second index would push it over the daily limit.
 3. Check live: schedules answer 200, one report from a real phone, and the `lviv` row after the next runs.
 
@@ -106,4 +106,4 @@ send, the live database (row reads before/after in production), a deploy. The te
 schedule pushes proves the run resolves; the pushes themselves are covered by their own tests.
 
 **Next (only on the user's go):** deploy as in "Deploy" above (migration `0005` first, not on an address-import day).
-Migration `0006` (drop `houses_position`) is **not written**; it must be done before the next address import.
+Migration `0007` (drop `houses_position`) is **not written**; it must be done before the next address import.

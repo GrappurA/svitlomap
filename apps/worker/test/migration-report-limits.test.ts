@@ -20,7 +20,7 @@ describe("migration 0005", () => {
     old.exec(migration);
     expect(shape(old, "rate_tries")).toEqual(shape(fresh, "rate_tries"));
     expect(indexSql(old, "houses_strip")).toEqual(indexSql(fresh, "houses_strip"));
-    expect(indexSql(old, "houses_position")).toBeTruthy(); // stays until migration 0006
+    expect(indexSql(old, "houses_position")).toBeTruthy(); // stays until migration 0007
     expect(old.prepare("SELECT COUNT(*) AS n FROM houses").get()).toEqual({ n: 1 });
   });
 
