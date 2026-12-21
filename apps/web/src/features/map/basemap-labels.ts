@@ -1,7 +1,7 @@
 // Basemap labels in Ukrainian only. The OpenFreeMap style shows latin and local names together;
 // every symbol layer whose text uses a name gets Ukrainian (or the local name) instead.
 // Road shields and house numbers (ref, housenumber) are left alone.
-import type { ExpressionSpecification, LayerSpecification, Map as MapLibre } from "maplibre-gl";
+import type { ExpressionSpecification, LayerSpecification } from "maplibre-gl";
 
 export const UKRAINIAN_NAME: ExpressionSpecification = ["coalesce", ["get", "name:uk"], ["get", "name"]];
 
@@ -13,8 +13,9 @@ export function nameLabelLayers(layers: readonly LayerSpecification[]): string[]
     .map((layer) => layer.id);
 }
 
-export function applyUkrainianLabels(map: MapLibre): void {
-  for (const id of nameLabelLayers(map.getStyle().layers)) {
-    map.setLayoutProperty(id, "text-field", UKRAINIAN_NAME);
-  }
+/** Pure: the same layers with Ukrainian names. */
+export function withUkrainianLabels(layers: readonly LayerSpecification[]): LayerSpecification[] {
+  const ids = new Set(nameLabelLayers(layers));
+  return layers.map((layer) => layer.type === "symbol" && ids.has(layer.id)
+    ? { ...layer, layout: { ...layer.layout, "text-field": UKRAINIAN_NAME } } : layer);
 }
