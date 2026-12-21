@@ -12,6 +12,9 @@ interface CitySources {
 const SOURCES: Record<string, CitySources> = {
   lviv: { hours: "ЛОЕ", addresses: "ЛОЕ", area: "Львова та села Оброшине" },
   vinnytsia: { hours: "Світлобот", addresses: "Вінницяобленерго", area: "Вінниці та Стрижавки" },
+  "ivano-frankivsk": {
+    hours: "Світлобот", addresses: "Прикарпаттяобленерго", area: "Івано-Франківська",
+  },
 };
 
 /** The open city's sources; Lviv's for a city without its own (the test city). */

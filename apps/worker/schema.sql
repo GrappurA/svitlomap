@@ -61,10 +61,8 @@ CREATE TABLE IF NOT EXISTS city_fetch_state (
   etags_json TEXT
 );
 
--- Nearest-house lookups for reports. Dropped with houses above, so re-created after each import.
-CREATE INDEX IF NOT EXISTS houses_position ON houses (lat, lon);
--- The index the lookups use (db/targets.ts): a 0.001° east-west strip, then latitude. houses_position
--- stays until migration 0007 (not written yet; it must go before the next address import).
+-- Nearest-house lookups for reports (db/targets.ts): a 0.001° east-west strip, then latitude.
+-- Dropped with houses above, so re-created after each import.
 CREATE INDEX IF NOT EXISTS houses_strip
   ON houses (CAST(lon * 1000 AS INTEGER), lat, lon, subqueue);
 

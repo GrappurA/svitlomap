@@ -31,6 +31,12 @@ export const CITIES: readonly City[] = [
     areas: [{ minLat: 49.185, maxLat: 49.335, minLon: 28.365, maxLon: 28.595 }],
   },
   {
+    // Hidden until the user says. The box is provisional.
+    id: "ivano-frankivsk", name: "Івано-Франківськ", nameAcc: "Івано-Франківськ",
+    dataCity: "ivano-frankivsk", center: { lat: 48.9226, lon: 24.7111 }, live: false,
+    areas: [{ minLat: 48.87, maxLat: 48.97, minLon: 24.64, maxLon: 24.79 }],
+  },
+  {
     id: "test", name: "Тест", nameAcc: "Тест", dataCity: "lviv",
     center: { lat: 50.45, lon: 30.52 }, live: false,
     areas: [{ minLat: 50.4, maxLat: 50.5, minLon: 30.45, maxLon: 30.6 }],

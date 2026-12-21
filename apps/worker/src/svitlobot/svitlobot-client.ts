@@ -1,9 +1,9 @@
-// Svitlobot's 12 Вінниця timetable files (CC BY 4.0, docs/data-sources.md), read «only if
+// A city's 12 Svitlobot timetable files (CC BY 4.0, docs/data-sources.md), read «only if
 // changed»: each file is asked with its last ETag, and a 304 costs almost nothing.
 import { parseSvitlobot, SUBQUEUES, type SvitlobotFile } from "@svitlomap/shared";
 import type { Fetcher } from "../schedule/loe-client.ts";
 
-const BASE_URL = "https://raw.githubusercontent.com/Svitlobot-official/timetables/main/vinnytsia/";
+const BASE_URL = "https://raw.githubusercontent.com/Svitlobot-official/timetables/main";
 const MAX_CHARS = 50_000; // a file is about 1.7 KB
 const TIMEOUT_MS = 15_000;
 const USER_AGENT = "SvitloMap/1.0 (+https://svitlomap.online)";
@@ -15,9 +15,11 @@ export type SvitlobotRead =
 
 interface One { group: string; file: SvitlobotFile | null; etag: string | null }
 
-async function fetchOne(fetcher: Fetcher, group: string, etag: string | undefined): Promise<One> {
+async function fetchOne(
+  fetcher: Fetcher, folder: string, group: string, etag: string | undefined,
+): Promise<One> {
   try {
-    const response = await fetcher(`${BASE_URL}${group}.json`, {
+    const response = await fetcher(`${BASE_URL}/${folder}/${group}.json`, {
       headers: { "user-agent": USER_AGENT, ...(etag && { "if-none-match": etag }) },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -37,11 +39,13 @@ async function fetchOne(fetcher: Fetcher, group: string, etag: string | undefine
  * `etags` null asks for every file in full. When all files answer 304 nothing changed; when only
  * some do, those are asked again in full, since a day is built from all 12. Throws when any fails.
  */
-export async function readSvitlobot(fetcher: Fetcher, etags: Etags | null): Promise<SvitlobotRead> {
-  const first = await Promise.all(SUBQUEUES.map((g) => fetchOne(fetcher, g, etags?.[g])));
+export async function readSvitlobot(
+  fetcher: Fetcher, folder: string, etags: Etags | null,
+): Promise<SvitlobotRead> {
+  const first = await Promise.all(SUBQUEUES.map((g) => fetchOne(fetcher, folder, g, etags?.[g])));
   if (first.every((one) => one.file === null)) return { changed: false };
   const all = await Promise.all(first.map((one) =>
-    one.file ? one : fetchOne(fetcher, one.group, undefined)));
+    one.file ? one : fetchOne(fetcher, folder, one.group, undefined)));
   const next: Etags = {};
   for (const one of all) if (one.etag) next[one.group] = one.etag;
   return { changed: true, files: all.map((one) => one.file!), etags: next };

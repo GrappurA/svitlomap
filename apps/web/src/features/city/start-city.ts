@@ -17,7 +17,7 @@ export interface StartPlan {
 
 /** `/lviv` or `/lviv/` → the id of an active city; anything else → null. */
 export function cityFromPath(pathname: string, active: readonly City[]): string | null {
-  const id = /^\/([a-z]+)\/?$/.exec(pathname)?.[1];
+  const id = /^\/([a-z-]+)\/?$/.exec(pathname)?.[1];
   return active.find((city) => city.id === id)?.id ?? null;
 }
 

@@ -1,8 +1,9 @@
-// The Вінниця run: Svitlobot «only if changed», stored per city, the owner emailed once a day.
+// A Svitlobot city's run: Svitlobot «only if changed», stored per city, the owner emailed once a day.
 import { readFileSync } from "node:fs";
-import { SUBQUEUES } from "@svitlomap/shared";
+import { dataCityById, SUBQUEUES } from "@svitlomap/shared";
 import { describe, expect, it } from "vitest";
-import { runCron, VINNYTSIA_CRON } from "../src/cron.ts";
+import { runCron } from "../src/cron.ts";
+import { SVITLOBOT_CITIES } from "../src/svitlobot/cities.ts";
 import { fakeD1 } from "./fake-d1.ts";
 
 const FILES = Object.fromEntries(SUBQUEUES.map((g) => [g, readFileSync(
@@ -11,7 +12,9 @@ const FILES = Object.fromEntries(SUBQUEUES.map((g) => [g, readFileSync(
 const NOW = new Date("2026-12-17T10:00:00Z"); // Kyiv 12:00; the files hold 14-20 Dec
 const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 
-function setup() {
+const byCity = (id: string) => SVITLOBOT_CITIES.find((one) => one.city === id)!;
+
+function setup(city = "vinnytsia") {
   const { db, sqlite } = fakeD1();
   const calls: { url: string; etag: string | null }[] = [];
   const sent: { subject: string; text: string }[] = [];
@@ -29,12 +32,12 @@ function setup() {
     DB: db, FEEDBACK_TO: "owner@example.com",
     EMAIL: { send: async (m: { subject: string; text: string }) => void sent.push(m) },
   } as any;
-  const run = (now: Date) => runCron(env, fetcher, now, VINNYTSIA_CRON);
+  const run = (now: Date) => runCron(env, fetcher, now, byCity(city).cron);
   const rows = () => sqlite.prepare(
     "SELECT city, date, source_updated_at AS s, fetched_at AS f, groups_json AS g FROM schedules ORDER BY date",
   ).all() as any[];
   const state = () => sqlite.prepare("SELECT * FROM city_fetch_state").get() as any;
-  return { run, rows, state, calls, sent, setDown: (v: boolean) => { down = v; } };
+  return { run, rows, state, calls, sent, sqlite, setDown: (v: boolean) => { down = v; } };
 }
 
 describe("the Вінниця hours run", () => {
@@ -92,5 +95,37 @@ describe("the Вінниця hours run", () => {
     const t = setup();
     await t.run(NOW);
     expect(t.rows().some((r) => r.city === "lviv")).toBe(false);
+  });
+});
+
+describe("each Svitlobot city has its own run", () => {
+  const BASE = "https://raw.githubusercontent.com/Svitlobot-official/timetables/main";
+
+  it("reads its own folder and stores under its own id", async () => {
+    for (const [city, folder] of [["vinnytsia", "vinnytsia"], ["ivano-frankivsk", "ivano_frankivsk"]]) {
+      const t = setup(city!);
+      await t.run(NOW);
+      expect(t.calls[0]!.url).toBe(`${BASE}/${folder}/1.1.json`);
+      expect(t.rows().map((r) => r.city)).toEqual([city, city]);
+      expect(t.state().city).toBe(city);
+    }
+  });
+
+  it("names the city in the owner's email", async () => {
+    const t = setup("ivano-frankivsk");
+    t.setDown(true);
+    for (let n = 0; n <= 6; n++) await t.run(later(10 * n));
+    expect(t.sent).toHaveLength(1);
+    expect(t.sent[0]!.text).toContain("Графіки Івано-Франківська не оновлюються");
+  });
+
+  it("has one known city, its own minutes and a trigger in wrangler.toml", () => {
+    const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+    const crons = JSON.parse(/^crons = (\[.*\])$/m.exec(toml)![1]!) as string[];
+    expect(crons).toEqual(["*/10 * * * *", ...SVITLOBOT_CITIES.map((one) => one.cron)]);
+    expect(crons.length).toBeLessThanOrEqual(5); // the free plan's limit
+    const minutes = SVITLOBOT_CITIES.map((one) => Number(one.cron.split("-")[0]) % 10);
+    expect(new Set([0, ...minutes]).size).toBe(minutes.length + 1);
+    for (const { city } of SVITLOBOT_CITIES) expect(dataCityById(city)).not.toBeNull();
   });
 });

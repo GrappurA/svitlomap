@@ -1,6 +1,6 @@
 // The first lines of «Про застосунок» for the open city: what it is and where its data comes
-// from. Each line is text and links. Вінниця's credit is the one approved for Svitlobot's
-// CC BY 4.0 licence (docs/next-features-plan.md, «Re-grill, feature 3»).
+// from. Each line is text and links. The other cities' wording is minimal on the user's decision
+// (docs/two-cities-plan.md, «Decided»).
 export type Piece = string | { text: string; href: string };
 
 const LVIV: Piece[][] = [
@@ -20,9 +20,22 @@ const VINNYTSIA: Piece[][] = [
   ["Будинки — з OpenStreetMap. Місця — з OpenStreetMap та Overture Maps."],
 ];
 
+/** A city with Svitlobot's hours and its power company's addresses. */
+const svitlobot = (company: string): Piece[][] => [
+  ["SvitloMap — неофіційний застосунок, дані можуть бути неточними"],
+  [`Графіки: Світлобот. Адреси та черги: «${company}». Дані можуть бути неточними.`],
+  ["Будинки — з OpenStreetMap. Місця — з OpenStreetMap та Overture Maps."],
+];
+
+const BY_CITY: Record<string, Piece[][]> = {
+  lviv: LVIV,
+  vinnytsia: VINNYTSIA,
+  "ivano-frankivsk": svitlobot("Прикарпаттяобленерго"),
+};
+
 const BETA: Piece[] = [""];
 
 /** The lines for a data set (cities.ts dataCity); Lviv's for any other. */
 export function aboutLines(dataCity: string): Piece[][] {
-  return [...(dataCity === "vinnytsia" ? VINNYTSIA : LVIV), BETA];
+  return [...(BY_CITY[dataCity] ?? LVIV), BETA];
 }

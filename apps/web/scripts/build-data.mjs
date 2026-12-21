@@ -1,5 +1,6 @@
 // Turns the imported files (data/out) into the city sets the app loads. Fails if an import has
-// not been run. Sets: lviv (Lviv with Оброшине) and vinnytsia (Вінниця with Стрижавка) once imported.
+// not been run. Sets: lviv (Lviv with Оброшине), and each of OTHER_CITIES once imported
+// (vinnytsia is Вінниця with Стрижавка).
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,9 @@ const to = fileURLToPath(new URL("../public/data/", import.meta.url));
 for (const entry of readdirSync(to, { withFileTypes: true }).filter((e) => e.isFile())) {
   rmSync(to + entry.name);
 }
+
+const OTHER_CITIES = ["vinnytsia", "ivano-frankivsk"];
+const INPUTS = ["buildings.geojson", "zones.geojson", "places.json", "streets.json"];
 
 const json = (value) => Buffer.from(JSON.stringify(value));
 
@@ -35,8 +39,13 @@ function build(city, folder) {
 
 // Lviv's files sit in data/out itself (before several cities); the others in data/out/<city>/.
 build("lviv", from);
-for (const city of ["vinnytsia"]) {
+for (const city of OTHER_CITIES) {
   const folder = join(from, city);
-  if (existsSync(join(folder, "buildings.geojson"))) build(city, folder);
-  else console.warn(`${city}: no import in data/out/${city}/, its set is left out`);
+  // All or nothing: an import that is missing or half done leaves the city out, not the build.
+  const missing = INPUTS.filter((name) => !existsSync(join(folder, name)));
+  if (!missing.length) build(city, folder);
+  else {
+    rmSync(join(to, city), { recursive: true, force: true }); // never an older set
+    console.warn(`${city}: data/out/${city}/ lacks ${missing.join(", ")}, its set is left out`);
+  }
 }

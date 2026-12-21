@@ -53,3 +53,21 @@ your files, commit only your paths, never deploy, never write to the remote data
 
 ## Results
 (filled in as sessions finish)
+
+### Session 1: hours for several cities (built 2026-12-22, not deployed)
+- The Вінниця job is now `apps/worker/src/svitlobot/`, one run per entry of `cities.ts` (id, folder, name in the
+  alarm email, cron). Вінниця's id, cron, stored state and email text are unchanged.
+- Івано-Франківськ is in `packages/shared/src/cities.ts` with `live: false` and the provisional box, cron
+  `2-59/10 * * * *`. Three of the free plan's 5 triggers are used; Хмельницький would be the fourth (`7-59/10` is free).
+- **A new Svitlobot city:** `svitlobot/cities.ts`, shared `cities.ts`, the cron in `wrangler.toml`, texts in
+  `city-texts.ts` and `about-cities.ts` (one `svitlobot("<company>")` line), `OTHER_CITIES` in `build-data.mjs`.
+- Defaults chosen: texts say area «Івано-Франківська», addresses «Прикарпаттяобленерго»; «Про застосунок» has no link
+  and assumes buildings and places come from OpenStreetMap and Overture, as for Вінниця (**check after the import**).
+  A city set is built only when all four import files are present. `/<city>` links now accept a hyphen.
+  The unused `fetch-text.ts` is deleted.
+- Migration `0007_drop_houses_position.sql`, applied locally only; live: `npx wrangler d1 migrations apply svitlomap
+  --remote` in `apps/worker`. No query used the index.
+- Checked: 903 JS tests, type check, web build (without Івано-Франківськ data), local `wrangler dev` runs of both
+  Svitlobot crons with real hours for 2026-12-22 (no local push subscriptions, so no pushes were exercised live).
+  Not checked: the app's screens in a browser (no city data yet), CPU time on Cloudflare.
+

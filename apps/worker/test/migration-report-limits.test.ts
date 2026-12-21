@@ -15,12 +15,13 @@ describe("migration 0005", () => {
     const fresh = fakeD1().sqlite;
     const old = fakeD1().sqlite;
     old.exec("DROP TABLE rate_tries; DROP INDEX houses_strip;");
+    old.exec("CREATE INDEX houses_position ON houses (lat, lon)");
     old.exec(`INSERT INTO houses (street_id, house, house_key, subqueue, lat, lon)
       VALUES (1, '1', '1', '1.1', 49.84, 24.03)`);
     old.exec(migration);
     expect(shape(old, "rate_tries")).toEqual(shape(fresh, "rate_tries"));
     expect(indexSql(old, "houses_strip")).toEqual(indexSql(fresh, "houses_strip"));
-    expect(indexSql(old, "houses_position")).toBeTruthy(); // stays until migration 0007
+    expect(indexSql(old, "houses_position")).toContain("CREATE INDEX"); // stays until 0007
     expect(old.prepare("SELECT COUNT(*) AS n FROM houses").get()).toEqual({ n: 1 });
   });
 
