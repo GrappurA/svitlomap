@@ -1,4 +1,5 @@
 // The contract of /api/push-key, /api/alerts and the pushed messages.
+import type { ReportError } from "./report-types.ts";
 import type { Outage, Subqueue } from "./types.ts";
 
 /** What the browser's push subscription holds; keys are base64url. */
@@ -62,12 +63,21 @@ export interface TodayChangedMessage {
 }
 
 export type ScheduleMessage = TomorrowMessage | WarningMessage | TodayChangedMessage;
-export type PushMessage = ReturnMessage | ScheduleMessage;
+
+/** Sent once to a push address the server has not stored yet, to see that it works (audit F3). */
+export interface WelcomeMessage { type: "welcome" }
+
+export type PushMessage = ReturnMessage | ScheduleMessage | WelcomeMessage;
+
+/** The refusals of POST /api/alerts: a report's, or the test push did not arrive. */
+export type AlertError = ReportError | "push_failed";
 
 export const ALERT_LIMITS = {
   linesPerDevice: 5,
   deviceWritesPerDay: 20,
-  ipWritesPerDay: 60,
+  ipWritesPerDay: 60,         // per IPv4 address or IPv6 /64
+  networkWritesPerDay: 120,   // per IPv6 /48: one person can hold many /64s (audit F3)
+  ownerEmailAt: 400,          // the owner gets one email a Kyiv day once this many are stored
   totalAlerts: 500,         // free plan; 2,500 on the paid one (docs/public-launch-plan.md)
   pushesPerReport: 40,      // a Worker request may make 50 subrequests (free plan)
   expiryMs: 30 * 24 * 60 * 60 * 1000,  // an alert the app has not sent again this long is deleted

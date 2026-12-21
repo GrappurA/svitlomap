@@ -35,6 +35,11 @@ export function setupAlerts({ keys = true } = {}) {
   let reply: PushReply = async () => new Response(null, { status: 201 });
   const fetch = vi.fn((_url: string, _init: RequestInit) => reply());
   const background = { waitUntil: (task: Promise<unknown>) => void tasks.push(task), fetch };
+  // Sign-ups use their own push service, so the test push of a new address (audit F3) is not
+  // counted with the pushes a test is about.
+  let welcomeReply: PushReply = async () => new Response(null, { status: 201 });
+  const welcomeFetch = vi.fn((_url: string, _init: RequestInit) => welcomeReply());
+  const signUpBackground = { ...background, fetch: welcomeFetch };
 
   const call = async (path: string, body: unknown, { ip = "203.0.113.5", now = NOW } = {}) => {
     const request = new Request(`https://x${path}`, {
@@ -42,7 +47,8 @@ export function setupAlerts({ keys = true } = {}) {
       headers: { "content-type": "application/json", "cf-connecting-ip": ip },
       body: typeof body === "string" ? body : JSON.stringify(body),
     });
-    const response = await handleRequest(request, env, now, background);
+    const response = await handleRequest(
+      request, env, now, path === "/api/alerts" ? signUpBackground : background);
     return { status: response.status, body: (await response.json()) as any };
   };
   const get = (path: string) => handleRequest(new Request(`https://x${path}`), env, NOW);
@@ -51,7 +57,10 @@ export function setupAlerts({ keys = true } = {}) {
     while (tasks.length) await tasks.shift();
   };
   const replyWith = (next: PushReply) => void (reply = next);
-  return { ...api, env, call, get, fetch, background, tasks, settle, replyWith };
+  const welcomeWith = (next: PushReply) => void (welcomeReply = next);
+  return {
+    ...api, env, call, get, fetch, background, tasks, settle, replyWith, welcomeFetch, welcomeWith,
+  };
 }
 
 export const THIRD = "3c2b1a09-8f7e-4d6c-9b5a-493827160504";

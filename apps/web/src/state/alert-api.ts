@@ -1,6 +1,14 @@
 // GET /api/push-key, POST /api/alerts and /api/alerts/off.
-import type { AlertOffRequest, AlertRequest } from "@svitlomap/shared";
-import { type PostResult, readRefusal } from "./report-api.ts";
+import type { AlertError, AlertOffRequest, AlertRequest } from "@svitlomap/shared";
+import { readRefusal } from "./report-api.ts";
+
+export type AlertPostResult = { ok: true } | { ok: false; problem: AlertError | "offline" | "failed" };
+
+/** As readRefusal, and also the refusal only alerts have: the test push did not arrive. */
+export function readAlertRefusal(body: unknown): AlertError | "failed" {
+  const code = (body as { error?: unknown } | null)?.error;
+  return code === "push_failed" ? code : readRefusal(body);
+}
 
 /** null: the server has no push keys; undefined: it was not reached or answered oddly. */
 export async function fetchPushKey(): Promise<string | null | undefined> {
@@ -19,7 +27,7 @@ export function readPushKey(body: unknown): string | null | undefined {
   return typeof key === "string" && key ? key : undefined;
 }
 
-async function post(path: string, request: AlertRequest | AlertOffRequest): Promise<PostResult> {
+async function post(path: string, request: AlertRequest | AlertOffRequest): Promise<AlertPostResult> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -33,7 +41,7 @@ async function post(path: string, request: AlertRequest | AlertOffRequest): Prom
   }
   if (response.status === 201) return { ok: true };
   const body: unknown = await response.json().catch(() => null);
-  return { ok: false, problem: readRefusal(body) };
+  return { ok: false, problem: readAlertRefusal(body) };
 }
 
 export const postAlert = (request: AlertRequest) => post("/api/alerts", request);

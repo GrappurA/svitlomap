@@ -17,10 +17,10 @@ export type PushResult = "sent" | "gone" | "failed" | "refused";
 
 const TIMEOUT_MS = 10_000;
 
-/** `ttlS`: how long the push service may hold the message. */
+/** `ttlS`: how long the push service may hold the message; `timeoutMs`: how long to wait for it. */
 export async function sendPush(
   fetcher: Fetcher, vapid: Vapid, subscription: Subscription, payload: unknown, now: Date,
-  ttlS: number,
+  ttlS: number, timeoutMs = TIMEOUT_MS,
 ): Promise<PushResult> {
   // Checked again here, so a stored row can never make the Worker fetch any other URL.
   const endpoint = pushEndpoint(subscription.endpoint);
@@ -41,7 +41,7 @@ export async function sendPush(
       },
       body,
       redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     await response.body?.cancel();
     if (response.status === 404 || response.status === 410) return "gone";
