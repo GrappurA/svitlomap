@@ -51,6 +51,13 @@ still built hidden, with the shortfall written here.
 Rules for every session: work on `ux-fixes` in the main folder (imports need the gitignored `data/`), touch only
 your files, commit only your paths, never deploy, never write to the remote database, never push.
 
+## Live database and deploys
+- **2026-12-22 01:48 Kyiv:** migration `0007` applied `--remote`; `ivano-frankivsk_addresses.sql` loaded (25,821 rows,
+  75,249 writes). Lviv (27,805) and Вінниця (10,806) house rows unchanged. No deploy yet. **Do not load it again
+  unless it changes.** Database before it: bookmark `00000571-00000000-00005148-cf3f596352055a8fee382671ee4e6200`.
+- The free plan allows 100,000 row writes a day, reset at 02:00 Kyiv; past it Lviv's schedule could not be saved either.
+  One house row costs about 3 writes, so Хмельницький and Полтава must be counted before loading.
+
 ## Results
 (filled in as sessions finish)
 
