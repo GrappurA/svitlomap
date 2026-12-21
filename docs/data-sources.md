@@ -231,3 +231,26 @@ hand already works). User to decide.
   over OSM, which already has most apartment blocks; the gap is private houses.
 - Стрижавка: no open register; its council site (stryzhavska-rada.gov.ua) posts address decisions.
 - OSM address points (not on outlines): count not done, Overpass gave 502/504 repeatedly.
+
+## Івано-Франківськ (Прикарпаттяобленерго), checked 2026-12-21
+Research only: nothing imported, no plan approved. Close to Lviv in difficulty, far easier than Вінниця.
+- **Subqueues:** the same 12 (1.1 to 6.2).
+- **Address list (good):** 12 official PDFs, one per subqueue, for 01.10.2026 to 01.04.2027, on
+  <https://oe.if.ua/uk/sections/5e9f1c5fdb9c42704449b999> under «Графіки погодинних вимкнень». Ignore the
+  «Графіки аварійних вимкнень» files there: a different, 10-queue list. Real tables with a text layer; every
+  row has черга, підчерга, район, settlement, street, houses. pdfplumber reads 15,226 rows for the oblast.
+- **Read with our own Lviv code** (`addresses/catalog.py`): the city has 445 streets and 10,713 houses, 311
+  of them under several subqueues; 477 entries skipped, mostly «б/н». Listed as separate settlements:
+  Крихівці 2,384 houses, Угорники 1,971, Вовчинець 1,499, Микитинці 1,121, Хриплин 642.
+- **Live lookup agrees:** 12 random city houses, 12 the same as the PDF. It is a POST to
+  `be-svitlo.oe.if.ua/schedule-by-search`; no bot check seen. Request limits not tested.
+- **Hours, two sources:** official JSON `be-svitlo.oe.if.ua/schedule-by-queue?queue=1.1` (today and tomorrow,
+  from/to times, approval time), and Svitlobot `ivano_frankivsk/<1.1..6.2>.json` (CC BY 4.0, archive since
+  2026-11-16). Both gave the same hours for 1.1 on 22.12. Not tested from a Cloudflare Worker.
+- **City address register** (data.gov.ua, CC BY, `c38eb2a8-dd9e-4e8c-87b4-4293270697c7`): about 1,000 rows, no
+  coordinate columns, and has an applicant name column (never use it). Little use.
+- **Terms:** not looked for. robots.txt of `svitlo.oe.if.ua` allows everything; `oe.if.ua` disallows
+  `*/shutdowns_table` and a few others, not the PDFs.
+- **Grey share: not measured yet.** On 2026-12-21 overpass-api.de dropped connections and the kumi.systems
+  mirror answered «No such file or directory» for its database. Needs addressed OSM buildings inside relation
+  2362670, matched with `addresses/` as for Lviv.
