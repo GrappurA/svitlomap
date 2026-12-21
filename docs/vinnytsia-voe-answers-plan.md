@@ -44,10 +44,10 @@ A later, larger CSV goes through the same steps from 1.
 Built in the main session (Opus 5.5), no subagents: the steps are few and depend on each other.
 
 ## Result (built 2026-12-21, NOT deployed)
-- **Import:** 967 of 967 answers used, 0 rejected, 21 new streets; grey 58.7% -> **54.0%** (12,121 -> 11,153 buildings).
-  First built with 974; 7 wrong ones dropped the same day, see «Wrong matches» below.
+- **Import:** 956 of 956 answers used, 0 rejected, 20 new streets; grey 58.7% -> **54.1%** (12,121 -> 11,164 buildings).
+  First built with 974; 7 wrong and 11 doubtful ones dropped the same day, see «Wrong matches» below.
   Without the answers file the three outputs are byte-identical to before. Lviv's files are unchanged.
-- **Database file:** `vinnytsia_added.sql`, 21 streets and 973 house rows; loads into the local database.
+- **Database file:** `vinnytsia_added.sql`, 20 streets and 962 house rows; loads into the local database.
   `vinnytsia_places.sql` did not change, so it needs no loading.
 - **Tests:** 151 Python tests (11 new) and the type check pass; JS has only the known CC BY credit failure. Build passes.
 - **Hours against Svitlobot (2026-12-21):** for 7 of 11 підчерги every version VOE showed is also in Svitlobot's history
@@ -63,9 +63,9 @@ The numbers in the dry run above are from before this was known.
 - **Dropped, 7 answers** (approved by the user, passed on by another session, checked in the log): 2-й проїзд Гната Юри 3, 5, 7
   and 2-й проїзд Черняховського 2, 3, 5-А (VOE answered for «провулок 2-й 50 річчя Перемоги»); 1-й провулок
   Омеляна Грабця 5 (answered for «проїзд 1-й Автомобілістів»). Only `data/vinnytsia/voe-answers.csv` was changed.
-- **Open, still in the data:** 2-й провулок Франка 2, 3, 5, 7, 9, 11, 13 at 5.1; VOE's PDF gives «пров. 2-й І.Франко» to 4.1.
-- **Open, still in the data:** 10 answers are for a neighbouring number («weak house match»). Five agree with that house's own
+- **Dropped, 7 doubtful answers** (user, «Drop them»): 2-й провулок Франка 2, 3, 5, 7, 9, 11, 13 at 5.1; VOE's PDF gives «пров. 2-й І.Франко» to 4.1.
+- **Neighbouring number**, 10 answers («weak house match»). Six are kept. Five agree with that house's own
   answer: Миргородського 9-А, 86-А, 113-А, Садовського 23А, Зелений пров. 11-А. So does Чикаленка 44/1 (44А).
-  Four have nothing to compare with: Бабія 37-А, Прибережний тупик 2-А and 4-А, Коріатовичів 114 к5 (114/2).
+  Four had nothing to compare with and were **dropped** too: Бабія 37-А, Прибережний тупик 2-А and 4-А, Коріатовичів 114 к5 (114/2).
 - **Cannot be ruled out:** other wrong picks. The script warns only when no longer word is shared, and does not save the street
   it chose. A later file should carry VOE's own street and house name for each answer.

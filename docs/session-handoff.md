@@ -12,11 +12,9 @@ On the user's request the case «credits Svitlobot under CC BY 4.0» is gone fro
 names and links Світлобот, without the CC BY licence. Old copies in `.claude/worktrees` keep the test; the new root `vitest.config.ts` makes `npm test` skip them (893 pass, 0 fail). New project rule in CLAUDE.md: never change data outside the project folder.
 
 ## Вінниця addresses from the user's file, 2026-12-21 (BUILT, NOT DEPLOYED, not pushed)
-[vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md), result at the end. 967 addresses with a підчерга (user's file, 7 wrong ones dropped,
-collected from VOE's lookup; exception approved by the user) are in `data/out/vinnytsia/`, grey 58.7% -> 54.0%. Code: `answers.py`,
-`added.py`, `export_added.py` in `scripts/import/vinnytsia/`. **Open for the user before deploy:**
-2-й провулок Франка (7 houses, 5.1 against the PDF's 4.1) and 4 unsure house matches, see «Wrong matches» in the plan.
-**Next, only on the user's go:** in `apps/worker`
+[vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md), result at the end. 956 addresses with a підчерга (user's file, 18 wrong or doubtful ones dropped,
+collected from VOE's lookup; exception approved by the user) are in `data/out/vinnytsia/`, grey 58.7% -> 54.1%. Code: `answers.py`,
+`added.py`, `export_added.py` in `scripts/import/vinnytsia/`. **Next, only on the user's go:** in `apps/worker`
 `npx wrangler d1 execute svitlomap --remote --file=../../data/seed/vinnytsia_added.sql` (once; a second run fails on
 repeated keys), then deploy from the main folder. **Any deploy from here already carries the new map data, so load the
 file first.** Migration `0007` is not needed for this. Rollback: `npx wrangler rollback 082c8a60-da13-43e5-b53f-772d3f13e315`.
