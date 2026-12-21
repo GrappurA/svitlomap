@@ -255,3 +255,29 @@ hand already works). User to decide.
   «масив» often follow no «вул.».
 - **Non-household list:** also 18.12.2026, 37 pages, all 12 підчерги. Not used.
 - **robots.txt:** `hoe.com.ua/robots.txt` answers with the 404 page, so no bans. No terms of use looked for.
+
+## Полтава (Полтаваобленерго, POE): address list read, checked 2026-12-22
+- **File:** «Графік погодинного відключення» 2026-10-01 to 2027-04-01, in force from 2026-12-09, 140 pages, PDF:
+  <https://www.poe.pl.ua/wp-content/uploads/2026/12/HPV_26_27-hruden-onovlenyj-.sajt.pdf>. The only list linked on
+  `/disconnection/hrafik-pohodynnoho-vidkliuchennia-elektroenerhii/` on 2026-12-22. `robots.txt` allows it. Terms not checked.
+- **Reader:** `scripts/import/poe/run.py` (`data/poltava/list.pdf` -> `list.json`, `list-unread.json`). A boxed table: row
+  number, free text. It reads the Полтава city rows and the «Полтавська дільниця РЕМ» rows (villages of the district, near and far).
+- **Only 5 підчерги have addresses here:** the city's streets are only under 1.1, 3.1 and 5.1, the villages' mostly under 1.2, 3.2
+  and 5.1. 4.1 has firms only; 2.x, 4.2 and 6.x have no Полтава heading at all.
+
+| | 1.1 | 1.2 | 3.1 | 3.2 | 5.1 | all |
+|---|---|---|---|---|---|---|
+| houses | 2,778 | 265 | 1,588 | 201 | 1,903 | 6,735 |
+| ranges | 7 | 0 | 4 | 0 | 1 | 12 |
+| whole streets | 323 | 317 | 269 | 211 | 282 | 1,402 |
+| whole villages | 0 | 36 | 0 | 37 | 25 | 98 |
+| unread pieces | 32 | 7 | 10 | 2 | 25 | 76 |
+
+- **Conflicts, recorded and not resolved:** 27 streets whole in several підчерги, 39 whole in one with houses in another,
+  188 houses in several. A whole street in either street list is not safe to use as an answer.
+- **Fields to respect when matching:** `type` is null when the document does not say or the run of names makes it doubtful;
+  `type_from_run`: the type was written at an earlier street; `settlement_doubt`: a village named inside a city row, after
+  which the row may slide back to city streets («с.Щербані …, Європейська,233»); `sides` of a range is always `unknown`,
+  as the document never says. «К.Шосе» is read as Київське (both spellings are in the document); «Х.Шосе» is left as `Х.`.
+- **Checks:** 65 random entries (13 per підчерга, `sample.py`) against the plain page text: 0 wrong. Every number in the
+  rows ends up in the list or the report, except digits in firms' names. What was not checked: whether the document itself is right.
