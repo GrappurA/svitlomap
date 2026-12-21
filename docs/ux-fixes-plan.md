@@ -102,3 +102,16 @@ building popups and socket reports get the colours too. **(default)**
 8. Update `decisions.md` and the handoff. Deploy from a clean tree only after the user says so.
 
 No subagents: the steps share the same few files.
+
+## Follow-up: «Відгук» gets selected (drafted 2026-12-21, waiting for approval)
+User, 2026-12-21: «remove 'vidguk' selecting».
+
+**Cause (from the code, not reproduced on a phone):** the map and its credits have `user-select: none` (`map.css`),
+but the controls lying over the map do not. A long press on or near them can highlight their text.
+
+**Fix**, `apps/web/src/app/home.css` only: no text selection, no iPhone long-press menu and no tap flash for `.map-buttons`
+(«Відгук», «Де я»), `.home-top` (search row, legend, schedule line) and `.cta` («Де зарядитись»). All of them, because on
+«Відгук» alone the selection would jump to the next text. Taps, the press animation and text in panels stay as they are.
+
+**Check:** web tests, build, computed styles and a tap on each button in the Browser pane at 375 px. The long press itself
+needs a real phone. Then one commit; deploy on the user's go (web only; rollback `1ba3af89-574b-481f-9916-2fbda12725ab`).

@@ -1,4 +1,9 @@
 /* Home screen: search row, legend and schedule line at the top, main button at the bottom. */
+/* All of it lies over the map: a long press must not highlight its text. */
+.home-top, .map-buttons, .cta {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
 .home-top {
   position: absolute; z-index: 2; top: calc(16px + env(safe-area-inset-top, 0px));
   left: 14px; right: 14px; display: flex; flex-direction: column; pointer-events: none;
