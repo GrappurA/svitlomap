@@ -36,7 +36,7 @@ and house lists print, which are also what was asked.
 6. Verify: Python and JS tests, type check, web build, 50 random new houses against the raw answers, other cities'
    `data/out` and `data/seed` unchanged.
 
-## Result (2026-12-22, built locally; not committed, not loaded, not deployed)
+## Result (2026-12-22, live but hidden since 14:36, committed)
 | Addressed buildings (6,659) | Before | After |
 |---|---|---|
 | Grey, all | 2,642 (39.7%) | 1,752 (26.3%) |

@@ -1,7 +1,7 @@
 # Івано-Франківськ: hours straight from Прикарпаттяобленерго
 
 **Status: step 1 approved and DONE 2026-12-22: the feed answers a Worker. Step 2 approved, built and
-LIVE the same day at 10:12 Kyiv (version `fa142d78`, migration `0008` applied); not committed. Step 3: review on 2026-12-25 at 11:00.**
+LIVE the same day at 10:12 Kyiv (version `fa142d78`, migration `0008` applied); committed in `01339eb`. Step 3: review on 2026-12-25 at 11:00.**
 
 ## Goal
 Read Івано-Франківськ's outage hours from the power company's own feed, and keep Svitlobot as the backup.

@@ -47,12 +47,13 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/audit-fixes-f3-f5-plan.md](docs/audit-fixes-f3-f5-plan.md): fixes for F3, F4, F5 of the audit (live)
 - [docs/release-order-plan.md](docs/release-order-plan.md): order of the F1-F5 release and the merge (done)
 - [docs/two-cities-plan.md](docs/two-cities-plan.md): Івано-Франківськ (public), Хмельницький, Полтава (live, hidden)
-- [docs/khmelnytskyi-more-data-plan.md](docs/khmelnytskyi-more-data-plan.md): more Хмельницький addresses (step 1 built, not live)
+- [docs/khmelnytskyi-more-data-plan.md](docs/khmelnytskyi-more-data-plan.md): more Хмельницький addresses (step 1 map live, hidden; addresses load 2026-12-23 02:20)
 - [docs/frankivsk-villages-plan.md](docs/frankivsk-villages-plan.md): Івано-Франківськ villages, Підлужжя added (live)
 - [docs/frankivsk-official-hours-plan.md](docs/frankivsk-official-hours-plan.md): Івано-Франківськ hours from the power company (comparison live, review 2026-12-25)
 - [docs/poltava-form-plan.md](docs/poltava-form-plan.md): Полтава grey addresses from the company's address form (live, hidden)
 - [docs/lviv-frankivsk-coverage-plan.md](docs/lviv-frankivsk-coverage-plan.md): more coloured buildings in Lviv and Івано-Франківськ (live)
 - [docs/grey-houses/README.md](docs/grey-houses/README.md): grey houses to look up by hand, one CSV per town
 - [docs/loe-answers-plan.md](docs/loe-answers-plan.md): import of hand-checked LOE answers (draft)
+- [docs/loe-scraper-plan.md](docs/loe-scraper-plan.md): 40 Lviv buildings from the user's LOE script (live)
 - [docs/telegram-groups.md](docs/telegram-groups.md): open Telegram groups in Львів, Вінниця, Івано-Франківськ
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

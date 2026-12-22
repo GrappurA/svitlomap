@@ -19,7 +19,7 @@ boundary for it.
   computer). No city geoportal with addresses was found.
 - **Left for exact data:** adding house numbers to OSM on the spot, a licensed address file, or asking the city.
 
-## Built 2026-12-22 (LIVE: both database files loaded 2026-12-22 about 10:27, do not load again; public since `fd6e2460`; not committed)
+## Built 2026-12-22 (LIVE: both database files loaded 2026-12-22 about 10:27, do not load again; public since `fd6e2460`; committed in `01339eb`)
 - **Підлужжя added:** 57 streets, 679 houses, all searchable. OSM has no boundary for it, so only buildings listed in `PLACED`
   (`ivano_frankivsk/config.py`) are its own: 8, of them 6 coloured.
 - **13 addressed buildings outside every OSM boundary got their village** from the first ten digits of their plot number,

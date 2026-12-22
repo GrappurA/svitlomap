@@ -57,7 +57,7 @@ Part 2 of the seed is due after 02:00 Kyiv on 2026-12-23. Step 1 changes streets
 (limit 100,000 a day), then rebuild zones and places and deploy hidden.
 Checks: Python tests, 50 random newly coloured buildings against the PDF, other cities' files byte-identical.
 
-## Step 1 built, 2026-12-22 (map deployed hidden in `fa142d78`; the load runs 2026-12-23 02:20; not committed)
+## Step 1 built, 2026-12-22 (map deployed hidden in `fa142d78`; the load runs 2026-12-23 02:20; committed in `01339eb`)
 - **Done:** the four aliases in `khmelnytskyi/aliases.py`, with tests. No matcher change was needed.
 - **Buildings:** 194 gained a підчерга (Михальчука 93, Кудрянки 54, Білаша 31, Параджанова 16); none lost or changed one.
   Coloured 13,322 -> 13,516; addressed grey 3,287 -> 3,094 (19.8% -> 18.6%), as estimated (one of the 194 is not in that count).

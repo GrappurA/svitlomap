@@ -1,6 +1,6 @@
 """Address and building import: PDF rows + OSM buildings (+ the city address register, if saved
-as data/register.csv) + the villages (data/villages) -> D1 seed, building GeoJSON, streets.json,
-report. data/seed/villages.sql holds the villages' rows alone, to load beside existing Lviv rows.
+as data/register.csv, and single answers from LOE's site, if in data/loe-answers) + the villages
+(data/villages) -> D1 seed, building GeoJSON, streets.json, report. data/seed/villages.sql holds the villages' rows alone, to load beside existing Lviv rows.
 
 Run from the project root:
     ./.venv/Scripts/python -I -X utf8 scripts/import/addresses/run.py [--reparse]
@@ -14,9 +14,11 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts" / "import"))  # -I leaves the import root off the path
 
 from addresses.aliases import ALIASES  # noqa: E402
+from addresses.answers_file import read_answers, with_answer_streets  # noqa: E402
 from addresses.buildings import address_of, feature, ring_of  # noqa: E402
 from addresses.catalog import build_catalog  # noqa: E402
 from addresses.colour import add_only, colour  # noqa: E402
+from addresses.overlay import overlay  # noqa: E402
 from addresses.pdf_rows import load_rows  # noqa: E402
 from addresses.register import read_register  # noqa: E402
 from addresses.register_match import place_points  # noqa: E402
@@ -84,6 +86,9 @@ def main(argv):
     passes = [colour(elements, addresses, placed, register, names, catalog)
               for names in (plain, street_of)]
     coloured = add_only(*passes)
+    paired = len(coloured.subqueues)
+    answered, kept = overlay(read_answers(DATA / "loe-answers"), coloured,
+                             with_answer_streets(street_of), catalog, elements)
     matches, points = coloured.matches, coloured.points
     features = [item for element in elements
                 if (item := feature(element, coloured.subqueues.get(element["id"], [])))]
@@ -110,8 +115,9 @@ def main(argv):
     extra = {"buildings": len(elements), "features": len(features), "other_town": other_town}
     print(format_report(catalog, coverage(matches), pdf_agreement(catalog, live), agree,
                         differing, extra))
-    print(f"street pairs added {len(coloured.subqueues) - len(passes[0].subqueues)} "
-          "coloured buildings")
+    print(f"street pairs added {paired - len(passes[0].subqueues)} coloured buildings")
+    print(f"LOE site answers coloured {len(answered)} buildings; already coloured, left alone: "
+          f"{len(kept)}")
     print(f"houses with coordinates: {len(points)} of {catalog.house_count()}")
     print(f"register: {len(register)} addresses; "
           f"outlines coloured from it: {len(coloured.from_register)}")

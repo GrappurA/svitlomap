@@ -1,6 +1,6 @@
 # Lviv: put the hand-checked LOE answers on the map
 
-**Status: draft 2026-12-22, waiting for approval. Nothing is built.** Going live needs a separate yes.
+**Status: draft 2026-12-22, waiting for approval. Nothing is built, but [loe-scraper-plan.md](loe-scraper-plan.md) made `answers.py` and `overlay.py`, which this can extend.** Going live needs a separate yes.
 
 Goal: what the user writes in `loe-all.csv` ([grey-houses/README.md](grey-houses/README.md)) colours exactly the buildings of
 that row, and the address is found in search. A partly filled file works, and the import can be run again as more is filled in.
