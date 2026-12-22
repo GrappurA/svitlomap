@@ -95,6 +95,21 @@ Parser: `scripts/import/oeif/`. Matching: `scripts/import/citylist/` (city-neutr
 house lists, seed); this city's settings and hand fixes: `scripts/import/ivano_frankivsk/`. Load locally, in
 `apps/worker`: `npx wrangler d1 execute svitlomap --local --file=../../data/seed/ivano-frankivsk_addresses.sql`.
 
+### Places and zones of any other city
+Cities beside Lviv are entries in `scripts/import/common/cities.py` (box, projection centre, `fill_reach`).
+Each needs `data/<id>/osm-places.json` and `osm-roads.json` (Overpass `out geom`; driveways are ignored) and
+`data/out/<id>/buildings.geojson` from its address import.
+
+    ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/fetch_overture.py --city <id>   # network, once
+    ./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py --city <id>
+    ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py --city <id>
+
+Places go to `data/out/<id>/places.json` and `data/seed/<id>_places.sql`, zones to `data/out/<id>/zones.geojson`.
+`places` has no city column, so Lviv's `places.sql` deletes everything outside the other cities' boxes.
+**A `places.sql` written before a city was added would delete that city's places: run the Lviv places import
+again before loading it.** Then, in `apps/worker`:
+`npx wrangler d1 execute svitlomap --local --file=../../data/seed/<id>_places.sql`.
+
 ## Load the local database (in `apps/worker`)
     npx wrangler d1 execute svitlomap --local --file=schema.sql
     npx wrangler d1 execute svitlomap --local --file=../../data/seed/addresses.sql

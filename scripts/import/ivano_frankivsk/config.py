@@ -1,9 +1,11 @@
 """Івано-Франківськ: the city id, the box, the settlements in it and hand fixes. Data only."""
+from common.cities import CITIES
+
 CITY = "ivano-frankivsk"
 MAIN = "Івано-Франківськ"
 DISTRICT = "Івано-Франківський"  # equal village names exist in other districts
 FIRST_ID = 400_000_001
-BOX = (24.635, 48.855, 24.795, 48.975)  # west, south, east, north
+BOX = CITIES["ivano-frankivsk"].box  # west, south, east, north
 
 # settlement as the lists write it -> OSM relation of its boundary
 SETTLEMENTS = {

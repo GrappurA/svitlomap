@@ -3,7 +3,7 @@ import unittest
 from shapely.geometry import LineString, Point, Polygon
 
 from zones.assign import block_totals
-from zones.network import city_blocks
+from zones.network import zone_roads, city_blocks
 
 
 def grid():
@@ -39,6 +39,11 @@ class NetworkTest(unittest.TestCase):
         filled = [t for t in totals if t]
         self.assertEqual(len(filled), 1)
         self.assertAlmostEqual(filled[0]["1.1"], house.area / 2)
+
+    def test_driveways_bound_no_block(self):
+        ways = [{"tags": {"highway": "residential"}}, {"tags": {"highway": "service"}},
+                {"tags": {"railway": "rail"}}, {"tags": {}}]
+        self.assertEqual(zone_roads(ways), [ways[0], ways[2]])
 
 
 if __name__ == "__main__":

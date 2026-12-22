@@ -10,6 +10,19 @@ from shapely.geometry import LineString
 from shapely.geometry.polygon import orient
 
 TOLERANCE_M = 1.5
+# Driveways and footways do not bound a block: a download that holds them is cut to Lviv's query.
+ZONE_HIGHWAYS = {
+    "motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential",
+    "living_street", "pedestrian", "motorway_link", "trunk_link", "primary_link",
+    "secondary_link", "tertiary_link",
+}
+
+
+def zone_roads(elements):
+    """The ways of an Overpass answer that bound blocks: the streets above and railways."""
+    return [e for e in elements
+            if (e.get("tags") or {}).get("highway") in ZONE_HIGHWAYS
+            or (e.get("tags") or {}).get("railway") == "rail"]
 
 
 def road_lines(elements, projection):

@@ -1,11 +1,11 @@
 """Zone import: OSM roads + matched buildings -> coloured blocks and their borders.
 
 Run from the project root, after the address import:
-    ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py [--city vinnytsia]
+    ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py [--city <id>]
 Lviv (default): reads data/roads.json (Overpass `out geom`), data/villages and
 data/out/buildings.geojson, writes data/out/zones.geojson.
---city vinnytsia: reads data/vinnytsia/osm-roads.json and data/out/vinnytsia/buildings.geojson
-(no villages), writes data/out/vinnytsia/zones.geojson.
+--city <id> (common/cities.py): reads data/<id>/osm-roads.json and data/out/<id>/buildings.geojson
+(no villages), writes data/out/<id>/zones.geojson.
 """
 import json
 import sys
@@ -16,11 +16,12 @@ sys.path.insert(0, str(ROOT / "scripts" / "import"))  # -I leaves the import roo
 
 from shapely.geometry import Polygon  # noqa: E402
 
+from common.cities import CITIES as OTHER_CITIES  # noqa: E402
 from common.villages import load_villages  # noqa: E402
-from zones.absorb import absorb  # noqa: E402
+from zones.absorb import absorb, drop_far  # noqa: E402
 from zones.assign import block_totals  # noqa: E402
 from zones.borders import border_lines  # noqa: E402
-from zones.network import city_blocks, road_lines  # noqa: E402
+from zones.network import city_blocks, road_lines, zone_roads  # noqa: E402
 from zones.output import area_features, border_features  # noqa: E402
 from zones.projection import Projection  # noqa: E402
 from zones.shares import THRESHOLD, winner  # noqa: E402
@@ -31,8 +32,8 @@ DATA = ROOT / "data"
 # city -> (roads, buildings and zones folder, projection centre, with villages)
 CITIES = {
     "lviv": (DATA / "roads.json", DATA / "out", (24.03, 49.84), True),
-    "vinnytsia": (DATA / "vinnytsia" / "osm-roads.json", DATA / "out" / "vinnytsia",
-                  (28.47, 49.25), False),
+    **{name: (DATA / name / "osm-roads.json", DATA / "out" / name, city.centre, False)
+       for name, city in OTHER_CITIES.items()},
 }
 
 
@@ -68,9 +69,10 @@ def city_of(argv):
 
 
 def main(argv):
-    roads, out, centre, with_villages = CITIES[city_of(argv)]
+    city = city_of(argv)
+    roads, out, centre, with_villages = CITIES[city]
     projection = Projection(*centre)
-    blocks = city_blocks(road_lines(read_json(roads)["elements"], projection))
+    blocks = city_blocks(road_lines(zone_roads(read_json(roads)["elements"]), projection))
     features = read_json(out / "buildings.geojson")["features"]
     villages = load_villages(DATA) if with_villages else []
     village_ids = [{e["id"] for e in data["buildings"]} for _, data in villages]
@@ -78,7 +80,9 @@ def main(argv):
     buildings = matched_buildings([f for f in features if f["id"] not in in_village], projection)
     totals, outside = block_totals(blocks, buildings)
     won = [winner(t) for t in totals]
-    labels = absorb(blocks, totals, won)
+    reach = OTHER_CITIES[city].fill_reach if city in OTHER_CITIES else None
+    labels = drop_far(blocks, won, absorb(blocks, totals, won),
+                      [polygon for polygon, _ in buildings], reach)
 
     pieces, piece_labels, split = split_blocks(blocks, totals, labels, buildings)
 

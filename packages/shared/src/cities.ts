@@ -31,10 +31,10 @@ export const CITIES: readonly City[] = [
     areas: [{ minLat: 49.185, maxLat: 49.335, minLon: 28.365, maxLon: 28.595 }],
   },
   {
-    // Hidden until the user says. The box is provisional.
+    // Hidden until the user says. The box is the import's (scripts/import/common/cities.py).
     id: "ivano-frankivsk", name: "Івано-Франківськ", nameAcc: "Івано-Франківськ",
-    dataCity: "ivano-frankivsk", center: { lat: 48.9226, lon: 24.7111 }, live: false,
-    areas: [{ minLat: 48.87, maxLat: 48.97, minLon: 24.64, maxLon: 24.79 }],
+    dataCity: "ivano-frankivsk", center: { lat: 48.9225, lon: 24.7103 }, live: false,
+    areas: [{ minLat: 48.855, maxLat: 48.975, minLon: 24.635, maxLon: 24.795 }],
   },
   {
     id: "test", name: "Тест", nameAcc: "Тест", dataCity: "lviv",

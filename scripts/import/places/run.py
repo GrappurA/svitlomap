@@ -2,12 +2,12 @@
 (data/seed/village_places.sql holds those alone). Run from the project root,
 after the address import (it writes the buildings used for subqueues):
 
-./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py [--city vinnytsia]
+./.venv/Scripts/python -I -X utf8 scripts/import/places/run.py [--city <id>]
 
---city vinnytsia: reads data/vinnytsia/osm-places.json, data/vinnytsia/overture.parquet (if
-there) and data/out/vinnytsia/buildings.geojson; writes data/seed/vinnytsia_places.sql (which
-first deletes the places inside the Вінниця box: the table has no city column) and
-data/out/vinnytsia/places.json. No villages.
+--city <id> (common/cities.py): reads data/<id>/osm-places.json, data/<id>/overture.parquet (if
+there) and data/out/<id>/buildings.geojson; writes data/seed/<id>_places.sql (which first deletes
+the places inside the city's box: the table has no city column) and data/out/<id>/places.json.
+No villages.
 """
 import sys
 from collections import Counter
@@ -16,32 +16,31 @@ from pathlib import Path
 IMPORT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(IMPORT_ROOT))  # -I leaves it off the path
 
+from common.cities import CITIES, box_sql, inside_box  # noqa: E402
 from common.villages import load_villages  # noqa: E402
 from places import files, merge, osm, overture  # noqa: E402
 from places.locate import BuildingIndex, map_places  # noqa: E402
 from places.villages import clear_sql, village_places  # noqa: E402
 
 DATA = IMPORT_ROOT.parents[1] / "data"
-VINNYTSIA_BOX = (28.365, 49.185, 28.595, 49.335)  # west, south, east, north: as vinnytsia/area.py
 
 
-def vinnytsia(argv):
-    """Places for Вінниця + Стрижавка."""
-    west, south, east, north = VINNYTSIA_BOX
-    folder = DATA / "vinnytsia"
+def other_city(city):
+    """Places for a city of common/cities.py."""
+    box = CITIES[city].box
+    folder = DATA / city
     elements = files.read_osm(folder / "osm-places.json")
     osm_places, skipped = osm.parse(elements)
     parquet = folder / "overture.parquet"
     rows = files.read_overture(parquet) if parquet.exists() else []
     overture_places, junk = overture.parse(rows)
     merged, duplicates = merge.merge(osm_places, overture_places)
-    merged = [p for p in merged if south <= p["lat"] <= north and west <= p["lon"] <= east]
-    clear = (f"DELETE FROM places WHERE lat BETWEEN {south} AND {north} "
-             f"AND lon BETWEEN {west} AND {east};\n")
-    files.write_seed(DATA / "seed" / "vinnytsia_places.sql", merged, clear)
-    index = BuildingIndex(files.read_buildings(DATA / "out" / "vinnytsia" / "buildings.geojson"))
+    merged = [p for p in merged if inside_box(box, p["lat"], p["lon"])]
+    clear = f"DELETE FROM places WHERE {box_sql(box)};\n"
+    files.write_seed(DATA / "seed" / f"{city}_places.sql", merged, clear)
+    index = BuildingIndex(files.read_buildings(DATA / "out" / city / "buildings.geojson"))
     entries = map_places(merged, index)
-    files.write_json(DATA / "out" / "vinnytsia" / "places.json", entries)
+    files.write_json(DATA / "out" / city / "places.json", entries)
     print(f"Overture: {'read ' + parquet.name if rows else 'no file, OSM only'}")
     summary(elements, skipped, osm_places, overture_places, junk, duplicates, merged, entries)
 
@@ -49,9 +48,10 @@ def vinnytsia(argv):
 def main(argv):
     if "--city" in argv:
         city = argv[argv.index("--city") + 1]
-        if city != "vinnytsia":
-            raise SystemExit(f"unknown city {city}: lviv (default) or vinnytsia")
-        return vinnytsia(argv)
+        if city != "lviv":
+            if city not in CITIES:
+                raise SystemExit(f"unknown city {city}: lviv (default), {', '.join(CITIES)}")
+            return other_city(city)
     elements = files.read_osm(DATA / "osm_places.json")
     osm_places, skipped = osm.parse(elements)
     overture_places, junk = overture.parse(files.read_overture(DATA / "overture.parquet"))
@@ -65,10 +65,8 @@ def main(argv):
         print(f"{village.name}: {', '.join(p['name'] for p in found)}")
     merged += in_villages
     # Lviv's seed keeps the other cities' places: the table has no city column.
-    west, south, east, north = VINNYTSIA_BOX
-    files.write_seed(DATA / "seed" / "places.sql", merged,
-                     f"DELETE FROM places WHERE NOT (lat BETWEEN {south} AND {north} "
-                     f"AND lon BETWEEN {west} AND {east});\n")
+    others = " AND ".join(f"NOT ({box_sql(c.box)})" for c in CITIES.values())
+    files.write_seed(DATA / "seed" / "places.sql", merged, f"DELETE FROM places WHERE {others};\n")
     files.write_seed(DATA / "seed" / "village_places.sql", in_villages,
                      clear_sql([data["boundary"] for _, data in villages]))
     index = BuildingIndex(files.read_buildings(DATA / "out" / "buildings.geojson"))

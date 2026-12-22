@@ -23,6 +23,17 @@ def is_filler(polygon, totals):
     return polygon.area < SMALL_M2 or 2 * polygon.area / polygon.length < THIN_M
 
 
+def drop_far(blocks, won, labels, houses, reach):
+    """labels without the fills farther than `reach` m from every house (polygons).
+
+    won: the labels before absorb; reach None keeps every fill."""
+    if reach is None or not houses:
+        return list(labels)
+    tree = shapely.STRtree(houses)
+    return [label if label == own or len(tree.query(block, predicate="dwithin", distance=reach))
+            else own for block, own, label in zip(blocks, won, labels)]
+
+
 def _segments(polygon):
     for ring in [polygon.exterior, *polygon.interiors]:
         points = list(ring.coords)

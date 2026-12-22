@@ -92,3 +92,25 @@ your files, commit only your paths, never deploy, never write to the remote data
   name's list too, unless another road still has that name; villages in the box are included.
 - Checked: Python tests, 50 random buildings and every row of the box's settlements against a second PDF
   extraction, Lviv's and Вінниця's `data/out` and `data/seed` files unchanged. Not checked: the data in the app.
+
+### Session 3: Івано-Франківськ places and zones (built 2026-12-22, local database only)
+| | Львів | Вінниця | Івано-Франківськ |
+|---|---|---|---|
+| Places (with a підчерга) | 1,901 (64%) | 740 (38%) | 707 (64%) |
+| Zone areas / borders | 1,368 / 4,139 | 689 / 1,557 | 640 / 1,548 |
+| Zone ground, km² | 44.4 | 20.5 | 13.5 |
+| Coloured buildings inside a zone | 96.7% | 93.4% | 97.6% |
+| Grey buildings inside a zone | 24.9% | 28.7% | 16.3% |
+| Zone ground over 60 m from any coloured building | 0.8% | 3.2% | 0.7% |
+
+- Cities beside Lviv are now one entry in `scripts/import/common/cities.py`; places, zones and the Overture
+  fetch read it. Box and centre are set in `packages/shared/src/cities.ts`.
+- Defaults chosen: zones ignore driveways (`service`) in the road download; for cities added from now on an
+  empty sliver is filled only within 100 m of a coloured building (strips had crept along the railway).
+  Вінниця and Lviv keep their old rule.
+- **Before loading Lviv's `places.sql` again, re-run its places import:** the file on disk deletes every place
+  outside Вінниця's box, Івано-Франківськ's included. It was left unchanged on purpose.
+- Checked: Python and JS tests, type check, web build with the city's set, a drawn map, Lviv's and Вінниця's
+  outputs and seeds byte-identical after a re-run (but for that one line of `places.sql`, then restored).
+  Not checked: the app's screens in a browser; the city-switch flight picture was not remade.
+

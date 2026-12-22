@@ -3,10 +3,11 @@
 data/vinnytsia/osm-boundaries.json is an Overpass `out geom` answer for the relations
 361818 (Вінниця, admin_level 9) and 5257894 (Стрижавка).
 """
+from common.cities import CITIES
 from common.geo import centroid, contains
 from villages.osm_map import boundary_rings
 
-BOX = (28.365, 49.185, 28.595, 49.335)  # west, south, east, north
+BOX = CITIES["vinnytsia"].box  # west, south, east, north
 VINNYTSIA = 361818
 STRYZHAVKA = 5257894
 
