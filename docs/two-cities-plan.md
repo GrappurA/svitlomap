@@ -117,3 +117,36 @@ your files, commit only your paths, never deploy, never write to the remote data
   outputs and seeds byte-identical after a re-run (but for that one line of `places.sql`, then restored).
   Not checked: the app's screens in a browser; the city-switch flight picture was not remade.
 
+### Session 4: Івано-Франківськ in the app and parity (checked 2026-12-22, local, `?testcity=1`, 375 px)
+| Area | Result | Note |
+|---|---|---|
+| Map zones, green / red / mixed / grey buildings | same | seen with a temporary local outage; zone borders as elsewhere |
+| Map credits | same | |
+| Map point by holding | same code | not tried |
+| Address search, several підчерги, villages | same | villages show in brackets and have house numbers |
+| «Мої місця», city on card | same | |
+| Підчерга by hand, marking a house | same | a house of another підчерга is refused |
+| Hours today / tomorrow, half hours, «Оновлено», source | same | tomorrow seen with a made-up local row |
+| Offline copy, red banner, grey after 3 days | same code | unit tests only |
+| Pushes, return alerts, timers | same code | unit tests only; the pane blocks notifications |
+| Reports | same | sent from a saved line, marked on a nearby place; the majority override was not tried |
+| «Де зарядитись», «Додати місце» | same | sockets, generators and closed places not tried |
+| City chip, picker, `/ivano-frankivsk`, switching | same | |
+| «Про застосунок» | differs (user's wording) | plain «Графіки: Світлобот.», no link, no grey-buildings line |
+| Grey buildings | better | 10.0% of addressed buildings (Вінниця 54.1%, Lviv 21.5%) |
+| Page title, share preview, app description | differs | name only the live cities; change at launch |
+| Install guide, review form, support button | same | no city in them |
+
+- **Without the switch** (`?testcity=0`, storage cleared): the link opens Lviv; the start question, chip and picker have
+  no Івано-Франківськ; a phone there is told it is outside the cities. `/vinnytsia` and Lviv open as before.
+- **Box and centre** in `cities.ts` match the import. «Про застосунок»'s sources are right: buildings from OSM, places
+  from OSM and Overture.
+- **Flight picture** remade once for all five cities: 22.9-35.7 E, 48.2-50.5 N at zoom 7.75 (3919 x 1081 px, under the
+  4096 px texture limit), 256 KB (was 153 KB). A little softer than before. Checked as an image; no mid-flight frame was
+  captured (the flight ended before the screenshot), so **look at a Lviv-Вінниця flight on a phone**.
+- **Size, Brotli, Івано-Франківськ / Вінниця:** zones 164 / 238 KB, places 21 / 24, coloured buildings 148 / 273,
+  streets 17 / 6, grey 558 / 1000. In line: every file but streets is smaller.
+- **First visit** (slow link 1.6 Mbit/s, 4x slower processor, 3 runs): zones at 12.9-13.1 s (Вінниця 14.2-14.4 s),
+  all files saved at 24 s (32 s).
+- Not checked: a real phone, the live Worker.
+

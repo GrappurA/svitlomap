@@ -1,6 +1,6 @@
 // The flight between cities: the big building files wait for the landing, the picture under the
 // map is there only in flight (docs/city-switch-plan.md).
-import { cityById } from "@svitlomap/shared";
+import { DATA_CITIES } from "@svitlomap/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import bounds from "../src/features/map/flight-picture.json";
 import { createFlightPicture } from "../src/features/map/flight-picture.ts";
@@ -101,9 +101,8 @@ describe("the picture under the flight", () => {
     expect(asked).toHaveBeenCalledTimes(2);
   });
 
-  it("reaches every live city", () => {
-    for (const id of ["lviv", "vinnytsia"]) {
-      const { lat, lon } = cityById(id)!.center;
+  it("reaches every city with data, live or not", () => {
+    for (const { center: { lat, lon } } of DATA_CITIES) {
       expect(lon > bounds.west && lon < bounds.east && lat > bounds.south && lat < bounds.north).toBe(true);
     }
   });

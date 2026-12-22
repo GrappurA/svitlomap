@@ -1,6 +1,6 @@
 // Makes the picture shown under the map while it flies between cities: the app's background
-// without labels, from Львів to Вінниця. Run again when a city is added (after widening
-// flight-picture.json). Needs Microsoft Edge or Chrome: node scripts/flight-picture/make.mjs
+// without labels, over every city from Івано-Франківськ and Львів to Полтава. Run again when a city
+// outside flight-picture.json is added (after widening it). Needs Microsoft Edge or Chrome: node scripts/flight-picture/make.mjs
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -10,7 +10,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { connect, debugAddress } from "../share-picture/capture.mjs";
 
-const ZOOM = 8; // the flight's highest point is 9, where this is drawn at half its sharpness
+// The flight's highest point is 9 (the map's minZoom). The picture must stay under 4096 px wide, the
+// largest texture many phones take: at 7.75 the bounds are about 3900 px.
+const ZOOM = 7.75;
 const QUALITY = 0.6;
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"; // as in map-setup.ts
 const BROWSERS = [
