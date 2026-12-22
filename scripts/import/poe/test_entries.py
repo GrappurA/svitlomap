@@ -23,6 +23,12 @@ class EntriesTest(unittest.TestCase):
         self.assertEqual(got, [("Паркова", "вулиця", []), ("Гожулівська", "вулиця", ["30", "101"]),
                                ("Героїв ОУН", "вулиця", []), ("Супрунівська", "вулиця", ["13"])])
 
+    def test_the_shortest_street(self):
+        got, unread = read("вул. Ювілейна, 41, 41а. Яр, Шилівська")
+        self.assertEqual([(n, h) for n, _, h in got],
+                         [("Ювілейна", ["41", "41а"]), ("Яр", []), ("Шилівська", [])])
+        self.assertEqual(unread, [])
+
     def test_type_of_a_run(self):
         got, _ = read("вул. Довга, Кленова, Моторний, Вузька; пров. Залізний, Рожевий, П.Мирного-10")
         self.assertEqual([k for _, k, _ in got],

@@ -200,6 +200,16 @@ Each review is also emailed to the owner once two things are set: the address is
 Cloudflare, and it is saved with `npx wrangler secret put FEEDBACK_TO` (in `apps/worker`).
 Without them reviews are only stored. See [feedback-email-plan.md](feedback-email-plan.md).
 
+## Import Полтава addresses
+From the project root; the list is `data/poltava/list.pdf` (see [data-sources.md](data-sources.md)). Only the second needs the network.
+
+    ./.venv/Scripts/python -I -X utf8 scripts/import/poe/run.py            # PDF -> list.json
+    ./.venv/Scripts/python -I -X utf8 scripts/import/poltava/fetch_osm.py  # keeps files already there
+    ./.venv/Scripts/python -I -X utf8 scripts/import/poltava/run.py        # outputs, seed, coverage; about 80 s
+
+Checks: `poltava/pdf_check.py` (random buildings beside the PDF text), `poltava/form_check.py` (against the company's
+form, 7 minutes or more). Load locally from `apps/worker`: `npx wrangler d1 execute svitlomap --local --file=../../data/seed/poltava_addresses.sql`.
+
 ## Push queue
 `wrangler dev` simulates the queue by itself. On a new Cloudflare account create it once, before the
 first deploy: `npx wrangler queues create svitlomap-pushes`.

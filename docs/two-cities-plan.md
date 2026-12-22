@@ -155,3 +155,26 @@ your files, commit only your paths, never deploy, never write to the remote data
   all files saved at 24 s (32 s).
 - Not checked: a real phone, the live Worker.
 
+### Полтава addresses (built 2026-12-22, local database only): target not met
+| Layer, buildings with one підчерга | All 6,659 addressed | City 5,153 |
+|---|---|---|
+| Named houses only | 25.3% | 31.2% |
+| **+ whole streets, no contradiction (shipped)** | **59.3%** (3,946) | **64.0%** (3,300) |
+| + whole streets with houses elsewhere or in doubt (only measured) | 62.9% | 68.3% |
+
+- Shipped: 66 more buildings in several підчерги (1.0%), grey 39.8% (city 34.7%). **75% is not reachable honestly:** even
+  the unsound third layer stays under it.
+- **Why grey:** 1,489 buildings on streets the list does not have for that settlement (714 of them in Розсошенці; in the city
+  Суконний, Новозіньківська, Прямокутний and others are nowhere in the city rows), 1,158 on streets where it names other houses
+  or contradicts itself (Покровська, Матвійчука, Шевченка).
+- **Likely error:** 60 random coloured buildings against the PDF text: 0 wrong. 60 random ones in the city against the company's
+  form: 0 differ (34 by whole street, 26 named). With the first sample, 2 of 75 whole-street answers differed: expect 0-5%.
+- **Box** 49.525-49.685 N, 34.42-34.67 E (the city and 17 villages in full); centre 49.5897 N, 34.5508 E (OSM city node).
+- **Seed:** 611 streets, 8,403 house rows (3,891 with coordinates), ids 600,052,888-699,977,708; about 25,000 writes to load.
+- Defaults: ranges give their two ends; an entry that could be two streets or settlements colours nothing, and stops the
+  whole-street rule on a street it may contradict; Дублянщина is part of the city; a village listed by name alone is whole.
+- Limit: 641 listed names have no address in OSM; those listed without houses cannot be found in the app's search.
+- Checked: 252 Python tests; `data/out` and `data/seed` of Львів, Вінниця and Івано-Франківськ byte-identical. Not checked:
+  the data in the app, places and zones, villages against the form.
+- **For the owner:** show the city with a third of addresses grey, or first ask Полтаваобленерго for the full list (or for
+  leave to use its address form).

@@ -119,6 +119,8 @@ class Reader:
     def _unusable(self, name):
         if self.kind == "шосе" and re.fullmatch(r"[А-Я]\.", name):
             return False  # «Х.Шосе»
+        if name == "Яр":
+            return False  # вулиця Яр, the only street of so few letters
         words = name.split()
         plain = [w for w in words if not _NOT_A_NAME.match(w)]
         return (not plain or len(words) > 5 or _JUNK.search(name)

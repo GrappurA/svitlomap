@@ -294,9 +294,9 @@ hand already works). User to decide.
 |---|---|---|---|---|---|---|
 | houses | 2,778 | 265 | 1,588 | 201 | 1,903 | 6,735 |
 | ranges | 7 | 0 | 4 | 0 | 1 | 12 |
-| whole streets | 323 | 317 | 269 | 211 | 282 | 1,402 |
+| whole streets | 323 | 317 | 270 | 211 | 282 | 1,403 |
 | whole villages | 0 | 36 | 0 | 37 | 25 | 98 |
-| unread pieces | 32 | 7 | 10 | 2 | 25 | 76 |
+| unread pieces | 32 | 7 | 9 | 2 | 25 | 75 |
 
 - **Conflicts, recorded and not resolved:** 27 streets whole in several підчерги, 39 whole in one with houses in another,
   188 houses in several. A whole street in either street list is not safe to use as an answer.
@@ -306,3 +306,16 @@ hand already works). User to decide.
   as the document never says. «К.Шосе» is read as Київське (both spellings are in the document); «Х.Шосе» is left as `Х.`.
 - **Checks:** 65 random entries (13 per підчерга, `sample.py`) against the plain page text: 0 wrong. Every number in the
   rows ends up in the list or the report, except digits in firms' names. What was not checked: whether the document itself is right.
+
+### Полтава: matching to OSM (`scripts/import/poltava/`), 2026-12-22
+- **1.1, 3.1 and 5.1 only is right, the list is not partial:** an October copy of the first edition
+  (<https://romodan-gromada.gov.ua/news/1790574313/>) has the same headings.
+- **A street without houses means the whole street.** Evidence: 39 of 41 answers of the company's own address form agreed
+  on random unlisted houses of such streets. **Whole in one підчерга, houses in another:** the form contradicted «the rest is
+  the whole street's» in 4 of 9 answers, and the document never calls such houses exceptions, so only named houses count.
+- **Company data used, besides the list:** the form's street names (Полтава 1,045 and 11 villages, `data/poltava/lookup/`).
+  They settle missing types, typos (`aliases.py`) and rows whose village slid: «Щербані 1.1» is mostly city streets.
+- **The address form** (`poe.pl.ua`, `/customs/search-disconnection-cabinet.php` and `disconnectinforesult-cabinet.php`)
+  gives the підчерга of one household address, without login or bot check, not barred by `robots.txt`. Used only for about
+  155 sample houses, 1.5 s apart, never as a source for the map. Harvesting it could fill the grey; **needs the owner's decision.**
+- **OSM:** Overpass only, in tiles (`fetch_osm.py`). Geofabrik's and openstreetmap.fr's extracts are barred by `robots.txt`.
