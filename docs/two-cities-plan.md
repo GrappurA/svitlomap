@@ -243,3 +243,46 @@ your files, commit only your paths, never deploy, never write to the remote data
   warnings above about loading it are settled for these cities. Loaded locally: the other cities' places stayed.
 - Checked: 258 Python tests; all other `data/out` and `data/seed` files byte-identical. Not checked: the app's
   screens, zones against the ground.
+
+### Хмельницький and Полтава in the app: parity (checked 2026-12-22, local, `?testcity=1`, 375 px)
+
+Read it with the Івано-Франківськ table above: the code is the same, so this covers what depends on the city.
+
+| Area | Result | Note |
+|---|---|---|
+| `/khmelnytskyi`, `/poltava` links, status line | same | «Джерело: Світлобот», each city's own update time |
+| Map colours against today's hours | same | red and green zones agree with the addresses tried; not compared zone by zone |
+| Address search, street in several settlements | same, odd names | the village is in brackets. Names double the street type: «бульвар Шевченка бульвар», «провулок Шевченка пров.», «проїзд Проскурівського Підпілля проїзд», «вулиця сквер Шевченка» (from the address import) |
+| House with several підчерги | same | worst state and the note (Шевченка 1 and Свободи 2 in Хмельницький, Європейська 104 in Полтава) |
+| Address not in the list | same | names the city's power company, offers the manual picker (all 12, though Полтава's list uses five) |
+| Saved places | same | places of different cities together, each with its city |
+| «Де зарядитись», map point by right click | same | a touch press-and-hold was not tried |
+| Closed places | same | hidden from the list at 04:00 (opening hours) |
+| Sockets report | same | «розетки не працюють»: shown in the popup, the place left the list (Хмельницький) |
+| Generators | not testable | no place in either city's data has the flag |
+| Majority override | same | two devices «є світло» near Проскурівського Підпілля 89 turned it green over an outage |
+| Grey building popup | same | |
+| Switching between all five cities | same | the flight itself was not watched |
+| «Про застосунок» | differs (by city) | Полтава has the «Близько 40% … сірі» line; Хмельницький has none |
+| Alerts, pushes, timers | not tried | the pane blocks notifications |
+
+- **Without the switch** (`?testcity=0`, storage cleared): `/khmelnytskyi`, `/poltava` and `/ivano-frankivsk` open
+  Львів; the picker lists Львів and Вінниця only. `/vinnytsia`, its search, and Львів behave as before. Choosing a
+  hidden city by position is covered by unit tests only.
+- **Shared behaviour seen:** a location fix under 5 minutes old moves «Де зарядитись» to the city it is in, even on
+  another city's link, with «Повернути …».
+- **Size, Brotli KB:**
+
+| | Львів | Вінниця | Івано-Франківськ | Хмельницький | Полтава |
+|---|---|---|---|---|---|
+| Zones | 458 | 238 | 164 | 356 | 162 |
+| Places | 54 | 24 | 21 | 15 | 15 |
+| Coloured buildings | 586 | 273 | 148 | 285 | 96 |
+| Streets | 21 | 6 | 17 | 18 | 10 |
+| Grey buildings | 852 | 1000 | 558 | 290 | 601 |
+
+- **First visit** (slow link 1.6 Mbit/s, 4x slower processor), zones / all files saved: Львів 19 / 36 s (2 runs),
+  Хмельницький 16 / 24 s, Полтава 12-13 / 24-25 s (3 runs each). Earlier: Вінниця 14 / 32 s, Івано-Франківськ
+  13 / 24 s. No new city loads slower than Львів.
+- **Test data removed** from the local database: three reports, and the two cities' edited schedules (the next cron
+  run fetches them again).
