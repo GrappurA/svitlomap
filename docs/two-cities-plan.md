@@ -56,6 +56,11 @@ your files, commit only your paths, never deploy, never write to the remote data
   75,249 writes). Lviv (27,805) and Вінниця (10,806) house rows unchanged. No deploy yet. **Do not load it again
   unless it changes.** Database before it: bookmark `00000571-00000000-00005148-cf3f596352055a8fee382671ee4e6200`.
 - **2026-12-22 02:07 Kyiv:** `ivano-frankivsk_places.sql` loaded, 707 places; Lviv's and Вінниця's 2,641 unchanged.
+- **2026-12-22 02:27 Kyiv: Івано-Франківськ LIVE, HIDDEN**, Worker version `74326495-d951-4b8c-a9fb-d182f380a6e5`, commit `322746f`.
+  Rollback: `npx wrangler rollback e3f4fcd8-e1ba-4a65-b503-682c57b1660f` in `apps/worker` (the loaded rows and `0007` can stay).
+  Live checks: page, `sw.js`, main JS, CSS and three data manifests match the build; schedules 200; missing file 404; without the
+  switch the picker shows only Львів and Вінниця and `/ivano-frankivsk` opens Львів; with `?testcity=1` the city and its zones
+  show. See it: <https://svitlomap.online/ivano-frankivsk?testcity=1> (off again: `?testcity=0`).
 - **Never load the old `data/seed/places.sql` (Lviv) as it is:** it deletes every place outside Вінниця's box. Re-run Lviv's
   places import first; the code now spares every listed city.
 - The free plan allows 100,000 row writes a day, reset at 02:00 Kyiv; past it Lviv's schedule could not be saved either.

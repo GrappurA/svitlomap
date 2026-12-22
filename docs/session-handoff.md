@@ -1,6 +1,6 @@
 # Session handoff
 
-**Now live: `e3f4fcd8` (2026-12-21, more Вінниця addresses; rollback in the next section), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `74326495` (2026-12-22, Івано-Франківськ hidden; rollback in [two-cities-plan.md](two-cities-plan.md)). Before it: `e3f4fcd8` (2026-12-21, more Вінниця addresses), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
