@@ -319,3 +319,11 @@ hand already works). User to decide.
   gives the підчерга of one household address, without login or bot check, not barred by `robots.txt`. Used only for about
   155 sample houses, 1.5 s apart, never as a source for the map. Harvesting it could fill the grey; **needs the owner's decision.**
 - **OSM:** Overpass only, in tiles (`fetch_osm.py`). Geofabrik's and openstreetmap.fr's extracts are barred by `robots.txt`.
+
+### Хмельницький: matching to OSM (2026-12-22)
+- `scripts/import/khmelnytskyi/` over `citylist/`; OSM fetched 2026-12-22 (28,230 outlines). Results and defaults:
+  [two-cities-plan.md](two-cities-plan.md).
+- The list writes full names («Яремчука Назарія») where OSM often has the surname, so most of `aliases.py` is that.
+  Renamed streets come from OSM `old_name`.
+- `python -m khmelnytskyi.agreement_report` (from `scripts/import`) repeats the non-household comparison.
+

@@ -178,3 +178,21 @@ your files, commit only your paths, never deploy, never write to the remote data
   the data in the app, places and zones, villages against the form.
 - **For the owner:** show the city with a third of addresses grey, or first ask Полтаваобленерго for the full list (or for
   leave to use its address form).
+
+### Хмельницький addresses (built 2026-12-22, local database only)
+- **Coverage, 16,610 addressed buildings:** one підчерга 12,610 (75.9%), several 713 (4.3%), grey 3,287 (19.8%).
+  City alone 16,331: grey 19.3%. Target (grey at most 25%) met. Villages over 25% grey: Шаровечка 71% (53 of 75),
+  Лісові Гринівці 91% (49 of 54). Ружичанка, Давидківці, Шумівці and Мацьківці have no addressed building.
+- **Box** 49.355-49.475 N, 26.885-27.105 E; suggested centre 49.4196 N, 26.9794 E (OSM city node).
+- **Seed:** 1,301 streets (ids 500111199-599990438), 30,843 house rows (13,596 with coordinates), local D1 only.
+- **Grey:** 1,077 buildings on streets not in the list or not matched, 2,210 with a number the street does not list.
+- **Non-household list not used:** all 6,053 houses it names are in the household list; its підчерги are the same
+  for 96.7% and never include one the household list lacks.
+- Defaults chosen: every village the box touches is included; «корп.1» is house «3/1»; entrances and «буд.» are
+  the house itself; «Польова» takes both the list's «Польова» and «Польова (Гречани)»; «Цегляна»/«Цегельна» and
+  «Рибачий»/«Рибацький» are taken as one street.
+- Limit of the shared matcher: it treats «вулиця Верхня» and «Верхня Берегова», and «Кам’янецький» and
+  «2-й Кам’янецький провулок», as spellings of one street, so their lists are merged.
+- Checked: 256 Python tests; 50 random coloured buildings against the PDF's plain text (50 agree); `data/out` and
+  `data/seed` of Львів, Вінниця and Івано-Франківськ byte-identical. Not checked: the data in the app, places and
+  zones, the matched streets on the ground.

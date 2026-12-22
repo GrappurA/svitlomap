@@ -95,6 +95,18 @@ Parser: `scripts/import/oeif/`. Matching: `scripts/import/citylist/` (city-neutr
 house lists, seed); this city's settings and hand fixes: `scripts/import/ivano_frankivsk/`. Load locally, in
 `apps/worker`: `npx wrangler d1 execute svitlomap --local --file=../../data/seed/ivano-frankivsk_addresses.sql`.
 
+### Хмельницький
+Inputs in `data/khmelnytskyi/` (gitignored): `hoe-households.pdf` (see data-sources.md) and the same Overpass
+answers as for Івано-Франківськ, box `49.355,26.885,49.475,27.105`, boundary relation 1792913 (`q-tiles.sh` there
+fetches them). First the list, then the matching:
+
+    cd scripts/import; ../../.venv/Scripts/python.exe -m hoe.run; cd ../..
+    ./.venv/Scripts/python -I -X utf8 scripts/import/khmelnytskyi/run.py
+
+Outputs: `data/out/khmelnytskyi/buildings.geojson` and `streets.json`, and `data/seed/khmelnytskyi_addresses.sql`
+(rows with `city = 'khmelnytskyi'`, street ids from 500000001). Load locally, in `apps/worker`:
+`npx wrangler d1 execute svitlomap --local --file=../../data/seed/khmelnytskyi_addresses.sql`.
+
 ### Places and zones of any other city
 Cities beside Lviv are entries in `scripts/import/common/cities.py` (box, projection centre, `fill_reach`).
 Each needs `data/<id>/osm-places.json` and `osm-roads.json` (Overpass `out geom`; driveways are ignored) and
