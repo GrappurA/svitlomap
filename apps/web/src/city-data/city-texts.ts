@@ -15,6 +15,8 @@ const SOURCES: Record<string, CitySources> = {
   "ivano-frankivsk": {
     hours: "Світлобот", addresses: "Прикарпаттяобленерго", area: "Івано-Франківська",
   },
+  khmelnytskyi: { hours: "Світлобот", addresses: "Хмельницькобленерго", area: "Хмельницького" },
+  poltava: { hours: "Світлобот", addresses: "Полтаваобленерго", area: "Полтави" },
 };
 
 /** The open city's sources; Lviv's for a city without its own (the test city). */

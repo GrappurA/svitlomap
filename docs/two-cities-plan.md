@@ -202,3 +202,20 @@ your files, commit only your paths, never deploy, never write to the remote data
 - Checked: 256 Python tests; 50 random coloured buildings against the PDF's plain text (50 agree); `data/out` and
   `data/seed` of Львів, Вінниця and Івано-Франківськ byte-identical. Not checked: the data in the app, places and
   zones, the matched streets on the ground.
+
+### Хмельницький and Полтава in the code (built 2026-12-22, not deployed)
+- Both `live: false`, with their texts, About lines (Полтава adds «Близько 40% будинків з адресою поки сірі…»; its measured
+  share is 39.8%) and city sets in `build-data.mjs`. The flight picture covers both boxes (a test checks 0.25° around each).
+- **Crons, all 5 of the free plan's triggers:** :00 Lviv, :02 Івано-Франківськ, :05 Вінниця, :07 Хмельницький, :09 Полтава.
+  A sixth city must share a run. The limit is per account, so another Worker's trigger would make the deploy fail.
+- **One run against the free limits**, read from the code:
+  - Outgoing requests (limit 50): Lviv 2; a Svitlobot city 12, at most 23 when only some files changed; the owner's email 1.
+    Pushes leave from queue runs, 5 at a time.
+  - D1 queries (limit 50, a batch counts as one): about 20 for a Svitlobot run and 25 for Lviv's, with all five cities
+    and pushes to send. With no alerts stored the push part is 2.
+  - D1 rows read: about 10 for the schedules, plus every alert and every `schedule_sent` row. About 100 a run today (6
+    phones), so about 70,000 a day for 720 runs. **At the cap of 500 alerts** it could be about 5,500 a run, 4 million a day,
+    close to the free 5 million. Estimate, not measured: at about 100 alerts look again (fewer runs that plan pushes).
+- Checked: 916 JS tests, type check, web build, local `/__scheduled` runs of both new crons with real hours for 2026-12-22.
+  Not checked: the parity of the two cities (later), CPU time on Cloudflare, live pushes.
+

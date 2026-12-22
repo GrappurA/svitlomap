@@ -37,6 +37,16 @@ export const CITIES: readonly City[] = [
     areas: [{ minLat: 48.855, maxLat: 48.975, minLon: 24.635, maxLon: 24.795 }],
   },
   {
+    id: "khmelnytskyi", name: "Хмельницький", nameAcc: "Хмельницький", dataCity: "khmelnytskyi",
+    center: { lat: 49.4196, lon: 26.9794 }, live: false,
+    areas: [{ minLat: 49.355, maxLat: 49.475, minLon: 26.885, maxLon: 27.105 }],
+  },
+  {
+    id: "poltava", name: "Полтава", nameAcc: "Полтаву", dataCity: "poltava",
+    center: { lat: 49.5897, lon: 34.5508 }, live: false,
+    areas: [{ minLat: 49.525, maxLat: 49.685, minLon: 34.42, maxLon: 34.67 }],
+  },
+  {
     id: "test", name: "Тест", nameAcc: "Тест", dataCity: "lviv",
     center: { lat: 50.45, lon: 30.52 }, live: false,
     areas: [{ minLat: 50.4, maxLat: 50.5, minLon: 30.45, maxLon: 30.6 }],

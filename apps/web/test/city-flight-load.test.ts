@@ -101,9 +101,13 @@ describe("the picture under the flight", () => {
     expect(asked).toHaveBeenCalledTimes(2);
   });
 
-  it("reaches every city with data, live or not", () => {
-    for (const { center: { lat, lon } } of DATA_CITIES) {
-      expect(lon > bounds.west && lon < bounds.east && lat > bounds.south && lat < bounds.north).toBe(true);
+  it("covers every city with data, with room to spare around its box", () => {
+    const ROOM = 0.25; // about half a phone screen at the flight's highest point
+    for (const area of DATA_CITIES.flatMap((city) => city.areas)) {
+      expect(area.minLon - ROOM).toBeGreaterThan(bounds.west);
+      expect(area.maxLon + ROOM).toBeLessThan(bounds.east);
+      expect(area.minLat - ROOM).toBeGreaterThan(bounds.south);
+      expect(area.maxLat + ROOM).toBeLessThan(bounds.north);
     }
   });
 });

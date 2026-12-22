@@ -192,7 +192,7 @@ The Worker serves the built web app, so build it first (and again after an impor
 
 Fetch the schedule once: `/__scheduled?cron=*/10+*+*+*+*` (Lviv). The Svitlobot cities have their own
 crons (`apps/worker/src/svitlobot/cities.ts`): Вінниця `5-59/10+*+*+*+*`, Івано-Франківськ
-`2-59/10+*+*+*+*`; a hidden city shows in the app with `?testcity=1`. Then
+`2-59/10+*+*+*+*`, Хмельницький `7-59/10+*+*+*+*`, Полтава `9-59/10+*+*+*+*`; a hidden city shows in the app with `?testcity=1`. Then
 `/api/address?street=<id>&house=<n>` and `/api/houses?street=<id>` (house numbers for
 suggestions). Street search and places come from the static `/data/streets.json` and
 `/data/places.json`. Every `/api/*` call counts toward a cap of 600 a minute per IP (429 after);

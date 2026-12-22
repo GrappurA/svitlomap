@@ -11,4 +11,6 @@ export interface SvitlobotCity {
 export const SVITLOBOT_CITIES: readonly SvitlobotCity[] = [
   { city: "vinnytsia", folder: "vinnytsia", nameGen: "Вінниці", cron: "5-59/10 * * * *" },
   { city: "ivano-frankivsk", folder: "ivano_frankivsk", nameGen: "Івано-Франківська", cron: "2-59/10 * * * *" },
+  { city: "khmelnytskyi", folder: "khmelnytskyi", nameGen: "Хмельницького", cron: "7-59/10 * * * *" },
+  { city: "poltava", folder: "poltava", nameGen: "Полтави", cron: "9-59/10 * * * *" },
 ];

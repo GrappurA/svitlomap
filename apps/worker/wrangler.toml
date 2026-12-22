@@ -52,6 +52,7 @@ allowed_sender_addresses = ["reviews@svitlomap.online"]
 enabled = true
 
 [triggers]
-# Lviv (LOE) every 10 min; each Svitlobot city in its own minutes (src/svitlobot/cities.ts): Вінниця
-# at :05, Івано-Франківськ at :02. The free plan allows 5 triggers per account.
-crons = ["*/10 * * * *", "5-59/10 * * * *", "2-59/10 * * * *"]
+# Every 10 min, each city in its own minute (Svitlobot cities: src/svitlobot/cities.ts):
+#   :00 Lviv (LOE)    :02 Івано-Франківськ    :05 Вінниця    :07 Хмельницький    :09 Полтава
+# All 5 triggers the free plan allows an account are used: a sixth city must share a run.
+crons = ["*/10 * * * *", "5-59/10 * * * *", "2-59/10 * * * *", "7-59/10 * * * *", "9-59/10 * * * *"]

@@ -15,7 +15,7 @@ for (const entry of readdirSync(to, { withFileTypes: true }).filter((e) => e.isF
   rmSync(to + entry.name);
 }
 
-const OTHER_CITIES = ["vinnytsia", "ivano-frankivsk"];
+const OTHER_CITIES = ["vinnytsia", "ivano-frankivsk", "khmelnytskyi", "poltava"];
 const INPUTS = ["buildings.geojson", "zones.geojson", "places.json", "streets.json"];
 
 const json = (value) => Buffer.from(JSON.stringify(value));

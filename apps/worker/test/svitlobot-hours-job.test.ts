@@ -102,7 +102,10 @@ describe("each Svitlobot city has its own run", () => {
   const BASE = "https://raw.githubusercontent.com/Svitlobot-official/timetables/main";
 
   it("reads its own folder and stores under its own id", async () => {
-    for (const [city, folder] of [["vinnytsia", "vinnytsia"], ["ivano-frankivsk", "ivano_frankivsk"]]) {
+    for (const [city, folder] of [
+      ["vinnytsia", "vinnytsia"], ["ivano-frankivsk", "ivano_frankivsk"],
+      ["khmelnytskyi", "khmelnytskyi"], ["poltava", "poltava"],
+    ]) {
       const t = setup(city!);
       await t.run(NOW);
       expect(t.calls[0]!.url).toBe(`${BASE}/${folder}/1.1.json`);
