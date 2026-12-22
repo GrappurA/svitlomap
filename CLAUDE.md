@@ -46,5 +46,9 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/audit-fixes-plan.md](docs/audit-fixes-plan.md): fixes for F1 and F2 of the audit (live)
 - [docs/audit-fixes-f3-f5-plan.md](docs/audit-fixes-f3-f5-plan.md): fixes for F3, F4, F5 of the audit (live)
 - [docs/release-order-plan.md](docs/release-order-plan.md): order of the F1-F5 release and the merge (done)
-- [docs/two-cities-plan.md](docs/two-cities-plan.md): Івано-Франківськ, Хмельницький, Полтава (live, hidden)
+- [docs/two-cities-plan.md](docs/two-cities-plan.md): Івано-Франківськ (public), Хмельницький, Полтава (live, hidden)
+- [docs/khmelnytskyi-more-data-plan.md](docs/khmelnytskyi-more-data-plan.md): more Хмельницький addresses (step 1 built, not live)
+- [docs/frankivsk-villages-plan.md](docs/frankivsk-villages-plan.md): Івано-Франківськ villages, Підлужжя added (live)
+- [docs/frankivsk-official-hours-plan.md](docs/frankivsk-official-hours-plan.md): Івано-Франківськ hours from the power company (comparison live, review 2026-12-25)
+- [docs/poltava-form-plan.md](docs/poltava-form-plan.md): Полтава grey addresses from the company's address form
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

@@ -21,10 +21,13 @@ from citylist.seed import build, seed_sql, spellings_of  # noqa: E402
 from citylist.settlements import outlines  # noqa: E402
 from poltava.aliases import SPELLING  # noqa: E402
 from poltava.audit import grounds  # noqa: E402
+from poltava import overlay  # noqa: E402
 from poltava.config import CITY, FIRST_ID, FORM_NAMES, MAIN, MERGED, SETTLEMENTS  # noqa: E402
+from poltava.grey import grey_addresses  # noqa: E402
 from poltava.official import official_streets  # noqa: E402
 from poltava.pipeline import LAYERS, SHIPPED, coloured, matched_streets, road_names  # noqa: E402
 from poltava.rows import rows_of, whole_village_rows  # noqa: E402
+from poltava.sources import cached_results  # noqa: E402
 from vinnytsia.area import boundary  # noqa: E402
 
 DATA = ROOT / "data"
@@ -67,6 +70,22 @@ def load():
     return items, names, former_names(roads, boundaries), rows, doubts
 
 
+def add_form(items, features, cov, matched, points, former, found):
+    """The company's address form on what the PDF left grey (overlay.py), from the cache only."""
+    lookup = IN / "lookup"
+    addresses = grey_addresses(items, matched, former)
+    answers = cached_results(lookup, addresses)
+    differs = overlay.disagreements(addresses, answers, matched, found)
+    overlay.apply(items, features, addresses, answers, cov, matched, points)
+    write_json(lookup / "report.json", {
+        "results": [{"settlement": a["settlement"], "osm": a["osm"], "house": a["house"],
+                     "buildings": a["buildings"], **r} for a, r in zip(addresses, answers)],
+        "differs_from_list": differs})
+    print(f"form: {len(addresses)} grey addresses,",
+          dict(Counter(r["status"] for r in answers).most_common()))
+    print(f"form: {len(differs)} answers differ from the list's whole-street subqueue")
+
+
 def main():
     items, names, former, rows, doubts = load()
     print(f"rows {len(rows)}, ambiguous {len(doubts)} "
@@ -80,12 +99,13 @@ def main():
                   f"({tally.one / tally.addressed:.1%}), several {tally.several}, grey {tally.grey} "
                   f"({tally.grey / tally.addressed:.1%})")
     (features, points, cov), matched = results[SHIPPED]
+    named = next(iter(results.values()))[1]
+    write_json(IN / "shipped.json", grounds(items, rows, names, former, named, matched))  # the PDF's
+    add_form(items, features, cov, matched, points, former, found)
     entries, house_rows = build(matched, unmatched, points, names, MAIN, FIRST_ID)
     write_json(OUT / "buildings.geojson", {"type": "FeatureCollection", "features": features})
     write_json(OUT / "streets.json", entries)
     (DATA / "seed" / f"{CITY}_addresses.sql").write_bytes(seed_sql(CITY, HEADER, entries, house_rows).encode())
-    named = next(iter(results.values()))[1]
-    write_json(IN / "shipped.json", grounds(items, rows, names, former, named, matched))
     print(format_report(cov, MAIN))
     print("whole streets:", dict(Counter(v for own in found.values() for v, _ in own.values())))
     print("listed names with no OSM address street:", sum(len(own) for own in unmatched.values()))

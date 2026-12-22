@@ -20,9 +20,10 @@ from citylist.former import former_names  # noqa: E402
 from citylist.plans import street_plans  # noqa: E402
 from citylist.report import format_report  # noqa: E402
 from citylist.seed import build, seed_sql, spellings_of  # noqa: E402
-from citylist.settlements import outlines  # noqa: E402
+from citylist.settlements import outlines, place_by_id  # noqa: E402
 from ivano_frankivsk.aliases import ALIASES  # noqa: E402
-from ivano_frankivsk.config import (CITY, DISTRICT, FIRST_ID, MAIN, SETTLEMENTS)  # noqa: E402
+from ivano_frankivsk.config import (CITY, DISTRICT, FIRST_ID, MAIN, NO_BOUNDARY, PLACED,  # noqa: E402
+                                    SETTLEMENTS)
 from oeif.parse import Row, read_all  # noqa: E402
 from vinnytsia.area import boundary  # noqa: E402
 
@@ -59,12 +60,14 @@ def main():
     if open_rings:
         raise SystemExit("no boundary for " + ", ".join(open_rings))
     nodes = read_json(IN / "osm-addrnodes.json")["elements"]
-    items = outlines(read_json(IN / "osm-buildings.json")["elements"], boundaries, nodes)
+    boundaries.update({name: [] for name in NO_BOUNDARY})
+    items = place_by_id(
+        outlines(read_json(IN / "osm-buildings.json")["elements"], boundaries, nodes), PLACED)
     names = spellings_of(items)
 
     former = former_names(read_json(IN / "osm-roads.json")["elements"], boundaries)
     matched, unmatched = {}, {}
-    for settlement in SETTLEMENTS:
+    for settlement in boundaries:
         own = [r for r in rows if r.settlement == settlement and r.district == DISTRICT]
         if not own:
             raise SystemExit(f"no rows for {settlement}")

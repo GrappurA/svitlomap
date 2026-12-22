@@ -9,7 +9,6 @@ import { cityFromPath, planStart, switchTarget } from "../src/features/city/star
 import { cityTag } from "../src/features/lines/line-city.ts";
 
 const HIDDEN = [
-  { id: "ivano-frankivsk", company: "Прикарпаттяобленерго", area: "Івано-Франківська" },
   { id: "khmelnytskyi", company: "Хмельницькобленерго", area: "Хмельницького" },
   { id: "poltava", company: "Полтаваобленерго", area: "Полтави" },
 ];
@@ -92,6 +91,6 @@ describe.each(HIDDEN)("$id, hidden", ({ id, company, area }) => {
     expect(text).toContain("Графіки: Світлобот.");
     expect(text).toContain(`«${company}»`);
     expect(text).not.toContain("CC BY");
-    expect(text.includes("Близько 40% будинків з адресою поки сірі")).toBe(id === "poltava");
+    expect(text).not.toContain("поки сірі");
   });
 });

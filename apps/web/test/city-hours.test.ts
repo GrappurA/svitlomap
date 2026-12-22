@@ -68,6 +68,6 @@ describe("texts that name a city's sources", () => {
     expect(openSources().hours).toBe("ЛОЕ");
     setCity("lviv");
     expect(openSources().hours).toBe("ЛОЕ");
-    expect(areaNames()).toBe("Львова та села Оброшине, Вінниці та Стрижавки");
+    expect(areaNames()).toBe("Львова та села Оброшине, Вінниці та Стрижавки, Івано-Франківська");
   });
 });

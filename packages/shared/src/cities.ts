@@ -31,12 +31,13 @@ export const CITIES: readonly City[] = [
     areas: [{ minLat: 49.185, maxLat: 49.335, minLon: 28.365, maxLon: 28.595 }],
   },
   {
-    // Hidden until the user says. The box is the import's (scripts/import/common/cities.py).
+    // The box is the import's (scripts/import/common/cities.py); it holds the near villages too.
     id: "ivano-frankivsk", name: "Івано-Франківськ", nameAcc: "Івано-Франківськ",
-    dataCity: "ivano-frankivsk", center: { lat: 48.9225, lon: 24.7103 }, live: false,
+    dataCity: "ivano-frankivsk", center: { lat: 48.9225, lon: 24.7103 }, live: true,
     areas: [{ minLat: 48.855, maxLat: 48.975, minLon: 24.635, maxLon: 24.795 }],
   },
   {
+    // Hidden until the user says, like Полтава below.
     id: "khmelnytskyi", name: "Хмельницький", nameAcc: "Хмельницький", dataCity: "khmelnytskyi",
     center: { lat: 49.4196, lon: 26.9794 }, live: false,
     areas: [{ minLat: 49.355, maxLat: 49.475, minLon: 26.885, maxLon: 27.105 }],

@@ -34,7 +34,7 @@ function textLines(html: string): string[] {
 }
 
 /** "13.12.2026" to "2026-12-13", or null when there is no such day. */
-function isoDate(text: string): string | null {
+export function isoDate(text: string): string | null {
   const [day, month, year] = text.split(".");
   const iso = `${year}-${month}-${day}`;
   const date = new Date(`${iso}T00:00:00Z`);
@@ -42,7 +42,7 @@ function isoDate(text: string): string | null {
 }
 
 /** "HH:MM", or null when it is not a time of day. */
-function clock(text: string): string | null {
+export function clock(text: string): string | null {
   const [hours, minutes] = text.split(":").map(Number) as [number, number];
   if (minutes > 59 || hours > 24 || (hours === 24 && minutes !== 0)) return null;
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;

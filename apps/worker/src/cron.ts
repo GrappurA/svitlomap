@@ -2,6 +2,7 @@ import { sendSchedulePushes } from "./alerts/schedule-push.ts";
 import { deleteOldData } from "./db/cleanup.ts";
 import { undoStaleClaims } from "./db/stale-claims.ts";
 import type { Env } from "./env.ts";
+import { compareOeif, OEIF_CITY } from "./oeif/compare-job.ts";
 import type { Fetcher } from "./schedule/loe-client.ts";
 import { updateSchedules } from "./schedule/update.ts";
 import { trackLvivRun } from "./schedule/update-alarm.ts";
@@ -28,6 +29,7 @@ async function runSvitlobot(
     await updateSvitlobotHours(source, env, fetcher, now);
   } finally {
     await schedulePushes(env, fetcher, now);
+    if (source.city === OEIF_CITY) await compareOeif(env.DB, fetcher, now); // last: it only watches
   }
 }
 

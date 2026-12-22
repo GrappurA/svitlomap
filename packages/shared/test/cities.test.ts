@@ -25,11 +25,12 @@ describe("the city list", () => {
   });
 
   it("counts hidden cities only when the test switch is on", () => {
-    expect(activeCities(false).map((city) => city.id)).toEqual(["lviv", "vinnytsia"]);
+    expect(activeCities(false).map((city) => city.id)).toEqual(["lviv", "vinnytsia", "ivano-frankivsk"]);
     expect(activeCities(true).map((city) => city.id))
       .toEqual(["lviv", "vinnytsia", "ivano-frankivsk", "khmelnytskyi", "poltava", "test"]);
     expect(CITIES.find((city) => city.id === "test")!.live).toBe(false);
     expect(CITIES.find((city) => city.id === "vinnytsia")!.live).toBe(true);
+    expect(CITIES.find((city) => city.id === "ivano-frankivsk")!.live).toBe(true);
   });
 
   it("knows the cities with data of their own", () => {

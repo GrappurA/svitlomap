@@ -1,21 +1,57 @@
 # Session handoff
 
-**Now live: `3c3247b0` (2026-12-22 04:19, Івано-Франківськ, Хмельницький and Полтава hidden; rollback in [two-cities-plan.md](two-cities-plan.md)). Before it: `74326495` (only Івано-Франківськ hidden), `e3f4fcd8` (2026-12-21, more Вінниця addresses), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+## Полтава: grey addresses from the company's form, 2026-12-22 (BUILT LOCALLY, committed, not live)
+[poltava-form-plan.md](poltava-form-plan.md): grey 39.7% -> 26.3% (goal of 25% not met); 869 addresses accepted, 993 answered
+without a usable підчерга, 654 not in the form; no earlier colour changed. «Про застосунок» lost its «Близько 40% … сірі» line.
+Files: `scripts/import/poltava/`, `about-cities.ts`, `hidden-city.test.ts`.
+**Next:** the user decides on loading `data/seed/poltava_update.sql` (about 2,700 writes) and deploying; commands and rollback
+are in the plan. A deploy also carries the other unfinished work in this folder.
+
+**Now live: `fd6e2460-6d94-4b71-bc51-bc04154b5a7d` (2026-12-22 10:31): Івано-Франківськ is PUBLIC (`live: true`; page title, description, share
+picture and README name it). Хмельницький and Полтава stay hidden. `ivano-frankivsk_villages.sql` and `ivano-frankivsk_places.sql` are LOADED
+(5,052 writes; now 25,393 houses, 1,164 streets, 707 places): **do not load the villages file again.** Built in the worktree `.claude/worktrees/deploy-oeif`
+with Полтава's old map and old «Про застосунок» text: its new data waits for the user. **Committed 2026-12-22 on `ux-fixes`, not pushed; a deploy from older code hides the city again, and one from here also carries Полтава's new map.**
+Checked live as an ordinary user in the Browser pane; not on a real phone, nor a push or a return alert there. Rollback (hides the city): `npx wrangler rollback
+fa142d78-4d4c-46ec-9018-4f70da459f7d` in `apps/worker`; the rows can stay. Database before the load: bookmark `00000642-00000008-00005149-0fc7e5383ac3450d135fa6dd657ee164`.**
+**Before it: `fa142d78-4d4c-46ec-9018-4f70da459f7d` (2026-12-22 10:12): the Івано-Франківськ hours comparison, plus the new map data of
+the hidden Івано-Франківськ (villages) and Хмельницький (194 buildings). Built in the worktree `.claude/worktrees/deploy-oeif` (`6525343` + the
+comparison's uncommitted files) with Полтава's old map, since its form lookup was unfinished. NOT loaded: `khmelnytskyi_update.sql` (tonight),
+so search in Хмельницький lags behind the map. Live files match the build,
+hours of all 5 cities answer 200. Rollback: `npx wrangler rollback 3c3247b0-8979-4bb6-940d-127f5a23a6d0` in `apps/worker`; `0008` can stay.**
+**Before it: `3c3247b0` (2026-12-22 04:19, Івано-Франківськ, Хмельницький and Полтава hidden; rollback in [two-cities-plan.md](two-cities-plan.md)). Before it: `74326495` (only Івано-Франківськ hidden), `e3f4fcd8` (2026-12-21, more Вінниця addresses), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
+
+## Івано-Франківськ hours from the power company, 2026-12-22 (step 2 LIVE since 10:12, committed)
+[frankivsk-official-hours-plan.md](frankivsk-official-hours-plan.md): the company's own feed, `be-svitlo.oe.if.ua`, matched Svitlobot in
+all 12 підчерги for 22.12. Plan: test it from the Worker, compare for at least 3 days, then switch with Svitlobot as the backup.
+Step 1 passed: the feed answered a Worker 3 times out of 3 (preview, not deployed). Step 2, the quiet comparison,
+is live; users' hours are untouched. First run, 10:12: 12 of 12 the same for 22.12, 23.12 in neither source. Also seen: the council's site `mvk.if.ua` gives scripts a Cloudflare bot check, so it was not read.
+**Next:** the app task `oeif-compare-review` reads the result on 2026-12-25 at 11:00 (read only); then the user decides on using both sources.
+
+## Івано-Франківськ villages, 2026-12-22 (LIVE and public, addresses loaded, committed)
+[frankivsk-villages-plan.md](frankivsk-villages-plan.md): Підлужжя was missing and is added (679 houses in search), 9 more buildings
+coloured. User's rule: exact data only, no colouring by the village's commonest підчерга. The register + cadastre route was tried and
+rejected as inexact. Files: `scripts/import/ivano_frankivsk/{config,run}.py`, `scripts/import/citylist/{settlements,test_city}.py`.
+Nothing left to load.
 
 ## Three new cities, night of 2026-12-22 (LIVE BUT HIDDEN, not pushed)
 [two-cities-plan.md](two-cities-plan.md): Івано-Франківськ (90.0% of addressed buildings have a підчерга), Хмельницький (80.2%) and
 Полтава (60.3%, below the 75% goal: the company's list leaves streets out). See them with `?testcity=1` on
 `svitlomap.online/ivano-frankivsk`, `/khmelnytskyi`, `/poltava`; `?testcity=0` turns it off. Hours of all five cities
 update without errors. Runs use 14-31 ms CPU (pay at about 40, see [cron-cpu-plan.md](cron-cpu-plan.md)).
-- **Next, once, after 02:00 Kyiv on 2026-12-23:** load Хмельницький part 2 (command in the plan). Until then 17,251 typed addresses there are not found.
+- **Хмельницький part 2 is REPLACED, do not load `khmelnytskyi_part2.sql`:** see «Хмельницький: more data» below. Until that load, those typed addresses are not found.
 - **The user decides:** when to show each city, whether to show Полтава, the doubled street types in search («бульвар Шевченка бульвар», in all
   cities), pushing to GitHub. Showing a city also needs the page title, share preview and app description.
 - **Not checked:** a real phone, live pushes and return alerts for the new cities, the flight between cities on the live site.
 - All 5 cron triggers of the free plan are used: a sixth city needs a shared trigger or the paid plan.
+
+## Хмельницький: more data, 2026-12-22 (step 1: map LIVE BUT HIDDEN, addresses load tonight, committed)
+[khmelnytskyi-more-data-plan.md](khmelnytskyi-more-data-plan.md): four street matches, 194 more buildings coloured, grey 19.8% ->
+18.6%; none lost or changed. Live SQL `data/seed/khmelnytskyi_update.sql` (about 52,100 writes) replaces part 2.
+**Next:** the approved load runs by itself at 02:20 Kyiv on 2026-12-23 (app task `khmelnytskyi-update-load`; do not load by hand as well). The map part is deployed. Also open: steps 2 and 3 of the plan.
 
 ## CC BY test removed, 2026-12-21 (committed 2026-12-22)
 On the user's request the case «credits Svitlobot under CC BY 4.0» is gone from `apps/web/test/city-hours.test.ts`, so the

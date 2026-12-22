@@ -21,3 +21,24 @@ SETTLEMENTS = {
     "Загвіздя": 2362671,
     "Черніїв": 3763387,
 }
+
+# Listed villages OSM has no boundary for: only buildings in PLACED are theirs.
+NO_BOUNDARY = ("Підлужжя",)
+
+# OSM way -> settlement, for addressed buildings outside every OSM boundary. Each stands on a plot whose
+# cadastral number starts with that village's code (docs/frankivsk-villages-plan.md).
+PLACED = {
+    545083916: "Підлужжя",
+    545083931: "Підлужжя",
+    1002102950: "Підлужжя",
+    1200958259: "Підлужжя",
+    1213246137: "Підлужжя",
+    1346757474: "Підлужжя",
+    1500761221: "Підлужжя",
+    1563649527: "Підлужжя",
+    347337545: "Загвіздя",
+    1157778622: "Загвіздя",
+    1327383459: "Загвіздя",
+    292436553: "Угринів",
+    547308239: "Угринів",
+}

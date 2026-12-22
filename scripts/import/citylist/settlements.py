@@ -49,3 +49,9 @@ def outlines(elements, boundaries, nodes=()):
         if element["id"] not in addressed:
             found.extend(sorted({points[i][2] for i in placed.get(element["id"], ())}))
     return out
+
+
+def place_by_id(items, placed):
+    """outlines() with a settlement given by hand to those that have none. placed: {id: settlement}."""
+    return [(element, ring, settlement or placed.get(element["id"]), addresses)
+            for element, ring, settlement, addresses in items]

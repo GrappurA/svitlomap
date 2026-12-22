@@ -3,7 +3,7 @@ import unittest
 from citylist.colour import colour
 from citylist.plans import street_plans
 from citylist.seed import build, seed_sql, spellings_of
-from citylist.settlements import outlines
+from citylist.settlements import outlines, place_by_id
 from oeif.parse import Row
 
 
@@ -46,6 +46,13 @@ class City(unittest.TestCase):
     def test_each_settlement_uses_its_own_rows(self):
         found = [f["properties"].get("q") for f in self.features]
         self.assertEqual(found, [["1.1"], ["1.1", "2.1"], ["5.1"], None, ["1.1"]])
+
+    def test_hand_placing_fills_only_a_missing_settlement(self):
+        items = outlines([building(1, 0.1, tags("1")), building(2, 5.0, tags("2")),
+                          building(3, 6.0, tags("3"))], {**BOUNDS, "Хутір": []})
+        placed = place_by_id(items, {1: "Хутір", 2: "Хутір"})
+        self.assertEqual([i[2] for i in items], ["Місто", None, None])
+        self.assertEqual([i[2] for i in placed], ["Місто", "Хутір", None])
 
     def test_counts(self):
         total = self.cov.total

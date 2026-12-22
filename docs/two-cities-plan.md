@@ -72,11 +72,13 @@ your files, commit only your paths, never deploy, never write to the remote data
   `?testcity=1` all three new cities draw. First hours runs 04:37 (Хмельницький) and 04:39 (Полтава) OK, hours stored, no errors.
   **CPU per run, 04:20-04:42, ten runs of all five jobs: 14-31 ms, all ended ok** (Lviv 16, 21, 31). Over the written 10 ms limit, as before tonight
   (4-24 ms), and Lviv's 31 is a new high; [cron-cpu-plan.md](cron-cpu-plan.md) says pay at about 40 ms or on `exceededCpu`.
+- **2026-12-22 10:31 Kyiv: Івано-Франківськ PUBLIC** on the user's word, version `fd6e2460-6d94-4b71-bc51-bc04154b5a7d`; villages and places loaded just before.
+  Details and rollback: the top of [session-handoff.md](session-handoff.md).
 - **Checking in the Browser pane:** show the pane first. Hidden, it draws 2-3 frames a second and the map looks blank, in every city.
   It also refuses service workers on any site, so offline use and pushes need a real phone or browser.
-- **STILL TO LOAD: Хмельницький part 2**, 17,251 houses with no building on the map (about 50,000 writes), after 02:00 Kyiv on 2026-12-23,
-  once: `npx wrangler d1 execute svitlomap --remote --file=../../data/seed/khmelnytskyi_part2.sql` in `apps/worker`. Until then those
-  typed addresses are not found in search; the map is complete. The two parts equal `khmelnytskyi_addresses.sql` (compared row by row).
+- **STILL TO LOAD: the rest of Хмельницький.** The part 2 command (`khmelnytskyi_part2.sql`) is **REPLACED, do not run it**:
+  load `khmelnytskyi_update.sql` instead, see [khmelnytskyi-more-data-plan.md](khmelnytskyi-more-data-plan.md). Until then those
+  typed addresses are not found in search; the map is complete.
 - **Matcher fix, 2026-12-22:** `citylist/streets.py` merged nested street names even when they are two streets («Верхня» and
   «Верхня Берегова»; «Богдана Хмельницького» with an address typed into OSM's street field). 13 buildings changed in Хмельницький, 5 in
   Полтава, none in Івано-Франківськ. Both cities' outputs and seeds were rebuilt after it.

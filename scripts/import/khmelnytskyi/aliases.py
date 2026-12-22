@@ -69,4 +69,11 @@ ALIASES = {
     ("Олешин", "Залізнича вулиця"): ["вулиця Залізнична"],
     # OSM's «Польова» buildings stand in Гречани (96 of 118 grey numbers are in that list)
     (CITY, "Польова вулиця"): ["вулиця Польова", "вулиця Польова (Гречани)"],
+    # renamed July 2026 (OSM old_name); missed as ten buildings still say «Короленка»
+    (CITY, "вулиця Героя України Костянтина Михальчука"): ["вулиця Короленка"],
+    # the city register knows only the «вулиця»; the list's three «провулок» houses stay matched
+    (CITY, "провулок Кудрянки"): ["вулиця Кудрянки"],
+    # OSM's alt_name is the full name
+    (CITY, "вулиця Білаша"): ["вулиця Білаша Олександра"],
+    (CITY, "провулок Параджанова"): ["провулок Параджанова Сергія"],
 }

@@ -253,7 +253,8 @@ hand already works). User to decide.
 - **No address register with coordinates.** data.gov.ua has two «Адресний реєстр» sets for the city (CC BY):
   `c38eb2a8-dd9e-4e8c-87b4-4293270697c7` (999 rows of address decisions) and
   `d3c522b4-28bc-4a46-95c6-55d41d44010d` (2020 XLS). Neither has coordinates, so neither can place a house; both
-  hold applicants' names. Not used. The city's urban-cadastre GeoJSON sets have no addresses.
+  hold applicants' names. Not used. (Plot numbers were tried for placing: too inexact, see
+  [frankivsk-villages-plan.md](frankivsk-villages-plan.md).) The city's urban-cadastre GeoJSON sets have no addresses.
 - **Street names:** the lists write surnames with initials and no street type, and some old names. OSM's
   `old_name` on roads gives the renames; spellings and typos are in `ivano_frankivsk/aliases.py`.
 - **Result:** 6,550 addressed buildings: 86.5% one підчерга, 3.5% several, 10.0% grey (without the address
@@ -317,7 +318,9 @@ hand already works). User to decide.
   They settle missing types, typos (`aliases.py`) and rows whose village slid: «Щербані 1.1» is mostly city streets.
 - **The address form** (`poe.pl.ua`, `/customs/search-disconnection-cabinet.php` and `disconnectinforesult-cabinet.php`)
   gives the підчерга of one household address, without login or bot check, not barred by `robots.txt`. Used only for about
-  155 sample houses, 1.5 s apart, never as a source for the map. Harvesting it could fill the grey; **needs the owner's decision.**
+  155 sample houses at first. **Since 2026-12-22, on the user's approval, also a source** for the addresses the PDF leaves
+  grey: exact street and house only, about 2,200 requests, 869 accepted ([poltava-form-plan.md](poltava-form-plan.md)).
+  The answer does not repeat the address, and an address with several connections gets no підчерга.
 - **OSM:** Overpass only, in tiles (`fetch_osm.py`). Geofabrik's and openstreetmap.fr's extracts are barred by `robots.txt`.
 
 ### Хмельницький: matching to OSM (2026-12-22)
