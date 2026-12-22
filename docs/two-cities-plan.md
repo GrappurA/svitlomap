@@ -61,11 +61,19 @@ your files, commit only your paths, never deploy, never write to the remote data
   Live checks: page, `sw.js`, main JS, CSS and three data manifests match the build; schedules 200; missing file 404; without the
   switch the picker shows only Львів and Вінниця and `/ivano-frankivsk` opens Львів; with `?testcity=1` the city and its zones
   show. See it: <https://svitlomap.online/ivano-frankivsk?testcity=1> (off again: `?testcity=0`).
-- **Never load the old `data/seed/places.sql` (Lviv) as it is:** it deletes every place outside Вінниця's box. Re-run Lviv's
-  places import first; the code now spares every listed city.
+- Lviv's `data/seed/places.sql` was made again in `23289cc`; it now spares every listed city. Older copies would delete their places.
 - **2026-12-22 03:53 Kyiv:** loaded Полтава in full (612 streets, 8,405 houses, 470 places) and Хмельницький part 1 (1,304 streets, the
   13,592 houses with coordinates, 458 places); 70,691 writes. The other cities' rows are unchanged. Database before it: bookmark
   `00000596-00000000-00005149-ebbb91bb958c78cdc069855ebf6cee44`.
+- **2026-12-22 04:19 Kyiv: Хмельницький and Полтава LIVE, HIDDEN**, Worker version `3c3247b0-8979-4bb6-940d-127f5a23a6d0`, code of `7794a36`.
+  Rollback: `npx wrangler rollback 74326495-d951-4b8c-a9fb-d182f380a6e5` in `apps/worker` (the loaded rows can stay).
+  Before it: 916 JS and 258 Python tests, type check and web build pass. Live checks: page, `sw.js`, main JS, CSS and five data manifests
+  match the build; missing file 404; without the switch the picker lists only Львів and Вінниця and `/khmelnytskyi` opens Львів; with
+  `?testcity=1` all three new cities draw. First hours runs 04:37 (Хмельницький) and 04:39 (Полтава) OK, hours stored, no errors.
+  **CPU per run, 04:20-04:42, ten runs of all five jobs: 14-31 ms, all ended ok** (Lviv 16, 21, 31). Over the written 10 ms limit, as before tonight
+  (4-24 ms), and Lviv's 31 is a new high; [cron-cpu-plan.md](cron-cpu-plan.md) says pay at about 40 ms or on `exceededCpu`.
+- **Checking in the Browser pane:** show the pane first. Hidden, it draws 2-3 frames a second and the map looks blank, in every city.
+  It also refuses service workers on any site, so offline use and pushes need a real phone or browser.
 - **STILL TO LOAD: Хмельницький part 2**, 17,251 houses with no building on the map (about 50,000 writes), after 02:00 Kyiv on 2026-12-23,
   once: `npx wrangler d1 execute svitlomap --remote --file=../../data/seed/khmelnytskyi_part2.sql` in `apps/worker`. Until then those
   typed addresses are not found in search; the map is complete. The two parts equal `khmelnytskyi_addresses.sql` (compared row by row).
@@ -125,8 +133,6 @@ your files, commit only your paths, never deploy, never write to the remote data
 - Defaults chosen: zones ignore driveways (`service`) in the road download; for cities added from now on an
   empty sliver is filled only within 100 m of a coloured building (strips had crept along the railway).
   Вінниця and Lviv keep their old rule.
-- **Before loading Lviv's `places.sql` again, re-run its places import:** the file on disk deletes every place
-  outside Вінниця's box, Івано-Франківськ's included. It was left unchanged on purpose.
 - Checked: Python and JS tests, type check, web build with the city's set, a drawn map, Lviv's and Вінниця's
   outputs and seeds byte-identical after a re-run (but for that one line of `places.sql`, then restored).
   Not checked: the app's screens in a browser; the city-switch flight picture was not remade.

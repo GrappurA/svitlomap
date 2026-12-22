@@ -1,15 +1,21 @@
 # Session handoff
 
-**Now live: `74326495` (2026-12-22, Івано-Франківськ hidden; rollback in [two-cities-plan.md](two-cities-plan.md)). Before it: `e3f4fcd8` (2026-12-21, more Вінниця addresses), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
+**Now live: `3c3247b0` (2026-12-22 04:19, Івано-Франківськ, Хмельницький and Полтава hidden; rollback in [two-cities-plan.md](two-cities-plan.md)). Before it: `74326495` (only Івано-Франківськ hidden), `e3f4fcd8` (2026-12-21, more Вінниця addresses), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
 button, UX round 7, review emails, performance, install guide, launch steps 1-4, push queue).
 It is not pushed or merged: GitHub `main` stops at the zone fixes (`2a2b1cf`).** Older sections that say "uncommitted", "not merged"
 or "not pushed" are history.
 
-## Two new cities, night of 2026-12-22 (IN PROGRESS)
-[two-cities-plan.md](two-cities-plan.md): Івано-Франківськ, then Хмельницький, each piece in its own session, deployed hidden only
-(`live: false`); showing them to users waits for the user. Not pushed. Progress and results are kept in that file.
-The two earlier edits (Світлобот link emptied, CC BY test removed) and `vitest.config.ts` are committed as they were live.
+## Three new cities, night of 2026-12-22 (LIVE BUT HIDDEN, not pushed)
+[two-cities-plan.md](two-cities-plan.md): Івано-Франківськ (90.0% of addressed buildings have a підчерга), Хмельницький (80.2%) and
+Полтава (60.3%, below the 75% goal: the company's list leaves streets out). See them with `?testcity=1` on
+`svitlomap.online/ivano-frankivsk`, `/khmelnytskyi`, `/poltava`; `?testcity=0` turns it off. Hours of all five cities
+update without errors. Runs use 14-31 ms CPU (pay at about 40, see [cron-cpu-plan.md](cron-cpu-plan.md)).
+- **Next, once, after 02:00 Kyiv on 2026-12-23:** load Хмельницький part 2 (command in the plan). Until then 17,251 typed addresses there are not found.
+- **The user decides:** when to show each city, whether to show Полтава, the doubled street types in search («бульвар Шевченка бульвар», in all
+  cities), pushing to GitHub. Showing a city also needs the page title, share preview and app description.
+- **Not checked:** a real phone, live pushes and return alerts for the new cities, the flight between cities on the live site.
+- All 5 cron triggers of the free plan are used: a sixth city needs a shared trigger or the paid plan.
 
 ## CC BY test removed, 2026-12-21 (committed 2026-12-22)
 On the user's request the case «credits Svitlobot under CC BY 4.0» is gone from `apps/web/test/city-hours.test.ts`, so the
