@@ -5,10 +5,12 @@ Run from the project root (no network):
 Reads data/ivano-frankivsk/ (pdf/1.1.pdf … 6.2.pdf, or their rows.json; osm-buildings.json,
 osm-admin.json, osm-boundaries.json, osm-addrnodes.json). Writes
 data/out/ivano-frankivsk/buildings.geojson and streets.json, data/seed/ivano-frankivsk_addresses.sql,
-and prints the coverage report.
+and prints the coverage report. What the PDFs leave grey is then filled from the answers of the
+company's address form already kept in data/ivano-frankivsk/lookup/raw/ (lookup_grey.py asks).
 """
 import json
 import sys
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
@@ -16,15 +18,22 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts" / "import"))  # -I leaves the import root off the path
 
 from citylist.colour import colour  # noqa: E402
+from addresses.streets import key_of  # noqa: E402
 from citylist.former import former_names  # noqa: E402
 from citylist.plans import street_plans  # noqa: E402
 from citylist.report import format_report  # noqa: E402
 from citylist.seed import build, seed_sql, spellings_of  # noqa: E402
 from citylist.settlements import outlines, place_by_id  # noqa: E402
+from citylist.streets import match_streets  # noqa: E402
 from ivano_frankivsk.aliases import ALIASES  # noqa: E402
+from ivano_frankivsk.answers import candidates, resolve, shares_name  # noqa: E402
 from ivano_frankivsk.config import (CITY, DISTRICT, FIRST_ID, MAIN, NO_BOUNDARY, PLACED,  # noqa: E402
                                     SETTLEMENTS)
+from ivano_frankivsk.form import Form  # noqa: E402
 from oeif.parse import Row, read_all  # noqa: E402
+from poltava import overlay  # noqa: E402
+from poltava.grey import grey_addresses  # noqa: E402
+from poltava.pipeline import road_names  # noqa: E402
 from vinnytsia.area import boundary  # noqa: E402
 
 DATA = ROOT / "data"
@@ -52,8 +61,9 @@ def load_rows(reparse):
     return [Row(**r) for r in read_json(cache)]
 
 
-def main():
-    rows = load_rows("--reparse" in sys.argv[1:])
+def load(reparse=False):
+    """Everything from the files: what main() and lookup_grey.py both start with."""
+    rows = load_rows(reparse)
     admin = read_json(IN / "osm-boundaries.json")["elements"] + read_json(IN / "osm-admin.json")["elements"]
     boundaries = {name: boundary(admin, number) for name, number in SETTLEMENTS.items()}
     open_rings = [name for name, rings in boundaries.items() if not rings]
@@ -65,8 +75,10 @@ def main():
         outlines(read_json(IN / "osm-buildings.json")["elements"], boundaries, nodes), PLACED)
     names = spellings_of(items)
 
-    former = former_names(read_json(IN / "osm-roads.json")["elements"], boundaries)
-    matched, unmatched = {}, {}
+    roads = read_json(IN / "osm-roads.json")["elements"]
+    former = former_names(roads, boundaries)
+    on_roads = road_names(roads, boundaries)
+    matched, unmatched, about = {}, {}, {}
     for settlement in boundaries:
         own = [r for r in rows if r.settlement == settlement and r.district == DISTRICT]
         if not own:
@@ -74,8 +86,42 @@ def main():
         aliases = {osm: listed for (place, osm), listed in ALIASES.items() if place == settlement}
         matched[settlement], unmatched[settlement] = street_plans(
             own, names.get(settlement, {}), former.get(settlement), aliases)
+        listed = {r.street for r in own if r.street}
+        found, _ = match_streets(listed, names.get(settlement, {}), former.get(settlement), aliases)
+        about[settlement] = {
+            "listed": listed, "matched": {key: sorted(n) for key, (_, n) in found.items()},
+            "osm_keys": set(names.get(settlement, {}))
+            | {key_of(n) for n in on_roads.get(settlement, ()) if key_of(n)[1]}}
+    return items, names, former, matched, unmatched, about
 
+
+def form_results(addresses, former, about, form):
+    """answers.resolve() of every grey address; form: Form, asking or only reading its cache."""
+    for address in addresses:
+        kind, words = address["street"]
+        place, key = address["settlement"], (kind, tuple(words))
+        own = about[place]
+        asks = candidates(address, own["matched"].get(key, ()), sorted(former.get(place, {}).get(key, ())))
+        yield resolve(address, asks, form.answer, shares_name(key, own["osm_keys"], own["listed"]))
+
+
+def add_form(items, features, cov, matched, points, former, about):
+    """The company's address form on what the PDFs left grey (poltava/overlay.py), from the cache."""
+    lookup = IN / "lookup"
+    addresses = grey_addresses(items, matched, former)
+    results = list(form_results(addresses, former, about, Form(lookup / "raw")))
+    overlay.apply(items, features, addresses, results, cov, matched, points)
+    write_json(lookup / "report.json", [
+        {"settlement": a["settlement"], "osm": a["osm"], "house": a["house"],
+         "buildings": a["buildings"], **r} for a, r in zip(addresses, results)])
+    print(f"form: {len(addresses)} grey addresses,",
+          dict(Counter(r["status"] for r in results).most_common()))
+
+
+def main():
+    items, names, former, matched, unmatched, about = load("--reparse" in sys.argv[1:])
     features, points, cov = colour(items, matched)
+    add_form(items, features, cov, matched, points, former, about)
     entries, house_rows = build(matched, unmatched, points, names, MAIN, FIRST_ID)
 
     write_json(OUT / "buildings.geojson", {"type": "FeatureCollection", "features": features})

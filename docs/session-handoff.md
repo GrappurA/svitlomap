@@ -1,13 +1,32 @@
 # Session handoff
 
-## Полтава: grey addresses from the company's form, 2026-12-22 (BUILT LOCALLY, committed, not live)
+## Lviv and Івано-Франківськ: more coloured buildings, 2026-12-22 (LIVE since 14:36, scripts and docs not committed)
+[lviv-frankivsk-coverage-plan.md](lviv-frankivsk-coverage-plan.md): A) about 250 Lviv buildings from streets LOE spells differently;
+B) about 200 in Івано-Франківськ from the company's address form (`be-svitlo.oe.if.ua/schedule-by-search`, no bot check, sampled).
+**Taken over at 13:05 by four fresh sessions** (the usage limit stopped the old ones; do not continue those): Lviv; Івано-Франківськ (its
+form run had stopped at about 100 of 606 on an HTTP 400); building chats (`docs/telegram-groups.*`); lists of grey houses to check by
+hand (`docs/grey-houses/`). All local only, nothing committed or live.
+**13:20:** Lviv is done locally ([lviv-spellings-result.md](lviv-spellings-result.md)): 397 more buildings coloured, none lost or changed, grey 19.9% -> 18.7%,
+update of about 2,416 writes not loaded. Lviv shortlist for the user's hand check: `docs/grey-houses/lviv-to-check.csv` (592) and `lviv-street-tests.csv`; all of it with building ids: `loe-all.csv` (import of the answers: [loe-answers-plan.md](loe-answers-plan.md), draft, waits for approval). Found: 306 grey buildings tagged Сокільники have an exact match in LOE's PDF and need no lookup; also 40 usable підчерги sit unused in `data/loe-saved`. Chats done (75 groups, no older block's chat confirmed). Grey lists done ([grey-houses/README.md](grey-houses/README.md)).
+Івано-Франківськ is done locally ([frankivsk-form-result.md](frankivsk-form-result.md)): 68 more buildings, none lost or changed, grey 10.0% -> 9.0%, update of about 205
+writes not loaded; the form did not know 502 of 606 addresses.
+**Live as Worker version `65410320-73dd-40e7-8c9d-98fc6aaa5a7c`, with Полтава's new data (still hidden).** `ivano-frankivsk_update.sql`, `poltava_update.sql` and
+`lviv_update.sql` are LOADED (205 + 2,702 + 1,638 writes): **do not load them again.** Live rows were compared with a rehearsal on a copy: equal. Live files match
+the build, hours of all 5 cities answer 200, one new address per city answers. Not checked: a real phone.
+Rollback: `npx wrangler rollback fd6e2460-6d94-4b71-bc51-bc04154b5a7d` in `apps/worker`, then the three `*_update_rollback.sql`. Database before the loads: bookmark
+`000006b7-00000000-00005149-dea9bb8caf775492a911a981d29df8dc` (restoring it also undoes everything written since: alerts, reports).
+**Found on the way, not fixed:** live Lviv lacks the map position of 1,036 houses, and search words of 11 streets, that `data/seed/addresses.sql` has (an older local import
+never loaded). No підчерга differs. So the Lviv seed is NOT equal to the live rows: compare with the live database before the next Lviv update.
+**Next:** commit; then the user decides on loading those 1,036 positions.
+**The user is checking LOE's site by hand and fills in `docs/grey-houses/grey.csv`** (5,578 addresses, copy of `loe-all.csv`): never overwrite it; import from it, not from `loe-all.csv`.
+
+## Полтава: grey addresses from the company's form, 2026-12-22 (LIVE BUT HIDDEN since 14:36, committed)
 [poltava-form-plan.md](poltava-form-plan.md): grey 39.7% -> 26.3% (goal of 25% not met); 869 addresses accepted, 993 answered
 without a usable підчерга, 654 not in the form; no earlier colour changed. «Про застосунок» lost its «Близько 40% … сірі» line.
 Files: `scripts/import/poltava/`, `about-cities.ts`, `hidden-city.test.ts`.
-**Next:** the user decides on loading `data/seed/poltava_update.sql` (about 2,700 writes) and deploying; commands and rollback
-are in the plan. A deploy also carries the other unfinished work in this folder.
+Loaded and deployed with Lviv and Івано-Франківськ, see the section above; do not load it again.
 
-**Now live: `fd6e2460-6d94-4b71-bc51-bc04154b5a7d` (2026-12-22 10:31): Івано-Франківськ is PUBLIC (`live: true`; page title, description, share
+**Now live: `65410320` (2026-12-22 14:36), see the first section. Before it: `fd6e2460-6d94-4b71-bc51-bc04154b5a7d` (2026-12-22 10:31): Івано-Франківськ is PUBLIC (`live: true`; page title, description, share
 picture and README name it). Хмельницький and Полтава stay hidden. `ivano-frankivsk_villages.sql` and `ivano-frankivsk_places.sql` are LOADED
 (5,052 writes; now 25,393 houses, 1,164 streets, 707 places): **do not load the villages file again.** Built in the worktree `.claude/worktrees/deploy-oeif`
 with Полтава's old map and old «Про застосунок» text: its new data waits for the user. **Committed 2026-12-22 on `ux-fixes`, not pushed; a deploy from older code hides the city again, and one from here also carries Полтава's new map.**

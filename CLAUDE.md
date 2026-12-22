@@ -50,5 +50,9 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/khmelnytskyi-more-data-plan.md](docs/khmelnytskyi-more-data-plan.md): more Хмельницький addresses (step 1 built, not live)
 - [docs/frankivsk-villages-plan.md](docs/frankivsk-villages-plan.md): Івано-Франківськ villages, Підлужжя added (live)
 - [docs/frankivsk-official-hours-plan.md](docs/frankivsk-official-hours-plan.md): Івано-Франківськ hours from the power company (comparison live, review 2026-12-25)
-- [docs/poltava-form-plan.md](docs/poltava-form-plan.md): Полтава grey addresses from the company's address form
+- [docs/poltava-form-plan.md](docs/poltava-form-plan.md): Полтава grey addresses from the company's address form (live, hidden)
+- [docs/lviv-frankivsk-coverage-plan.md](docs/lviv-frankivsk-coverage-plan.md): more coloured buildings in Lviv and Івано-Франківськ (live)
+- [docs/grey-houses/README.md](docs/grey-houses/README.md): grey houses to look up by hand, one CSV per town
+- [docs/loe-answers-plan.md](docs/loe-answers-plan.md): import of hand-checked LOE answers (draft)
+- [docs/telegram-groups.md](docs/telegram-groups.md): open Telegram groups in Львів, Вінниця, Івано-Франківськ
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

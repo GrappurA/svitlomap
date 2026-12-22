@@ -13,9 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts" / "import"))  # -I leaves the import root off the path
 
-from addresses.buildings import address_of, feature, match_building, ring_of  # noqa: E402
+from addresses.aliases import ALIASES  # noqa: E402
+from addresses.buildings import address_of, feature, ring_of  # noqa: E402
 from addresses.catalog import build_catalog  # noqa: E402
-from addresses.coords import house_points  # noqa: E402
+from addresses.colour import add_only, colour  # noqa: E402
 from addresses.pdf_rows import load_rows  # noqa: E402
 from addresses.register import read_register  # noqa: E402
 from addresses.register_match import place_points  # noqa: E402
@@ -51,21 +52,14 @@ def read_saved(folder):
     return read_json(folder / "streets.json"), records
 
 
-def register_matches(register, elements, outside, addresses, street_of, catalog):
-    """{building id: [BuildingMatch with subqueues]} from register points on Lviv outlines."""
+def register_places(register, elements, outside, addresses):
+    """{building id: [index into register]} for register points on Lviv outlines."""
     if not register:
         return {}
     outlines = [(e["id"], ring) for e in elements
                 if e["id"] not in outside and (ring := ring_of(e))]
     addressed = {i for i, a in addresses.items() if a}
-    placed = place_points([(lon, lat) for _, _, lon, lat in register], outlines, addressed)
-    result = {}
-    for building_id, numbers in placed.items():
-        found = [match_building(register[n][:2], street_of, catalog) for n in numbers]
-        found = [m for m in found if m.reason == "ok" and m.subqueues]
-        if found:
-            result[building_id] = found
-    return result
+    return place_points([(lon, lat) for _, _, lon, lat in register], outlines, addressed)
 
 
 def main(argv):
@@ -80,35 +74,22 @@ def main(argv):
     register = read_register(DATA / "register.csv")
     osm_streets = sorted({a[0] for a in addresses.values() if a} | {r[0] for r in register})
     loe_names = [name for s in catalog.streets.values() for name in s.names]
-    street_of = StreetMatcher(loe_names).match_all(osm_streets)
+    matcher = StreetMatcher(loe_names)
+    plain, street_of = matcher.match_all(osm_streets), matcher.match_all(osm_streets, ALIASES)
     for osm_name, key in street_of.items():
         if key:
             catalog.streets[key].osm_words.update(key_of(osm_name)[1])
 
-    from_register = register_matches(register, elements, outside, addresses, street_of, catalog)
-
-    matches, features, matched, register_matched = [], [], [], []
-    gained = 0
-    for element in elements:
-        address = addresses[element["id"]]
-        match = match_building(address, street_of, catalog) if address else None
-        if match:
-            matches.append(match)
-            matched.append((match, element["id"], ring_of(element)))
-        subqueues = match.subqueues if match else []
-        if not subqueues and element["id"] in from_register:
-            extra = from_register[element["id"]]
-            register_matched.extend((m, element["id"], ring_of(element)) for m in extra)
-            subqueues = sorted({q for m in extra for q in m.subqueues})
-            gained += 1
-        item = feature(element, subqueues)
-        if item:
-            features.append(item)
+    placed = register_places(register, elements, outside, addresses)
+    passes = [colour(elements, addresses, placed, register, names, catalog)
+              for names in (plain, street_of)]
+    coloured = add_only(*passes)
+    matches, points = coloured.matches, coloured.points
+    features = [item for element in elements
+                if (item := feature(element, coloured.subqueues.get(element["id"], [])))]
 
     seed_path = DATA / "seed" / "addresses.sql"
     seed_path.parent.mkdir(parents=True, exist_ok=True)
-    points = house_points(register_matched)  # OSM-tagged buildings win where both place a house
-    points.update(house_points(matched))
     inserts, replace = village_seed(villages)
     seed_path.write_text(seed_sql(catalog.ordered(), points) + inserts, encoding="utf-8")
     village_path = DATA / "seed" / "villages.sql"
@@ -129,8 +110,11 @@ def main(argv):
     extra = {"buildings": len(elements), "features": len(features), "other_town": other_town}
     print(format_report(catalog, coverage(matches), pdf_agreement(catalog, live), agree,
                         differing, extra))
+    print(f"street pairs added {len(coloured.subqueues) - len(passes[0].subqueues)} "
+          "coloured buildings")
     print(f"houses with coordinates: {len(points)} of {catalog.house_count()}")
-    print(f"register: {len(register)} addresses; outlines coloured from it: {gained}")
+    print(f"register: {len(register)} addresses; "
+          f"outlines coloured from it: {len(coloured.from_register)}")
     for village in villages:
         print(village.summary())
     written = (seed_path, village_path, geojson_path, streets_path)

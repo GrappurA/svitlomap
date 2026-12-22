@@ -1,5 +1,6 @@
 import unittest
 
+from addresses.aliases import ALIASES, PAIRS
 from addresses.streets import StreetMatcher, key_of
 
 LOE = [
@@ -54,6 +55,26 @@ class StreetMatcherTest(unittest.TestCase):
         found = match("проспект Червоної Калини", "вулиця Червоної Калини")
         self.assertEqual(found["вулиця Червоної Калини"], key_of("Червоної Калини"))
         self.assertIsNone(found["проспект Червоної Калини"])
+
+    def test_alias_matches_a_name_nothing_else_does(self):
+        found = StreetMatcher(LOE).match_all(["вулиця Садовa Стара"],
+                                             {"вулиця Садовa Стара": "Садова"})
+        self.assertEqual(found["вулиця Садовa Стара"], key_of("Садова"))
+
+    def test_alias_never_overrides_a_normal_match(self):
+        found = StreetMatcher(LOE).match_all(["вулиця Юрія Липи"], {"вулиця Юрія Липи": "Садова"})
+        self.assertEqual(found["вулиця Юрія Липи"], key_of("Липи Ю."))
+
+    def test_alias_for_a_name_not_asked_adds_nothing(self):
+        found = StreetMatcher(LOE).match_all(["вулиця Юрія Липи"], {"вулиця Інша": "Садова"})
+        self.assertEqual(list(found), ["вулиця Юрія Липи"])
+
+    def test_alias_naming_an_unknown_loe_street_stops(self):
+        with self.assertRaisesRegex(ValueError, "Немає"):
+            StreetMatcher(LOE).match_all([], {"вулиця Інша": "Немає"})
+
+    def test_each_name_has_one_pair(self):
+        self.assertEqual(len(ALIASES), sum(len(names) for _, names, _ in PAIRS))
 
 
 if __name__ == "__main__":

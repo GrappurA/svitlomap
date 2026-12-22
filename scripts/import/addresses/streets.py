@@ -13,6 +13,7 @@ OSM usually spells out what LOE shortens: "вулиця Гетьмана Іва�
 - A second pass lets LOE names without initials take OSM first names, but only names already
   seen standing for an initial in the first pass ("Мирона Кордуби" for "Кордуби"); words such
   as "Бічна" or "Соснова" never qualify.
+A name still unmatched may be given an LOE street by hand (aliases.py).
 Ordinals are compared by number ("4-та Білогорська" is "Білогорська четверта").
 """
 import re
@@ -132,8 +133,11 @@ class StreetMatcher:
         found = [f for f in found if f[0] == best]
         return (found[0][1], found[0][2]) if len(found) == 1 else (None, [])
 
-    def match_all(self, osm_names):
-        """{OSM name: LOE key or None} for every name."""
+    def match_all(self, osm_names, aliases=None):
+        """{OSM name: LOE key or None} for every name.
+
+        aliases: {OSM name: LOE name as printed}, used only where nothing else matched.
+        """
         keys = {name: key_of(name) for name in osm_names}
         result, first_names = {}, set()
         for name, (kind, words) in keys.items():
@@ -149,4 +153,10 @@ class StreetMatcher:
             other = self._find("вулиця", words, untyped_only=True)[0]
             if other and other not in plain:
                 result[name] = other
+        for name, loe_name in (aliases or {}).items():
+            key = key_of(loe_name)
+            if key not in self._loe:
+                raise ValueError(f"alias for {name!r}: LOE has no street {loe_name!r}")
+            if name in result and result[name] is None:
+                result[name] = key
         return result

@@ -1,5 +1,7 @@
 # Полтава: fill the grey addresses from the company's address form
 
+**LIVE BUT HIDDEN since 2026-12-22 14:36 (Worker `65410320`), update loaded: do not load it again.**
+
 Approved by the user on 2026-12-22 («build Poltava in separate sess»). Nothing is committed, pushed, loaded
 into the live database or deployed without a new yes.
 
