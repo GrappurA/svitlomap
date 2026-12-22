@@ -63,9 +63,12 @@ your files, commit only your paths, never deploy, never write to the remote data
   show. See it: <https://svitlomap.online/ivano-frankivsk?testcity=1> (off again: `?testcity=0`).
 - **Never load the old `data/seed/places.sql` (Lviv) as it is:** it deletes every place outside Вінниця's box. Re-run Lviv's
   places import first; the code now spares every listed city.
-- **Not loaded yet:** Хмельницький is about 32,000 rows, near 94,000 writes, so it does not fit in one day beside Lviv's own
-  writes. Load its streets and the 13,592 houses that have coordinates first (about 45,000 writes, enough for the map and reports), and
-  the other 17,251 houses (typed addresses with no building on the map) after 02:00 Kyiv the next night.
+- **2026-12-22 03:53 Kyiv:** loaded Полтава in full (612 streets, 8,405 houses, 470 places) and Хмельницький part 1 (1,304 streets, the
+  13,592 houses with coordinates, 458 places); 70,691 writes. The other cities' rows are unchanged. Database before it: bookmark
+  `00000596-00000000-00005149-ebbb91bb958c78cdc069855ebf6cee44`.
+- **STILL TO LOAD: Хмельницький part 2**, 17,251 houses with no building on the map (about 50,000 writes), after 02:00 Kyiv on 2026-12-23,
+  once: `npx wrangler d1 execute svitlomap --remote --file=../../data/seed/khmelnytskyi_part2.sql` in `apps/worker`. Until then those
+  typed addresses are not found in search; the map is complete. The two parts equal `khmelnytskyi_addresses.sql` (compared row by row).
 - **Matcher fix, 2026-12-22:** `citylist/streets.py` merged nested street names even when they are two streets («Верхня» and
   «Верхня Берегова»; «Богдана Хмельницького» with an address typed into OSM's street field). 13 buildings changed in Хмельницький, 5 in
   Полтава, none in Івано-Франківськ. Both cities' outputs and seeds were rebuilt after it.
