@@ -55,6 +55,9 @@ your files, commit only your paths, never deploy, never write to the remote data
 - **2026-12-22 01:48 Kyiv:** migration `0007` applied `--remote`; `ivano-frankivsk_addresses.sql` loaded (25,821 rows,
   75,249 writes). Lviv (27,805) and Вінниця (10,806) house rows unchanged. No deploy yet. **Do not load it again
   unless it changes.** Database before it: bookmark `00000571-00000000-00005148-cf3f596352055a8fee382671ee4e6200`.
+- **2026-12-22 02:07 Kyiv:** `ivano-frankivsk_places.sql` loaded, 707 places; Lviv's and Вінниця's 2,641 unchanged.
+- **Never load the old `data/seed/places.sql` (Lviv) as it is:** it deletes every place outside Вінниця's box. Re-run Lviv's
+  places import first; the code now spares every listed city.
 - The free plan allows 100,000 row writes a day, reset at 02:00 Kyiv; past it Lviv's schedule could not be saved either.
   One house row costs about 3 writes, so Хмельницький and Полтава must be counted before loading.
 
