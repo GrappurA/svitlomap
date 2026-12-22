@@ -219,3 +219,24 @@ your files, commit only your paths, never deploy, never write to the remote data
 - Checked: 916 JS tests, type check, web build, local `/__scheduled` runs of both new crons with real hours for 2026-12-22.
   Not checked: the parity of the two cities (later), CPU time on Cloudflare, live pushes.
 
+### Хмельницький and Полтава: places and zones (built 2026-12-22, local database only)
+| | Львів | Вінниця | Івано-Франківськ | Хмельницький | Полтава |
+|---|---|---|---|---|---|
+| Places | 1,901 | 740 | 707 | 458 | 470 |
+| with підчерга | 64% | 38% | 64% | 70% | 39% |
+| Zone areas / borders | 1,368 / 4,139 | 689 / 1,557 | 640 / 1,548 | 1,153 / 3,619 | 773 / 1,080 |
+| Zone ground, km² | 44.4 | 20.5 | 13.5 | 27.8 | 12.0 |
+| Coloured buildings inside a zone | 96.7% | 93.4% | 97.6% | 97.0% | 95.5% |
+| Grey buildings inside a zone | 24.9% | 28.7% | 16.3% | 33.4% | 12.1% |
+| Zone ground over 60 m from a coloured building | 0.8% | 3.2% | 0.7% | 0.5% | 2.9% |
+| Length of streets without data inside a zone | 0.7% | 3.3% | 0.5% | 0.9% | 0.8% |
+
+- **Полтава's grey streets** (named streets with no coloured building within 40 m, 607 of 1,246): 2.4 of their 317 km
+  are inside a zone. Pictures of both cities (`data/<city>/check/city.png`, `centre.png`) show no colour spread over
+  districts without data. Slivers: a roundabout island in Полтава and a road interchange in Хмельницький are filled.
+- **Полтава shows five subqueues** (1.1, 1.2, 3.1, 3.2, 5.1): the company lists addresses under those alone.
+- **Seeds:** `khmelnytskyi_places.sql` 458 rows, `poltava_places.sql` 470. Both loaded into local D1.
+- **Lviv's `places.sql` regenerated:** only its DELETE line differs; it now spares all four other cities, so the
+  warnings above about loading it are settled for these cities. Loaded locally: the other cities' places stayed.
+- Checked: 258 Python tests; all other `data/out` and `data/seed` files byte-identical. Not checked: the app's
+  screens, zones against the ground.

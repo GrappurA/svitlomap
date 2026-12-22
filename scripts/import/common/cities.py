@@ -20,6 +20,8 @@ class City:
 CITIES = {
     "vinnytsia": City((28.365, 49.185, 28.595, 49.335), (28.47, 49.25), fill_reach=None),  # its zones were built before the limit
     "ivano-frankivsk": City((24.635, 48.855, 24.795, 48.975), (24.71, 48.92)),
+    "khmelnytskyi": City((26.885, 49.355, 27.105, 49.475), (26.99, 49.42)),
+    "poltava": City((34.42, 49.525, 34.67, 49.685), (34.55, 49.59)),
 }
 
 
