@@ -11,15 +11,25 @@ from citylist.match import points, typed
 PLAIN = "вулиця"
 
 
-def groups(keys):
+def _apart(short, full, listed):
+    """Nested names that are two streets: the list prints both («Верхня», «Верхня Берегова»), or
+    the extra words hold a number («2-й Кам'янецький», an address typed into the street field)."""
+    if any(ch.isdigit() for word in set(full[1]) - set(short[1]) for ch in word):
+        return True
+    return short != full and short in listed and full in listed
+
+
+def groups(keys, listed=()):
     """[[key, fullest first]]: keys whose words are nested are spellings of one street.
 
-    A short spelling under two different full ones («Франка» under Івана and Петра) stays alone."""
+    listed: keys of the listed names, to keep two streets apart (_apart). A short spelling under
+    two different full ones («Франка» under Івана and Петра) stays alone."""
     words = {k: set(k[1]) for k in keys}
     order = sorted(keys, key=lambda k: (-len(k[1]), k))
     found = []
     for key in order:
-        homes = [g for g in found if g[0][0] == key[0] and words[key] <= words[g[0]]]
+        homes = [g for g in found if g[0][0] == key[0] and words[key] <= words[g[0]]
+                 and not _apart(key, g[0], listed)]
         if len(homes) == 1:
             homes[0].append(key)
         else:
@@ -59,7 +69,7 @@ def match_streets(names, osm_keys, former=None, aliases=None):
     names: listed street names; osm_keys: of the settlement's addresses;
     former: {OSM key: [former OSM names]}; aliases: {OSM name: [listed names]}, by hand."""
     former, aliases = former or {}, aliases or {}
-    streets = groups(set(osm_keys))
+    streets = groups(set(osm_keys), {key_of(name) for name in names})
     by_hand = {key_of(osm): listed for osm, listed in aliases.items()}
     takes = []
     for group in streets:

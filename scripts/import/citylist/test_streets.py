@@ -16,6 +16,17 @@ class Streets(unittest.TestCase):
         got = run(["В.Стуса"], ["вулиця Стуса", "вулиця Василя Стуса"])
         self.assertEqual(got, {"вулиця Стуса": ["В.Стуса"], "вулиця Василя Стуса": ["В.Стуса"]})
 
+    def test_two_listed_streets_with_nested_names_stay_apart(self):
+        osm = ["вулиця Верхня", "вулиця Верхня Берегова"]
+        self.assertEqual(run(["вулиця Верхня", "вулиця Верхня Берегова"], osm),
+                         {osm[0]: ["вулиця Верхня"], osm[1]: ["вулиця Верхня Берегова"]})
+
+    def test_a_number_in_the_longer_name_keeps_it_apart(self):
+        full = "вулиця Богдана Хмельницького"
+        got = run(["вулиця Богдана Хмельницького", "вулиця Полтавська"],
+                  [full, "вулиця Богдана Хмельницького 21 Полтава Полтавська область"])
+        self.assertEqual(got[full], ["вулиця Богдана Хмельницького"])
+
     def test_a_name_fitting_two_streets_colours_nothing(self):
         osm = ["вулиця Юрія Коцюбинського", "вулиця Михайла Коцюбинського"]
         self.assertEqual(run(["Коцюбинського"], osm), {})

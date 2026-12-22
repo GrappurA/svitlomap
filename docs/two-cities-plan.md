@@ -63,6 +63,12 @@ your files, commit only your paths, never deploy, never write to the remote data
   show. See it: <https://svitlomap.online/ivano-frankivsk?testcity=1> (off again: `?testcity=0`).
 - **Never load the old `data/seed/places.sql` (Lviv) as it is:** it deletes every place outside Вінниця's box. Re-run Lviv's
   places import first; the code now spares every listed city.
+- **Not loaded yet:** Хмельницький is about 32,000 rows, near 94,000 writes, so it does not fit in one day beside Lviv's own
+  writes. Load its streets and the 13,592 houses that have coordinates first (about 45,000 writes, enough for the map and reports), and
+  the other 17,251 houses (typed addresses with no building on the map) after 02:00 Kyiv the next night.
+- **Matcher fix, 2026-12-22:** `citylist/streets.py` merged nested street names even when they are two streets («Верхня» and
+  «Верхня Берегова»; «Богдана Хмельницького» with an address typed into OSM's street field). 13 buildings changed in Хмельницький, 5 in
+  Полтава, none in Івано-Франківськ. Both cities' outputs and seeds were rebuilt after it.
 - The free plan allows 100,000 row writes a day, reset at 02:00 Kyiv; past it Lviv's schedule could not be saved either.
   One house row costs about 3 writes, so Хмельницький and Полтава must be counted before loading.
 
