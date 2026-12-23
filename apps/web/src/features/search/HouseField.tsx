@@ -9,18 +9,23 @@ import { matchHouses } from "./house-match.ts";
 export function HouseField(props: {
   streetId: number; value: string; onChange(value: string): void; onPick(house: string): void;
   suggest: boolean;    // off once an address was asked about, so the answer is not pushed down
+  onNoHouses(streetId: number): void;   // the street is listed, its houses are not
   children: ReactNode;
 }) {
-  const { streetId, value, onChange, onPick } = props;
+  const { streetId, value, onChange, onPick, onNoHouses } = props;
   const [houses, setHouses] = useState<string[]>([]);
   const [letters, setLetters] = useState(false);
 
   useEffect(() => {
     let current = true;
     setHouses([]);
-    loadHouses(streetId).then((list) => { if (current) setHouses(list); });
+    loadHouses(streetId).then((list) => {
+      if (!current || !list) return;
+      setHouses(list);
+      if (!list.length) onNoHouses(streetId);
+    });
     return () => { current = false; };
-  }, [streetId]);
+  }, [streetId, onNoHouses]);
 
   const found = matchHouses(houses, value);
   const exact = found.length === 1 && found[0] === value.trim();

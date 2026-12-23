@@ -25,6 +25,17 @@ describe("matchHouses", () => {
     expect(matchHouses(houses, "12")).toEqual(["12", "12-А/2", "12/3", "12/3А", "123"]);
   });
 
+  it("reads two numbers with a dot, comma, space or backslash as a slash", () => {
+    for (const typed of ["5.7", "5,7", "5 7", "5\\7"]) {
+      expect(matchHouses(["5/7", "57"], typed)).toEqual(["5/7"]);
+    }
+    expect(matchHouses(["5/7", "57"], "57")).toEqual(["57"]);
+  });
+
+  it.each(["№5", "№ 5", "буд. 5", "будинок 5", "5,", "5."])("drops the marks of «%s»", (typed) => {
+    expect(matchHouses(["5", "7"], typed)).toEqual(["5"]);
+  });
+
   it("suggests nothing for an empty or unmatched entry", () => {
     expect(matchHouses(HOUSES, " ")).toEqual([]);
     expect(matchHouses(HOUSES, "9")).toEqual([]);

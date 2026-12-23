@@ -1,10 +1,10 @@
-import { matchStreets, type SearchStreet } from "@svitlomap/shared";
+import { matchStreets, type SearchStreet, typedHouse } from "@svitlomap/shared";
 import { useEffect, useState } from "react";
 import { streetTitle } from "./address-text.ts";
 
 export function StreetPicker(props: {
   streets: SearchStreet[];
-  onPick(street: SearchStreet): void;
+  onPick(street: SearchStreet, house: string): void;   // house: typed after the street, or ""
   onUnknown(unknown: boolean): void;   // something is typed and no street matches
 }) {
   const [query, setQuery] = useState("");
@@ -25,7 +25,9 @@ export function StreetPicker(props: {
       <ul className="search-streets">
         {found.map((street) => (
           <li key={street.id}>
-            <button type="button" onClick={() => props.onPick(street)}>{streetTitle(street)}</button>
+            <button type="button" onClick={() => props.onPick(street, typedHouse(query, street.name))}>
+              {streetTitle(street)}
+            </button>
           </li>
         ))}
       </ul>

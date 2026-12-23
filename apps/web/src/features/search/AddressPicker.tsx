@@ -25,6 +25,8 @@ export function AddressPicker(props: {
   const { street, house, result, busy, asked } = lookup;
   const streets = useCityJson<SearchStreet[]>("streets");
   const [streetUnknown, setStreetUnknown] = useState(false);
+  const [emptyStreet, setEmptyStreet] = useState<number | null>(null);
+  const noHouses = street !== null && street.id === emptyStreet;
 
   const find = async (text: string) => {
     // Closes the keyboard, so the answer is not hidden behind it.
@@ -36,9 +38,10 @@ export function AddressPicker(props: {
   const manual = needsManual({
     streetsFailed: !street && !streets.data && Boolean(streets.failed),
     streetUnknown: !street && streetUnknown,
+    noHouses,
     result,
   });
-  const message = lookupMessage(result);
+  const message = lookupMessage(result, noHouses);
 
   return (
     <>
@@ -58,6 +61,7 @@ export function AddressPicker(props: {
           </div>
           <HouseField
             streetId={street.id} value={house} suggest={!busy && !result} onChange={lookup.typeHouse}
+            onNoHouses={setEmptyStreet}
             onPick={(picked) => { lookup.typeHouse(picked); void find(picked); }}
           >
             <button type="submit" className="primary search-submit" disabled={busy || !house.trim()}>

@@ -6,6 +6,7 @@ export * from "./schedule-rules.ts";
 export * from "./kyiv.ts";
 export * from "./status.ts";
 export * from "./search.ts";
+export * from "./house-in-query.ts";
 export * from "./geo.ts";
 export * from "./cities.ts";
 export * from "./city-for-point.ts";
