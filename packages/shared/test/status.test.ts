@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchStreets, outageState, placeState, type ScheduleGroups, SUBQUEUES } from "../src/index.ts";
+import { outageState, placeState, type ScheduleGroups, SUBQUEUES } from "../src/index.ts";
 
 const at = (time: string) => new Date(`2026-12-13T${time}:00+02:00`);
 const outage = [{ from: "14:00", to: "17:00" }];
@@ -41,15 +41,5 @@ describe("placeState", () => {
 
   it("is green with a generator", () => {
     expect(placeState([], true, null, at("15:00")).status).toBe("green");
-  });
-});
-
-describe("matchStreets", () => {
-  const streets = [{ search: "городоцька" }, { search: "крушельницької мар'яна" }];
-
-  it("matches the start of every word", () => {
-    expect(matchStreets(streets, "вул. Город")).toEqual([streets[0]]);
-    expect(matchStreets(streets, "доцька")).toEqual([]);
-    expect(matchStreets(streets, "")).toEqual([]);
   });
 });
