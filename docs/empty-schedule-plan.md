@@ -1,4 +1,4 @@
-# Plan: LOE published no schedule (BUILT 2026-12-24, not deployed)
+# Plan: LOE published no schedule (LIVE 2026-12-24)
 
 **What happened (2026-12-24):** from 00:00 Kyiv LOE's items 238 (today) and 256 (tomorrow) answer 200 with an empty
 `rawHtml`. The reader calls that `unparseable`, and at 00:50 the owner got an alarm that reads like a fault of ours.
@@ -67,6 +67,8 @@ have the same names (content hashes) as the live ones; local Worker read LOE's r
 saved hours and with yesterday's hours. **Not checked:** a real phone, the email actually arriving, Python tests (no
 Python changed).
 
-**Next:** step 7, the deploy, on the user's go. Build in this worktree (`data/out` here is a copy from the main folder,
-`apps/web/public/data` is built from it); compare the manifests again, then `npx wrangler deploy` in `apps/worker`.
-Rollback: `npx wrangler rollback 83806e3e-716c-402c-a2d9-0ac9e42c7251`.
+**Deployed 2026-12-24** (step 7, on the user's go) as Worker version `af542ac5-ded6-4b6e-9229-3e202e081463`; app code only,
+no database writes. Checked live: the data file names of all five cities, `notPublished` for Lviv after the 09:00 UTC run,
+hours of the other four, the line at 375 px, the service worker activating in headless Edge (it fails to register inside
+the app's built-in browser pane only). The new email is due about 10:00 UTC (12:00 Kyiv) if the page stays empty.
+Rollback: `npx wrangler rollback 83806e3e-716c-402c-a2d9-0ac9e42c7251` in `apps/worker`.

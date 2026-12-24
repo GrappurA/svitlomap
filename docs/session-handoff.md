@@ -1,8 +1,9 @@
 # Session handoff
 
-## LOE published no schedule: own email and app text, 2026-12-24 (BUILT, not deployed, not pushed)
-[empty-schedule-plan.md](empty-schedule-plan.md), branch `claude/loe-empty-schedule-bcf886` (from `1a2dfb8`, the live code). All checks pass; see
-«Result» there. **Next:** deploy on the user's go. The main folder has a newer, uncommitted handoff: merge the two by hand.
+## LOE published no schedule: own email and app text, 2026-12-24 (LIVE, not pushed)
+[empty-schedule-plan.md](empty-schedule-plan.md), branch `claude/loe-empty-schedule-bcf886` (from `1a2dfb8`, the live code). **Live as Worker version
+`af542ac5-ded6-4b6e-9229-3e202e081463`**; rollback to `83806e3e-716c-402c-a2d9-0ac9e42c7251`. Any later deploy must include this branch.
+**Next:** check the owner's email arrived (about 12:00 Kyiv). The main folder has a newer, uncommitted handoff: merge the two by hand.
 
 ## Lviv: answers from the user's LOE script, 2026-12-22 (LIVE since 18:23, committed, not pushed)
 [loe-scraper-plan.md](loe-scraper-plan.md): 40 more Lviv buildings coloured (Юрія Руфа, Хмельницького), from the user's `results_clean.csv`
