@@ -62,6 +62,16 @@ describe("updateSchedules", () => {
     expect(state.last_error).toContain(text);
   });
 
+  it.each(["", "<p>&nbsp;</p>"])("calls an empty page %j empty, and keeps what is stored", async (html) => {
+    const { db, sqlite } = fakeD1();
+    await updateSchedules(db, loe(good), NOW);
+    const before = rows(sqlite).schedules;
+    const outcome = await updateSchedules(db, loe(item(html)), NOW);
+    expect(outcome).toEqual({ status: "failed", reason: "empty" });
+    expect(rows(sqlite).schedules).toEqual(before);
+    expect(rows(sqlite).state.last_error).toContain("item 238: empty");
+  });
+
   it("records a network failure with no earlier success", async () => {
     const { db, sqlite } = fakeD1();
     await updateSchedules(db, async () => { throw new Error("offline"); }, NOW);

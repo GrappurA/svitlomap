@@ -1,10 +1,13 @@
 // The cron job: fetch both items, keep what parses, record how it went.
 import {
-  isCurrentDate, kyivDate, kyivStamp, parseSchedule, SUBQUEUES,
+  isCurrentDate, isEmptySchedule, kyivDate, kyivStamp, parseSchedule, SUBQUEUES,
 } from "@svitlomap/shared";
 import { recordFetch } from "../db/fetch-state.ts";
 import { loadSchedule, saveSchedule } from "../db/schedules.ts";
 import { type Fetcher, fetchRawHtml, TODAY_ITEM, TOMORROW_ITEM } from "./loe-client.ts";
+
+/** The failure reason when today's page is empty (city_fetch_state.last_error). */
+export const EMPTY_REASON = "empty";
 
 const message = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 
@@ -35,7 +38,10 @@ export async function updateSchedules(
 
   async function update(item: number, required: boolean): Promise<void> {
     try {
-      const schedule = parseSchedule(await fetchRawHtml(fetcher, item));
+      const html = await fetchRawHtml(fetcher, item);
+      // LOE published nothing for today: still a failed run, but not a fault of ours.
+      if (required && isEmptySchedule(html)) throw new Error(EMPTY_REASON);
+      const schedule = parseSchedule(html);
       if (!schedule || !isCurrentDate(schedule.date, now)) {
         // Tomorrow is often not published, so only today has to hold a schedule.
         if (required) throw new Error(schedule ? `old date ${schedule.date}` : "unparseable");

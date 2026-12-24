@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSchedule, SUBQUEUES } from "../src/index.ts";
+import { isEmptySchedule, parseSchedule, SUBQUEUES } from "../src/index.ts";
 
 const HEADER =
   "<div><p><b>Графік погодинних відключень на 13.12.2026</b></p>\n" +
@@ -113,4 +113,13 @@ describe("parseSchedule", () => {
     const html = page(ON).replace(/<p><b>Інформація.*?<\/p>/, "");
     expect(parseSchedule(html)!.sourceUpdatedAt).toBeNull();
   });
+});
+
+describe("isEmptySchedule", () => {
+  it.each(["", "  \n ", "<p>&nbsp;</p>", "<p> </p>\n<br/>\n<div>&#160;</div>", "<p>\u00a0</p>"])(
+    "is true for %j", (html) => expect(isEmptySchedule(html)).toBe(true));
+
+  it.each(["<p>Інше</p>", "<p>.</p>", "Графік погодинних відключень на 13.12.2026",
+    '<p><img src="graph.png"></p>', '<iframe src="a.pdf"></iframe>'])(
+    "is false for %j", (html) => expect(isEmptySchedule(html)).toBe(false));
 });

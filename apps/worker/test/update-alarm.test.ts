@@ -142,6 +142,86 @@ describe("Lviv schedule failure email", () => {
     expect(t.sent).toHaveLength(1);
   });
 
+  describe("when LOE's page for today is empty", () => {
+    const blank = () => Response.json({ rawHtml: "" });
+    const good = () => Response.json({ rawHtml: scheduleHtml("13.12.2026", "14:01") });
+    const runs = async (t: ReturnType<typeof setup>, from: number, to: number, start = NOON) => {
+      for (let n = from; n < to; n++) await t.run(later(start, 10 * n));
+    };
+
+    it.each([["", blank], ["nearly empty", () => Response.json({ rawHtml: "<p>&nbsp;</p>\n<br>" })]])(
+      "sends its own email after an hour (%s)", async (_, page) => {
+        const t = setup(page);
+        await runs(t, 0, 5);
+        expect(t.sent).toEqual([]);
+        await runs(t, 5, 8);
+        expect(t.sent).toHaveLength(1);
+        expect(t.sent[0]!.subject).toBe("SvitloMap: ЛОЕ не опублікувало графік");
+        expect(t.sent[0]!.text).toContain("читач працює");
+        expect(t.row()).toMatchObject({ last_error: "empty", alarm_day: "2026-12-13" });
+      });
+
+    it("sends one email for a run of several days", async () => {
+      const t = setup(blank);
+      await runs(t, 0, 6);
+      for (const day of ["14", "15", "20"]) await t.run(new Date(`2026-12-${day}T12:00:00Z`));
+      expect(t.sent).toHaveLength(1);
+    });
+
+    it("sends again for a new run after a good one, even the same day", async () => {
+      const t = setup(blank);
+      await runs(t, 0, 6);
+      t.state.page = good;
+      await runs(t, 6, 7);
+      t.state.page = blank;
+      await runs(t, 7, 13);
+      expect(t.sent).toHaveLength(2);
+    });
+
+    it("still emails a fault that follows, after an hour of it, the same day", async () => {
+      const t = setup(blank);
+      await runs(t, 0, 7);
+      t.state.page = down;
+      await runs(t, 7, 12);
+      expect(t.sent).toHaveLength(1);
+      await runs(t, 12, 13);
+      expect(t.sent).toHaveLength(2);
+      expect(t.sent[1]!.text).toContain("HTTP 503");
+      expect(t.row()).toMatchObject({ fail_count: 6, failing_since: later(NOON, 70).toISOString() });
+    });
+
+    it("still emails a fault after the empty run ended well, the same day", async () => {
+      const t = setup(blank);
+      await runs(t, 0, 6);
+      t.state.page = good;
+      await runs(t, 6, 7);
+      t.state.page = down;
+      await runs(t, 7, 13);
+      expect(t.sent).toHaveLength(2);
+      expect(t.sent[1]!.subject).toContain("не оновлює");
+    });
+
+    it("emails an empty page that follows a fault, after an hour of it", async () => {
+      const t = setup(down);
+      await runs(t, 0, 7);
+      t.state.page = blank;
+      await runs(t, 7, 12);
+      expect(t.sent).toHaveLength(1);
+      await runs(t, 12, 13);
+      expect(t.sent).toHaveLength(2);
+      expect(t.sent[1]!.subject).toContain("не опублікувало");
+    });
+
+    it("tries again when the email fails", async () => {
+      const t = setup(blank);
+      t.state.emailFails = true;
+      await runs(t, 0, 6);
+      t.state.emailFails = false;
+      await runs(t, 6, 8);
+      expect(t.sent).toHaveLength(1);
+    });
+  });
+
   it("never stops the run when the counter cannot be read or written", async () => {
     const t = setup(down);
     const broken = new Proxy(t.db, {

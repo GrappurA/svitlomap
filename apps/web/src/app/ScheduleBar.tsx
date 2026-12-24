@@ -1,5 +1,5 @@
 import { isStale, type ScheduleAnswer } from "@svitlomap/shared";
-import { barText } from "./schedule-bar-text.ts";
+import { barText, notPublishedToday } from "./schedule-bar-text.ts";
 import type { Groups } from "./contracts.ts";
 
 export function ScheduleBar(props: {
@@ -8,7 +8,10 @@ export function ScheduleBar(props: {
 }) {
   const { answer, groups, hoursDate, updatedAt, offline, today, now } = props;
   const stale = !!groups && isStale(answer?.fetchedAt ?? null, now);
-  const text = barText({ hasHours: !!groups, hoursDate, updatedAt, offline, stale, today });
+  const text = barText({
+    hasHours: !!groups, hoursDate, updatedAt, offline, stale, today,
+    notPublished: notPublishedToday(answer, today),
+  });
   return (
     <div className={`schedule-bar${text.banner ? " old-hours" : ""}`} role="status">
       {text.banner && <div className="old-hours-banner">{text.banner}</div>}
