@@ -1,9 +1,10 @@
 # Session handoff
 
-## «Мої місця» by city, 2026-12-25 (BUILT, not committed, not live)
-[places-by-city-plan.md](places-by-city-plan.md): saved addresses under city headings, the open city first. Built in the worktree
-`.claude/worktrees/places-by-city`, branch `claude/places-by-city` (from the live `claude/loe-empty-schedule-bcf886`). Tests, types and the app at 375 px pass.
-**Next:** commit, then deploy from that worktree after the user's yes; app code only, no database writes.
+## «Мої місця» by city, 2026-12-25 (LIVE, committed as `9a35420`, not pushed)
+[places-by-city-plan.md](places-by-city-plan.md): saved addresses under city headings, the open city first.
+**Now live: Worker version `5e728e72-02ba-45c0-a4c0-9c52e9379a12`**, branch `claude/places-by-city` (worktree `.claude/worktrees/places-by-city`), which holds the
+street search and empty schedule fixes too. **Any later deploy must include this branch.** Rollback: `npx wrangler rollback af542ac5-ded6-4b6e-9229-3e202e081463` in `apps/worker`.
+Not checked: a real phone.
 
 ## LOE published no schedule: own email and app text, 2026-12-24 (LIVE, not pushed)
 [empty-schedule-plan.md](empty-schedule-plan.md), branch `claude/loe-empty-schedule-bcf886` (from `1a2dfb8`, the live code). **Live as Worker version

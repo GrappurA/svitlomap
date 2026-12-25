@@ -1,4 +1,4 @@
-# «Мої місця» by city (approved and built 2026-12-25, not committed, not live)
+# «Мої місця» by city (LIVE since 2026-12-25)
 
 Requested 2026-12-25: «add 'my places' by city».
 
@@ -46,4 +46,7 @@ gone; the picker's own order (`citiesByDistance`: nearest first when the phone's
 All 1,077 tests and the type check pass. Checked in the app at 375 px with made-up hours and addresses in Львів (one without a
 city), Вінниця and hidden Полтава: headings, order, «Завтра» with hours in one city only, «Відкрити місто», delete.
 Not checked: a real phone, live hours, alerts on a real address, dark or large text settings.
-**Next:** commit, then a deploy after a separate yes. Merge first with the other branches if one of them goes live earlier.
+**Deployed 2026-12-25** on the user's go as Worker version `5e728e72-02ba-45c0-a4c0-9c52e9379a12` (commit `9a35420`, not pushed); app code only, no
+database writes. Checked live: the new files, the map data equal to the previous version's, two temporary addresses under their city headings,
+hours of the four Svitlobot cities fetched on schedule (Lviv: still nothing published by LOE).
+Rollback: `npx wrangler rollback af542ac5-ded6-4b6e-9229-3e202e081463` in `apps/worker`.
