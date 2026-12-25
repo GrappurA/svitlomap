@@ -63,7 +63,7 @@ describe("GET /api/schedule", () => {
   });
 });
 
-describe("GET /api/schedule when LOE's page is empty", () => {
+describe("GET /api/schedule when today is not published", () => {
   const AT = new Date("2026-12-13T12:00:00Z");
   const run = (sqlite: ReturnType<typeof setupSchedule>["sqlite"], error: string | null, minutesAgo = 5,
     city = "lviv") => sqlite.prepare(
@@ -95,11 +95,12 @@ describe("GET /api/schedule when LOE's page is empty", () => {
     expect((await call("/api/schedule", undefined, AT)).body).not.toHaveProperty("notPublished");
   });
 
-  it("does not for another city", async () => {
+  it.each(["vinnytsia", "ivano-frankivsk", "khmelnytskyi", "poltava"])("says so for %s, not for Lviv", async (city) => {
     const { call, sqlite } = setupSchedule();
-    run(sqlite, "empty", 5, "vinnytsia");
-    const { body } = await call("/api/schedule?city=vinnytsia", undefined, AT);
-    expect(body).not.toHaveProperty("notPublished");
+    run(sqlite, "empty", 5, city);
+    const { body } = await call(`/api/schedule?city=${city}`, undefined, AT);
+    expect(body).toMatchObject({ groups: null, notPublished: true });
+    expect((await call("/api/schedule", undefined, AT)).body).not.toHaveProperty("notPublished");
   });
 
   it("is not cached when that read fails", async () => {

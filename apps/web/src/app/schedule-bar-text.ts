@@ -45,7 +45,7 @@ export function updatedText(updatedAt: string, today: string): string {
   return `Оновлено ${day} ${SHORT[month]} о ${time}`;
 }
 
-/** The server says today's page is empty; an answer kept from another day says nothing. */
+/** The server says today is not published; an answer kept from another day says nothing. */
 export function notPublishedToday(answer: ScheduleAnswer | null, today: string): boolean {
   return answer?.date === today && !!answer.notPublished;
 }
@@ -57,7 +57,7 @@ export interface BarInput {
   offline: boolean;
   stale: boolean;     // today's hours with an old last check
   today: string;
-  notPublished?: boolean; // LOE's page for today is empty
+  notPublished?: boolean; // the source has no schedule for today yet
 }
 
 export interface BarText {
@@ -71,9 +71,9 @@ export function barText(input: BarInput): BarText {
   const banner = hoursDate
     ? `⚠ Графік за ${longDate(hoursDate)} — може не збігатися з сьогоднішнім${offline ? " · офлайн" : ""}`
     : null;
-  // Today's own hours, if the phone has them, matter more than the empty page.
+  // Today's own hours, if the phone has them, matter more than that.
   const unpublished = input.notPublished && (!hasHours || !!hoursDate);
-  const updated = unpublished ? "ЛОЕ не опублікувало графік на сьогодні"
+  const updated = unpublished ? openSources().unpublished
     : hasHours && updatedAt ? updatedText(updatedAt, today) : "Графік на сьогодні невідомий";
   return {
     banner,

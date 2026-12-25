@@ -5,18 +5,33 @@ import { dataCityOf, getCity } from "./current-city.ts";
 
 interface CitySources {
   hours: string;     // «Джерело:» in the schedule bar and the alert consent
+  unpublished: string; // the schedule bar when the source has nothing for today
   addresses: string; // whose list a missing address is not in
   area: string;      // after «за межами»
 }
 
+const NOT_YET = "Графіка на сьогодні ще немає";
+
 const SOURCES: Record<string, CitySources> = {
-  lviv: { hours: "ЛОЕ", addresses: "ЛОЕ", area: "Львова та села Оброшине" },
-  vinnytsia: { hours: "Світлобот", addresses: "Вінницяобленерго", area: "Вінниці та Стрижавки" },
-  "ivano-frankivsk": {
-    hours: "Світлобот", addresses: "Прикарпаттяобленерго", area: "Івано-Франківська",
+  lviv: {
+    hours: "ЛОЕ", unpublished: "ЛОЕ не опублікувало графік на сьогодні", addresses: "ЛОЕ",
+    area: "Львова та села Оброшине",
   },
-  khmelnytskyi: { hours: "Світлобот", addresses: "Хмельницькобленерго", area: "Хмельницького" },
-  poltava: { hours: "Світлобот", addresses: "Полтаваобленерго", area: "Полтави" },
+  vinnytsia: {
+    hours: "Світлобот", unpublished: NOT_YET, addresses: "Вінницяобленерго",
+    area: "Вінниці та Стрижавки",
+  },
+  "ivano-frankivsk": {
+    hours: "Світлобот", unpublished: NOT_YET, addresses: "Прикарпаттяобленерго",
+    area: "Івано-Франківська",
+  },
+  khmelnytskyi: {
+    hours: "Світлобот", unpublished: NOT_YET, addresses: "Хмельницькобленерго",
+    area: "Хмельницького",
+  },
+  poltava: {
+    hours: "Світлобот", unpublished: NOT_YET, addresses: "Полтаваобленерго", area: "Полтави",
+  },
 };
 
 /** The open city's sources; Lviv's for a city without its own (the test city). */

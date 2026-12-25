@@ -38,12 +38,16 @@ export interface ReturnMessage {
 /** One line's periods for a day, joined; null when its schedule is unknown. */
 export interface LinePeriods { lineId: string; periods: Outage[] | null }
 
-/** Tomorrow's schedule for this phone's lines; `tomorrow_changed` when LOE revised it. */
+/**
+ * Tomorrow's schedule for this phone's lines; `tomorrow_changed` when LOE revised it. `tomorrow`
+ * with today's date: hours published late, or during the day itself (then from now on).
+ */
 export interface TomorrowMessage {
   type: "tomorrow" | "tomorrow_changed";
   date: string;           // YYYY-MM-DD, the day the periods are for
   lines: LinePeriods[];
-  count?: number;         // changes only: which push this is for the date, so each gets its own tag
+  /** Gives the push its own tag: which push this is for the date, or 1 for hours published today. */
+  count?: number;
 }
 
 /** An outage starts soon on these lines; `until` is its end, `nextDay` when it ends after midnight. */

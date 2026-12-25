@@ -6,7 +6,10 @@ import { recordFetch } from "../db/fetch-state.ts";
 import { loadSchedule, saveSchedule } from "../db/schedules.ts";
 import { type Fetcher, fetchRawHtml, TODAY_ITEM, TOMORROW_ITEM } from "./loe-client.ts";
 
-/** The failure reason when today's page is empty (city_fetch_state.last_error). */
+/**
+ * city_fetch_state.last_error when the source has no schedule for today: LOE's empty page (a failed
+ * run) or a Svitlobot day of zeros only (a good one, svitlobot/hours-job.ts).
+ */
 export const EMPTY_REASON = "empty";
 
 const message = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));

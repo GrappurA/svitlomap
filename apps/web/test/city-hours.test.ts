@@ -70,4 +70,24 @@ describe("texts that name a city's sources", () => {
     expect(openSources().hours).toBe("ЛОЕ");
     expect(areaNames()).toBe("Львова та села Оброшине, Вінниці та Стрижавки, Івано-Франківська");
   });
+
+  it("say an unpublished day in the city's own words", async () => {
+    const { setCity } = await import("../src/city-data/current-city.ts");
+    const { barText } = await import("../src/app/schedule-bar-text.ts");
+    const line = (over = {}) => barText({
+      hasHours: false, hoursDate: null, updatedAt: null, offline: false, stale: false,
+      today: "2026-12-25", notPublished: true, ...over,
+    });
+    for (const city of ["vinnytsia", "ivano-frankivsk"]) {
+      setCity(city);
+      expect(line()).toEqual({
+        banner: null, line: "Графіка на сьогодні ще немає · Джерело: Світлобот", warning: null,
+      });
+      const old = line({ hasHours: true, hoursDate: "2026-12-24", updatedAt: "2026-12-24 14:20" });
+      expect(old.banner).toContain("24 грудня");
+      expect(old.line).toContain("ще немає");
+    }
+    setCity("lviv");
+    expect(line().line).toBe("ЛОЕ не опублікувало графік на сьогодні · Джерело: ЛОЕ");
+  });
 });

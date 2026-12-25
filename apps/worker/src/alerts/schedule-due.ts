@@ -1,15 +1,22 @@
 // Pure: which schedule pushes one phone is due, and which baselines move without a push.
-// Rules 8-11 of docs/schedule-alerts-plan.md; the rules themselves live in @svitlomap/shared.
+// Rules 8-11 of docs/schedule-alerts-plan.md and step 4 of docs/unpublished-hours-plan.md; the
+// rules themselves live in @svitlomap/shared.
 import {
   changedLines, changeExpiry, type Day, dueWarnings, isQuietHours, kyivEpoch, kyivMinutes,
   phonePeriods, SCHEDULE_ALERTS, type ScheduleMessage,
 } from "@svitlomap/shared";
 import type { AlertDevice } from "../db/alert-devices.ts";
 import type { SentRow, SentWrite } from "../db/schedule-sent.ts";
+import { firstHours, firstHoursKey, lastEnd, todayBaseline } from "./first-hours.ts";
 import { mergePeriods, readPeriods, readWarned, warningKey } from "./schedule-baseline.ts";
 
 /** The schedules pushes may use: groups null (or no tomorrow) when unknown or stale. */
-export interface ScheduleDays { today: Day; tomorrow: Day | null }
+export interface ScheduleDays {
+  today: Day;
+  tomorrow: Day | null;
+  /** Today's subqueues nobody has published hours for. Not a stale or unreadable copy. */
+  unpublished: ReadonlySet<string>;
+}
 
 export interface Planned {
   device: AlertDevice;
@@ -71,34 +78,51 @@ function tomorrowPlan(
 }
 
 function todayPlan(
-  device: AlertDevice, today: Day, rows: readonly SentRow[], now: Date, plan: DevicePlan,
+  device: AlertDevice, days: ScheduleDays, rows: readonly SentRow[], now: Date, plan: DevicePlan,
 ): void {
-  // Unknown or stale: keep the baseline, so a change made meanwhile still shows later.
-  if (!today.groups) return;
+  const { today, unpublished } = days;
   const periods = phonePeriods(device.lines, today.groups);
   const base = { deviceHash: device.deviceHash, kind: "today" as const, key: today.date };
   const record = find(rows, "today", today.date);
+  const old = record ? readPeriods(record.fingerprint) : [];
+  // A line now unknown keeps its old periods, so a change made meanwhile still shows later.
+  const next = todayBaseline(old, periods, device.lines, today, unpublished);
+  const fingerprint = JSON.stringify(next);
   if (!record) {
-    plan.silent.push({ ...base, fingerprint: JSON.stringify(periods), sentCount: 0, expect: null });
+    if (next.length) plan.silent.push({ ...base, fingerprint, sentCount: 0, expect: null });
     return;
   }
-  const old = readPeriods(record.fingerprint);
-  const fingerprint = JSON.stringify(mergePeriods(old, periods));
   if (fingerprint === record.fingerprint) return;
   const expect = { fingerprint: record.fingerprint, sentCount: record.sentCount };
-  const changed = changedLines(old, periods, kyivMinutes(now));
-  const send = changed.length > 0 && !isQuietHours(now)
-    && record.sentCount < SCHEDULE_ALERTS.todayChangedPerDay;
-  if (!send) {
-    // Also in quiet hours and past the cap: the change is dropped, not sent later.
+  const quiet = isQuietHours(now);
+  const at = kyivMinutes(now);
+  const changed = quiet || record.sentCount >= SCHEDULE_ALERTS.todayChangedPerDay
+    ? [] : changedLines(old, periods, at);
+  const first = quiet || find(rows, "today", firstHoursKey(today.date))
+    ? [] : firstHours(old, periods, at);
+  const firstSent: SentWrite[] = first.length ? [{
+    ...base, key: firstHoursKey(today.date), fingerprint: JSON.stringify(first), sentCount: 1,
+    expect: null,
+  }] : [];
+  if (changed.length) {
+    // Another line's first hours in the same run share this push.
+    const lines = [...changed, ...first];
+    plan.pushes.push({
+      device, rank: 1, expiresAt: changeExpiry(old, lines, now),
+      message: { type: "today_changed", date: today.date, lines, count: record.sentCount + 1 },
+      writes: [{ ...base, fingerprint, sentCount: record.sentCount + 1, expect }, ...firstSent],
+    });
+  } else if (first.length) {
+    // «tomorrow» dated today: every app copy words it «Графік на сьогодні».
+    plan.pushes.push({
+      device, rank: 1, expiresAt: kyivEpoch(now, lastEnd(first)),
+      message: { type: "tomorrow", date: today.date, lines: first, count: 1 },
+      writes: [{ ...base, fingerprint, sentCount: record.sentCount, expect }, ...firstSent],
+    });
+  } else {
+    // Also in quiet hours and past the caps: the news is dropped, not sent later.
     plan.silent.push({ ...base, fingerprint, sentCount: record.sentCount, expect });
-    return;
   }
-  plan.pushes.push({
-    device, rank: 1, expiresAt: changeExpiry(old, changed, now),
-    message: { type: "today_changed", date: today.date, lines: changed, count: record.sentCount + 1 },
-    writes: [{ ...base, fingerprint, sentCount: record.sentCount + 1, expect }],
-  });
 }
 
 function warningPlan(
@@ -148,7 +172,7 @@ export function planDevice(
 ): DevicePlan {
   const plan: DevicePlan = { pushes: [], silent: [] };
   warningPlan(device, days, rows, now, plan);
-  todayPlan(device, days.today, rows, now, plan);
+  todayPlan(device, days, rows, now, plan);
   tomorrowPlan(device, days.tomorrow, rows, now, plan);
   lateTomorrowPlan(device, days.today, rows, now, plan);
   return plan;

@@ -1,4 +1,4 @@
-import { DEFAULT_CITY, kyivDate, type ScheduleAnswer, type TomorrowSchedule } from "@svitlomap/shared";
+import { kyivDate, type ScheduleAnswer, type TomorrowSchedule } from "@svitlomap/shared";
 import { loadLastRun } from "../db/city-fetch-state.ts";
 import { loadSchedule } from "../db/schedules.ts";
 import { tryLoad } from "../db/try-load.ts";
@@ -8,7 +8,7 @@ import { hasSearchData, searchCity } from "../http/search-city.ts";
 import { nextDate } from "../schedule/next-date.ts";
 import { EMPTY_REASON } from "../schedule/update.ts";
 
-/** A run older than this says nothing about LOE's page now. */
+/** A run older than this says nothing about the source now. */
 const EMPTY_FRESH_MS = 60 * 60_000;
 
 /**
@@ -27,8 +27,8 @@ export async function getSchedule(params: URLSearchParams, env: Env, now: Date):
   const tomorrow: TomorrowSchedule | null = next.value
     ? { date: nextDate(date), groups: next.value.groups, sourceUpdatedAt: next.value.sourceUpdatedAt }
     : null;
-  // Only Lviv reads a page that can be empty; asked only when there are no hours to show.
-  const run = city === DEFAULT_CITY && !schedule && !today.failed
+  // Asked only when there are no hours to show.
+  const run = !schedule && !today.failed
     ? await tryLoad(loadLastRun(env.DB, city)) : null;
   const notPublished = run?.value?.error === EMPTY_REASON && !!run.value.attemptAt
     && now.getTime() - Date.parse(run.value.attemptAt) < EMPTY_FRESH_MS;

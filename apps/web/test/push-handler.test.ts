@@ -146,6 +146,15 @@ describe("push handler", () => {
       expect((await shown({ type: "tomorrow", date: "2026-12-18", lines }))[1].tag).toBe("tomorrow-2026-12-18");
     });
 
+    it("words hours published today as today's, with a tag of their own", async () => {
+      vi.setSystemTime(new Date("2026-12-15T10:00:00Z"));
+      const message = { type: "tomorrow", date: "2026-12-15", lines };
+      const [title, options] = await shown({ ...message, count: 1 });
+      expect(title).toBe("Графік на сьогодні");
+      expect(options.tag).toBe("tomorrow-2026-12-15-1"); // not the evening push's «невідомий»
+      expect((await shown(message))[1].tag).toBe("tomorrow-2026-12-15");
+    });
+
     it("keeps the old tags for a message without a usable count", async () => {
       const today = { type: "today_changed", date: "d", lines: [{ lineId: "a", periods: [] }] };
       expect((await shown(today))[1].tag).toBe("today-changed-d");

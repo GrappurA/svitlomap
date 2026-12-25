@@ -4,46 +4,58 @@ import {
   kyivDate, kyivStamp, type ScheduleGroups, svitlobotGroups, svitlobotUpdatedAt,
 } from "@svitlomap/shared";
 import {
-  loadCityFetchState, saveCityFetchState, touchSchedules,
+  type CityFetchState, loadCityFetchState, saveCityFetchState, touchSchedules,
 } from "../db/city-fetch-state.ts";
 import { loadSchedule, saveSchedule } from "../db/schedules.ts";
 import type { Env } from "../env.ts";
 import type { Fetcher } from "../schedule/loe-client.ts";
 import { nextDate } from "../schedule/next-date.ts";
+import { EMPTY_REASON } from "../schedule/update.ts";
 import { afterRun, alarmDue } from "../schedule/alarm.ts";
 import type { SvitlobotCity } from "./cities.ts";
+import { hasNoOutages, isWhole } from "./empty-day.ts";
 import { alarmEmail } from "./hours-alarm.ts";
 import { type Etags, readSvitlobot } from "./svitlobot-client.ts";
 
 const known = (groups: ScheduleGroups) => Object.values(groups).some((g) => g !== null);
 
+interface Updated {
+  etags: Etags | null;
+  empty: boolean; // today is not published: only zeros, and no whole schedule for it was held
+}
+
 /**
- * Stores what changed; returns the new ETags. Throws when today is missing or a file fails.
- * `lastSuccessAt`: the first run of a Kyiv day reads everything, since the week's files did not
- * change but the day did (a new tomorrow to store).
+ * Stores what changed. Throws when today is missing or a file fails. The first run of a Kyiv day
+ * reads everything, since the week's files did not change but the day did (a new tomorrow to
+ * store). Later runs ask «only if changed», also on a day found empty; not after a failure while
+ * the day is incomplete, since the reason `empty` is lost then.
  */
 async function update(
-  db: D1Database, fetcher: Fetcher, source: SvitlobotCity, etags: Etags | null,
-  lastSuccessAt: string | null, now: Date,
-) {
+  db: D1Database, fetcher: Fetcher, source: SvitlobotCity, prev: CityFetchState, now: Date,
+): Promise<Updated> {
   const { city, folder } = source;
   const at = now.toISOString();
   const today = kyivDate(now);
   const tomorrow = nextDate(today);
-  const sameDay = lastSuccessAt !== null && kyivDate(new Date(lastSuccessAt)) === today;
-  const haveToday = sameDay && (await loadSchedule(db, today, city)) !== null;
-  const read = await readSvitlobot(fetcher, folder, haveToday ? etags : null);
+  const sameDay = prev.lastSuccessAt !== null && kyivDate(new Date(prev.lastSuccessAt)) === today;
+  const held = await loadSchedule(db, today, city);
+  const whole = held !== null && isWhole(held.groups);
+  const stillEmpty = !whole && prev.lastError === EMPTY_REASON;
+  const settled = whole || stillEmpty || (held !== null && prev.lastError === null);
+  const read = await readSvitlobot(fetcher, folder, sameDay && settled ? prev.etags : null);
   if (!read.changed) {
-    await touchSchedules(db, city, [today, tomorrow], at);
-    return etags;
+    // Hours withdrawn before the day began may still be held in part: those must grow stale.
+    await touchSchedules(db, city, stillEmpty ? [tomorrow] : [today, tomorrow], at);
+    return { etags: prev.etags, empty: stillEmpty };
   }
   const sourceUpdatedAt = kyivStamp(svitlobotUpdatedAt(read.files));
   const next = svitlobotGroups(read.files, tomorrow);
   if (known(next)) await saveSchedule(db, { date: tomorrow, sourceUpdatedAt, groups: next }, at, false, city);
   const groups = svitlobotGroups(read.files, today);
   if (!known(groups)) throw new Error(`today ${today} not published`);
+  if (!whole && hasNoOutages(groups)) return { etags: read.etags, empty: true };
   await saveSchedule(db, { date: today, sourceUpdatedAt, groups }, at, true, city);
-  return read.etags;
+  return { etags: read.etags, empty: false };
 }
 
 export async function updateSvitlobotHours(
@@ -54,8 +66,9 @@ export async function updateSvitlobotHours(
   const prev = await loadCityFetchState(env.DB, city);
   let error: string | null = null;
   let etags = prev.etags;
+  let empty = false;
   try {
-    etags = await update(env.DB, fetcher, source, prev.etags, prev.lastSuccessAt, now);
+    ({ etags, empty } = await update(env.DB, fetcher, source, prev, now));
   } catch (cause) {
     error = cause instanceof Error ? cause.message : String(cause);
     console.warn(`${city} hours: ${error}`);
@@ -69,5 +82,6 @@ export async function updateSvitlobotHours(
       console.error(`${city} alarm email failed:`, cause instanceof Error ? cause.name : "unknown");
     }
   }
-  await saveCityFetchState(env.DB, city, at, error, state);
+  // An unpublished day is a good run with a reason: no failure count and no email.
+  await saveCityFetchState(env.DB, city, at, error ?? (empty ? EMPTY_REASON : null), state);
 }

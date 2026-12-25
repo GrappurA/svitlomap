@@ -17,9 +17,11 @@ function keyed(city: string, groups: ScheduleGroups): Record<string, unknown> {
 export function mergeCityDays(byCity: ReadonlyMap<string, ScheduleDays>, today: string): ScheduleDays {
   const todayGroups: Record<string, unknown> = {};
   const tomorrowGroups: Record<string, unknown> = {};
+  const unpublished = new Set<string>();
   let todayKnown = false;
   let tomorrowDate: string | null = null;
   for (const [city, days] of byCity) {
+    for (const subqueue of days.unpublished) unpublished.add(cityKey(city, subqueue as Subqueue));
     if (days.today.groups) {
       Object.assign(todayGroups, keyed(city, days.today.groups));
       todayKnown = true;
@@ -32,5 +34,6 @@ export function mergeCityDays(byCity: ReadonlyMap<string, ScheduleDays>, today: 
   return {
     today: { date: today, groups: todayKnown ? (todayGroups as ScheduleGroups) : null },
     tomorrow: tomorrowDate ? { date: tomorrowDate, groups: tomorrowGroups as ScheduleGroups } : null,
+    unpublished,
   };
 }
