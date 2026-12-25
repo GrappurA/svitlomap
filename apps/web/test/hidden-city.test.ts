@@ -6,7 +6,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aboutLines } from "../src/features/about/about-cities.ts";
 import { cityFromPath, planStart, switchTarget } from "../src/features/city/start-city.ts";
-import { cityTag } from "../src/features/lines/line-city.ts";
+import { groupLines } from "../src/features/lines/line-groups.ts";
 
 const HIDDEN = [
   { id: "khmelnytskyi", company: "Хмельницькобленерго", area: "Хмельницького" },
@@ -41,12 +41,13 @@ describe.each(HIDDEN)("$id, hidden", ({ id, company, area }) => {
       expect(first).toEqual({ city: "lviv", save: null, next: "picker" });
     });
 
-    it("is not opened by its link or a saved choice, and names no saved line", () => {
+    it("is not opened by its link or a saved choice, nor from a saved line", () => {
       expect(cityFromPath(`/${id}`, PLAIN)).toBeNull();
       const saved = { city: id, by: "hand" as const, locationOk: true };
       expect(planStart({ link: null, choice: saved, active: PLAIN, fix: null, now: 0 }).city)
         .not.toBe(id);
-      expect(cityTag({ city: id }, "lviv", PLAIN)).toBeNull();
+      const line = { id: "a", name: "Дім", label: "x", subqueues: ["1.1" as const], city: id };
+      expect(groupLines([line], "lviv", PLAIN)).toMatchObject([{ id, canOpen: false }]);
     });
   });
 

@@ -3,7 +3,7 @@ import { activeCities, cityById, cityForPoint } from "@svitlomap/shared";
 import { expect, it } from "vitest";
 import { aboutLines } from "../src/features/about/about-cities.ts";
 import { cityFromPath, switchTarget } from "../src/features/city/start-city.ts";
-import { cityTag } from "../src/features/lines/line-city.ts";
+import { groupLines } from "../src/features/lines/line-groups.ts";
 
 const ID = "ivano-frankivsk";
 const PLAIN = activeCities(false);
@@ -14,7 +14,8 @@ it("is listed, opened by its link and found by the phone's place", () => {
   expect(cityFromPath(`/${ID}`, PLAIN)).toBe(ID);
   expect(cityForPoint(point, PLAIN)?.id).toBe(ID);
   expect(switchTarget("lviv", point, PLAIN)).not.toBeNull();
-  expect(cityTag({ city: ID }, "lviv", PLAIN)).not.toBeNull();
+  const line = { id: "a", name: "Дім", label: "x", subqueues: ["1.1" as const], city: ID };
+  expect(groupLines([line], "lviv", PLAIN)).toMatchObject([{ id: ID, canOpen: true }]);
 });
 
 it("has About lines naming Світлобот and its power company", () => {
