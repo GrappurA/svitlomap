@@ -1,6 +1,7 @@
 // Pure rules for saved lines. Stored text may be damaged, so nothing in it is trusted.
 import { type Subqueue, SUBQUEUES } from "@svitlomap/shared";
 import type { LineDraft } from "../../app/contracts.ts";
+import { queueWords } from "../../city-data/queue-words.ts";
 
 export interface SavedLine {
   id: string;
@@ -70,7 +71,8 @@ export function addLine(
 
 /** «вул. Х, 5 · підчерга 3.1»; a підчерга chosen without an address is not said twice. */
 export function draftSummary({ label, subqueues, asked }: LineDraft): string {
-  return asked ? `${label} · підчерга ${subqueues.join(", ")}` : label;
+  const words = queueWords();
+  return asked ? `${label} · ${words.one} ${subqueues.map(words.label).join(", ")}` : label;
 }
 
 export function removeLine(lines: SavedLine[], id: string): SavedLine[] {

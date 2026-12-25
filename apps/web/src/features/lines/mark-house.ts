@@ -1,6 +1,7 @@
 // Pure rules and texts of marking a saved address's house on the map.
 import { inServiceArea, type Subqueue } from "@svitlomap/shared";
 import type { PickedBuilding, Point } from "../../app/contracts.ts";
+import { queueWords } from "../../city-data/queue-words.ts";
 import type { SavedLine } from "./line-model.ts";
 
 export const MARK_TEXTS = {
@@ -26,8 +27,9 @@ export function refusal(building: PickedBuilding, subqueues: readonly Subqueue[]
   if (!inServiceArea(building)) return "Цей будинок за межами карти. Оберіть інший.";
   const known = building.subqueues;
   if (!known.length || known.some((subqueue) => subqueues.includes(subqueue))) return null;
-  return `Цей будинок на підчерзі ${known.join(", ")}, а ваша адреса — на ` +
-    `${subqueues.join(", ")}. Оберіть інший.`;
+  const { on, label } = queueWords(); // the map shows the address's own city
+  return `Цей будинок ${on} ${known.map(label).join(", ")}, а ваша адреса — ${on.split(" ")[0]} ` +
+    `${subqueues.map(label).join(", ")}. Оберіть інший.`;
 }
 
 /** What the last tap gave: a house to confirm, a refusal, or nothing yet. */

@@ -1,5 +1,6 @@
 import { matchStreets, type SearchStreet } from "@svitlomap/shared";
 import { useEffect, useState } from "react";
+import { queueWords } from "../../city-data/queue-words.ts";
 import { streetTitle } from "./address-text.ts";
 
 export function StreetPicker(props: {
@@ -21,7 +22,7 @@ export function StreetPicker(props: {
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
-      {unknown && <p>Такої вулиці не знайдено. Перевірте назву або оберіть підчергу вручну.</p>}
+      {unknown && <p>Такої вулиці не знайдено. Перевірте назву або оберіть {queueWords().one4} вручну.</p>}
       <ul className="search-streets">
         {found.map((street) => (
           <li key={street.id}>

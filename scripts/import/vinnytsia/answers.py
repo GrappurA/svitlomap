@@ -1,6 +1,6 @@
 """VOE's answers for single houses (data/vinnytsia/voe-answers.csv), added to the street plans. Pure logic.
 
-A row counts when its `queue` holds підчерги («2.2», or «2.2;5.1» for a house on two). Rows without
+A row counts when its `queue` holds підчерги («2.2», or «2.2;5.1» or «2.2,5.1» for a house on two). Rows without
 one (not found, emergency outage, no answer) say nothing and are only counted. An answer is for its
 own house, never for the rest of the street, and VOE's PDF wins where it lists the house.
 """
@@ -39,7 +39,7 @@ def read_answers(lines):
             answers.empty += 1
             continue
         house = house_key(row["house"] or "")
-        subqueues = tuple(sorted(set(queue.split(";"))))
+        subqueues = tuple(sorted(set(re.split(r"[;,]", queue))))
         if row["city"] != TOWN:
             answers.rejected.append((reader.line_num, f"town {row['city']}"))
         elif not (row["street"] or "").strip() or not house:

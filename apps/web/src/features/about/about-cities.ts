@@ -15,16 +15,14 @@ const VINNYTSIA: Piece[][] = [
   ["Графіки: ", { text: "Світлобот", href: "" }, "",
     { text: "", href: "" },
     " Адреси та черги: «Вінницяобленерго». Дані можуть бути неточними."],
-  ["Понад половина будинків поки сірі: їхньої підчерги немає у відкритому списку. Свою можна "
-    + "обрати вручну, додавши адресу."],
   ["Будинки — з OpenStreetMap. Місця — з OpenStreetMap та Overture Maps."],
 ];
 
 /** A city with Svitlobot's hours and its power company's addresses. */
-const svitlobot = (company: string): Piece[][] => [
+const svitlobot = (company: string, buildings = "OpenStreetMap"): Piece[][] => [
   ["SvitloMap — неофіційний застосунок, дані можуть бути неточними"],
   [`Графіки: Світлобот. Адреси та черги: «${company}». Дані можуть бути неточними.`],
-  ["Будинки — з OpenStreetMap. Місця — з OpenStreetMap та Overture Maps."],
+  [`Будинки — з ${buildings}. Місця — з OpenStreetMap та Overture Maps.`],
 ];
 
 const BY_CITY: Record<string, Piece[][]> = {
@@ -33,6 +31,9 @@ const BY_CITY: Record<string, Piece[][]> = {
   "ivano-frankivsk": svitlobot("Прикарпаттяобленерго"),
   khmelnytskyi: svitlobot("Хмельницькобленерго"),
   poltava: svitlobot("Полтаваобленерго"),
+  chernivtsi: svitlobot(
+    "Чернівціобленерго", "OpenStreetMap та «Адресного реєстру» Чернівецької міської ради (CC BY)",
+  ),
 };
 
 const BETA: Piece[] = [""];

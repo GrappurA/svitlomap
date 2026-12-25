@@ -13,6 +13,7 @@ export interface City {
   center: Point;
   areas: readonly AreaBox[];     // a phone inside one of these is in this city
   live: boolean;
+  groups?: true;                 // its queues are «Група 1» to «Група 12» (group-label.ts)
 }
 
 export const CITIES: readonly City[] = [
@@ -46,6 +47,12 @@ export const CITIES: readonly City[] = [
     id: "poltava", name: "Полтава", nameAcc: "Полтаву", dataCity: "poltava",
     center: { lat: 49.5897, lon: 34.5508 }, live: false,
     areas: [{ minLat: 49.525, maxLat: 49.685, minLon: 34.42, maxLon: 34.67 }],
+  },
+  {
+    // Hidden until the user says. With the parts of near villages inside the box.
+    id: "chernivtsi", name: "Чернівці", nameAcc: "Чернівці", dataCity: "chernivtsi",
+    center: { lat: 48.2917, lon: 25.9352 }, live: false, groups: true,
+    areas: [{ minLat: 48.235, maxLat: 48.4, minLon: 25.8, maxLon: 26.05 }],
   },
   {
     id: "test", name: "Тест", nameAcc: "Тест", dataCity: "lviv",

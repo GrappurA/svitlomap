@@ -6,6 +6,7 @@ import { DayList } from "../../app/DayList.tsx";
 import { OldHoursTag } from "../../app/OldHoursTag.tsx";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
 import { STATUS_COLORS } from "../../app/status-style.ts";
+import { queueWords } from "../../city-data/queue-words.ts";
 import { buildingRows } from "./building-status.ts";
 import { type TappedBuilding, buildingTarget } from "./building-target.ts";
 
@@ -19,12 +20,13 @@ export interface BuildingPopupProps {
   onSearchFrom(point: Point): void;
 }
 
-export const UNKNOWN_RULE =
-  "Черга цього будинку невідома. Колір зміниться, коли щонайменше 5 людей за пів години " +
+const unknownRule = () =>
+  `${queueWords().short} цього будинку невідома. Колір зміниться, коли щонайменше 5 людей за пів години ` +
   "повідомлять те саме.";
 
 export function BuildingPopup(props: BuildingPopupProps) {
   const { building, groups, hoursDate, feed, now, onReport, onSearchFrom } = props;
+  const words = queueWords();
   const rows = useMemo(() => buildingRows(building, groups, feed, now), [building, groups, feed, now]);
 
   return (
@@ -38,11 +40,11 @@ export function BuildingPopup(props: BuildingPopupProps) {
         return (
           <div key={row.subqueue ?? "none"} className="building-popup-row">
             {outages && !confirmed ? (
-              <div>Черга {row.subqueue}</div>
+              <div>{words.short} {words.label(row.subqueue!)}</div>
             ) : (
               <div className="place-popup-status">
                 <span className="dot" style={{ background: STATUS_COLORS[row.state.status] }} />
-                <span>{row.subqueue && <>Черга {row.subqueue}: </>}{row.label}</span>
+                <span>{row.subqueue && <>{words.short} {words.label(row.subqueue)}: </>}{row.label}</span>
               </div>
             )}
             {row.note && <div className="place-popup-reason">{row.note}</div>}
@@ -52,7 +54,7 @@ export function BuildingPopup(props: BuildingPopupProps) {
           </div>
         );
       })}
-      {!building.subqueues.length && <div className="place-popup-reason">{UNKNOWN_RULE}</div>}
+      {!building.subqueues.length && <div className="place-popup-reason">{unknownRule()}</div>}
       <ReportButtons
         spot={`building:${building.id}`}
         question="Що зараз у цьому будинку?" onText="є світло" offText="немає"

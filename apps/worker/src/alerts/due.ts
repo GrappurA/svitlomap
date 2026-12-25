@@ -1,6 +1,7 @@
 // Pure: which alerts a new «є» report may set off, and where to look for them.
 import {
-  ALERT_LIMITS, confirmedReturn, distanceM, type Point, type PowerReport, REPORT_RULES,
+  ALERT_LIMITS, cityForPoint, confirmedReturn, countsGroups, DATA_CITIES, distanceM, groupNumber,
+  type Point, type PowerReport, REPORT_RULES,
   type ReturnMessage, type ScheduleGroups, type Subqueue, SUBQUEUES,
 } from "@svitlomap/shared";
 import { type AlertRow, type Box, sentKey } from "../db/alert-sending.ts";
@@ -55,7 +56,9 @@ export function dueReturns(
       const lastAt = last === undefined ? -Infinity : Date.parse(last);
       if (!(lastAt < found.offAt && lastAt <= now.getTime() - ALERT_TIMES.minGapMs)) continue;
       const message: ReturnMessage = {
-        type: "return", lineId: alert.lineId, subqueue, at: new Date(found.at).toISOString(),
+        type: "return", lineId: alert.lineId, subqueue,
+        ...(countsGroups(cityForPoint(alert, DATA_CITIES)?.id) && { group: groupNumber(subqueue) }),
+        at: new Date(found.at).toISOString(),
       };
       due.push({ alert, subqueue, offAt: found.offAt, message });
     }

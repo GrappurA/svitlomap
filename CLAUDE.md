@@ -37,6 +37,7 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/vinnytsia-address-data-spec.md](docs/vinnytsia-address-data-spec.md): address → підчерга files, input and output (draft)
 - [docs/vinnytsia-launch-plan.md](docs/vinnytsia-launch-plan.md): show Вінниця to users, addresses later (live)
 - [docs/vinnytsia-voe-answers-plan.md](docs/vinnytsia-voe-answers-plan.md): add 956 Вінниця addresses from the user's file (live)
+- [docs/vinnytsia-more-answers-plan.md](docs/vinnytsia-more-answers-plan.md): the rest of the Вінниця answers, after a names check (rounds 1-5 live, 72.1% coloured)
 - [docs/city-switch-plan.md](docs/city-switch-plan.md): city switch loads its data, faster switch, «Де я» changes city (live)
 - [docs/history-rewrite-plan.md](docs/history-rewrite-plan.md): remove the owner's email from git history (draft)
 - [docs/readme-plan.md](docs/readme-plan.md): GitHub README with pictures (done)
@@ -55,5 +56,11 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/grey-houses/README.md](docs/grey-houses/README.md): grey houses to look up by hand, one CSV per town
 - [docs/loe-answers-plan.md](docs/loe-answers-plan.md): import of hand-checked LOE answers (draft)
 - [docs/loe-scraper-plan.md](docs/loe-scraper-plan.md): 40 Lviv buildings from the user's LOE script (live)
+- [docs/lviv-positions-plan.md](docs/lviv-positions-plan.md): 1,036 missing Lviv house positions (loaded)
 - [docs/telegram-groups.md](docs/telegram-groups.md): open Telegram groups in Львів, Вінниця, Івано-Франківськ
+- [docs/chernivtsi-plan.md](docs/chernivtsi-plan.md): Чернівці, the sixth city (built locally, hidden, not live)
+- [docs/street-search-plan.md](docs/street-search-plan.md): find a street by its type or part of a word (approved, being built)
+- [docs/empty-schedule-plan.md](docs/empty-schedule-plan.md): own email and app text when LOE publishes no schedule (approved, being built)
+- [docs/unpublished-hours-plan.md](docs/unpublished-hours-plan.md): no false «no outages» when Світлобот has no schedule (approved, to be built)
+- [docs/places-by-city-plan.md](docs/places-by-city-plan.md): «Мої місця» grouped by city (live)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

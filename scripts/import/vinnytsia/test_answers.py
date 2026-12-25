@@ -26,6 +26,10 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(got.houses, {(street, "78А"): ("2.2",), (street, "5"): ("2.2", "5.1")})
         self.assertEqual((got.rows, got.empty, got.rejected), (3, 1, []))
 
+    def test_a_quoted_comma_also_parts_two(self):
+        got = read(answer("Соборна вулиця", "5", '"6.2,2.1"'))
+        self.assertEqual(list(got.houses.values()), [("2.1", "6.2")])
+
     def test_bad_rows_are_reported_by_line(self):
         got = read(answer("Соборна вулиця", "1", "7.1"), answer("Соборна вулиця", "б/н", "1.1"),
                    answer("Соборна вулиця", "1", "1.1", city="Стрижавка"))

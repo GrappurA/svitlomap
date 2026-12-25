@@ -15,7 +15,7 @@ export default {
     return handleRequest(request, env, new Date(), background);
   },
   async scheduled(controller, env) {
-    await runCron(env, fetch, new Date(), controller.cron);
+    await runCron(env, fetch, new Date(), controller.cron, new Date(controller.scheduledTime));
   },
   async queue(batch, env) {
     for (const { body } of batch.messages) await deliverPushes(env, fetch, body, new Date());

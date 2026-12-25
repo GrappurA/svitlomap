@@ -53,6 +53,7 @@ enabled = true
 
 [triggers]
 # Every 10 min, each city in its own minute (Svitlobot cities: src/svitlobot/cities.ts):
-#   :00 Lviv (LOE)    :02 Івано-Франківськ    :05 Вінниця    :07 Хмельницький    :09 Полтава
-# All 5 triggers the free plan allows an account are used: a sixth city must share a run.
-crons = ["*/10 * * * *", "5-59/10 * * * *", "2-59/10 * * * *", "7-59/10 * * * *", "9-59/10 * * * *"]
+#   :00 Lviv (LOE)    :02 Івано-Франківськ    :05 Вінниця    :07 Хмельницький
+#   :04 Чернівці and :09 Полтава share the last trigger, each in a run of its own.
+# All 5 triggers the free plan allows an account are used.
+crons = ["*/10 * * * *", "5-59/10 * * * *", "2-59/10 * * * *", "7-59/10 * * * *", "4-59/5 * * * *"]

@@ -25,14 +25,21 @@ TYPE_WORDS = {"вулиця", "провулок", "проспект", "площ�
               "проїзд", "алея", "дорога"}
 
 
+def types_of(osm_name):
+    """(the street's type, the types that are part of its name): «2-й провулок Гніванське Шосе» is
+    a провулок named after a шосе. The street key takes the last one, so ids stay as they were."""
+    found = [w.lower() for w in osm_name.split() if w.lower() in TYPE_WORDS]
+    return (found[0], found[1:]) if len(found) > 1 else (key_of(osm_name)[0], [])
+
+
 def display_name(osm_name, place=None):
     """Lviv's style: «вулиця Петра Запорожця» -> «Петра Запорожця», «1-й провулок Стеценка»
     -> «Стеценка пров. 1-й»; a place in brackets after: «Садова (Стрижавка)»."""
-    kind = key_of(osm_name)[0]
+    kind, in_name = types_of(osm_name)
     words = [w for w in osm_name.split() if w.lower() not in TYPE_WORDS]
     ordinals = [w for w in words if w[:1].isdigit() and "-" in w and len(w) <= 5]
     words = [w for w in words if w not in ordinals]
-    parts = words + ([SUFFIX[kind]] if kind in SUFFIX else []) + ordinals
+    parts = words + in_name + ([SUFFIX[kind]] if kind in SUFFIX else []) + ordinals
     name = " ".join(parts) or osm_name
     return f"{name} ({place})" if place else name
 
@@ -51,8 +58,8 @@ def assign_ids(identities):
 
 def street_entry(street_id, osm_name, place=None):
     """streets.json entry / streets row as a dict."""
-    kind, words = key_of(osm_name)
-    search = set(words) | (set(key_of(place)[1]) if place else set())
+    kind, in_name = types_of(osm_name)
+    search = set(key_of(osm_name)[1]) | set(in_name) | (set(key_of(place)[1]) if place else set())
     return {"id": street_id, "name": display_name(osm_name, place), "type": kind,
             "search": " ".join(sorted(search))}
 

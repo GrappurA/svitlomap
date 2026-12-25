@@ -3,6 +3,7 @@ import { OldHoursTag } from "../../app/OldHoursTag.tsx";
 import type { AddressSearchProps } from "../../app/contracts.ts";
 import { placeReason, placeStatusLabel } from "../../app/report-text.ts";
 import { STATUS_COLORS } from "../../app/status-style.ts";
+import { queueWords } from "../../city-data/queue-words.ts";
 import { addressState } from "./address-status.ts";
 import { addressLabel, answerDraft, answerPoint, outagesText } from "./address-text.ts";
 
@@ -17,6 +18,7 @@ export function AddressResult({ answer, groups, hoursDate, feed, now, onNearby, 
   const point = answerPoint(answer);
   const state = addressState(point, subqueues, groups, feed, now);
   const draft = answerDraft(answer);
+  const words = queueWords();
   const reason = placeReason(state, now);
   return (
     <div className="search-result">
@@ -29,11 +31,11 @@ export function AddressResult({ answer, groups, hoursDate, feed, now, onNearby, 
       {reason && <p className="search-reason">{reason}</p>}
       {subqueues.map((subqueue) => (
         <p key={subqueue}>
-          <strong>Підчерга {subqueue}</strong>: {outagesText(groups?.[subqueue] ?? null)}
+          <strong>{words.title} {words.label(subqueue)}</strong>: {outagesText(groups?.[subqueue] ?? null)}
         </p>
       ))}
       {subqueues.length > 1 && (
-        <p>За цією адресою кілька підчерг, показано найгірший стан із них.</p>
+        <p>За цією адресою кілька {words.many2}, показано найгірший стан із них.</p>
       )}
       <div className="search-buttons">
         <button onClick={() => draft && onSave(draft)} disabled={!draft}>

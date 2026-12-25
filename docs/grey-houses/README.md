@@ -11,6 +11,12 @@ Addressed buildings that the map leaves uncoloured. Open the CSV files in Excel.
 | Хмельницький, street not found only (low priority) | `khmelnytskyi-streets.csv` | 893 / 906 | <https://hoe.com.ua/shutdown/queue> |
 | Полтава, street not found only (low priority) | `poltava-streets.csv` | 300 / 314 | the address search on poe.pl.ua, probably <https://www.poe.pl.ua/disconnection/power-outages/> (page not opened) |
 
+## Вінниця, round 2 (2026-12-23): `vinnytsia-round2/`
+Newer than the two Вінниця files above. See «Round 2» in [the plan](../vinnytsia-more-answers-plan.md).
+
+## Вінниця, round 6 (2026-12-25): `vinnytsia-round6/`
+281 houses on streets VOE writes in another way, and 4 to test 5.2. See «Result of step 1» in [the plan](../vinnytsia-more-answers-plan.md).
+
 ## Everything LOE can be asked (2026-12-22): `loe-all.csv`
 Made by `scripts/grey_houses/all_loe.py`; the script stops if the file exists, so answers are safe. It holds the two lists below
 and also addresses only the city register knows, and 35 houses in Сокільники.

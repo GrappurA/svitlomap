@@ -34,7 +34,7 @@ list exists for Хмельницький but seems to give only whole черги
   <https://www.poe.pl.ua/wp-content/uploads/2026/12/HPV_26_27-hruden-onovlenyj-.sajt.pdf>. Free text («вул. Довга, … 10, 12-16»), many
   streets named with no houses, so it is the hardest of the three to read. OSM counts not taken yet (Overpass overloaded).
 - **Not chosen:** Чернігів (the cleanest table with houses, but headed «з 25.12.2025», and no proof that it is still in force);
-  Черкаси (current, but mostly street names); Рівне (free text). Чернівці is not on Svitlobot. No list found by search for
+  Черкаси (current, but mostly street names); Рівне (free text). Чернівці is on Svitlobot (checked 2026-12-23, [chernivtsi-plan.md](chernivtsi-plan.md)). No list found by search for
   Житомир, Тернопіль, Луцьк; their power companies' sites were not opened.
 
 ## Sessions
@@ -76,9 +76,10 @@ your files, commit only your paths, never deploy, never write to the remote data
   Details and rollback: the top of [session-handoff.md](session-handoff.md).
 - **Checking in the Browser pane:** show the pane first. Hidden, it draws 2-3 frames a second and the map looks blank, in every city.
   It also refuses service workers on any site, so offline use and pushes need a real phone or browser.
-- **STILL TO LOAD: the rest of Хмельницький.** The part 2 command (`khmelnytskyi_part2.sql`) is **REPLACED, do not run it**:
-  load `khmelnytskyi_update.sql` instead, see [khmelnytskyi-more-data-plan.md](khmelnytskyi-more-data-plan.md). Until then those
-  typed addresses are not found in search; the map is complete.
+- **2026-12-23 02:20 Kyiv: the rest of Хмельницький LOADED** with `khmelnytskyi_update.sql`, **do not load it again**: houses 13,592 -> 30,958,
+  streets 1,304 -> 1,302, 52,102 writes; the other cities' counts are unchanged. No deploy. It replaces `khmelnytskyi_part2.sql`: **never run
+  that one.** Database before it: bookmark `0000080a-00000004-0000514a-3a612c7c92b14f477354a6cc5bea2d59`.
+  Details: [khmelnytskyi-more-data-plan.md](khmelnytskyi-more-data-plan.md).
 - **Matcher fix, 2026-12-22:** `citylist/streets.py` merged nested street names even when they are two streets («Верхня» and
   «Верхня Берегова»; «Богдана Хмельницького» with an address typed into OSM's street field). 13 buildings changed in Хмельницький, 5 in
   Полтава, none in Івано-Франківськ. Both cities' outputs and seeds were rebuilt after it.

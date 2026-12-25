@@ -17,6 +17,7 @@ describe("the city list", () => {
       ...cityById("lviv")!.areas, ...cityById("vinnytsia")!.areas,
       ...cityById("ivano-frankivsk")!.areas,
       ...cityById("khmelnytskyi")!.areas, ...cityById("poltava")!.areas,
+      ...cityById("chernivtsi")!.areas,
     ]);
     expect(inServiceArea(KYIV)).toBe(false); // the test city is not a place to add places to
     expect(inServiceArea(OBROSHYNE)).toBe(true);
@@ -27,7 +28,7 @@ describe("the city list", () => {
   it("counts hidden cities only when the test switch is on", () => {
     expect(activeCities(false).map((city) => city.id)).toEqual(["lviv", "vinnytsia", "ivano-frankivsk"]);
     expect(activeCities(true).map((city) => city.id))
-      .toEqual(["lviv", "vinnytsia", "ivano-frankivsk", "khmelnytskyi", "poltava", "test"]);
+      .toEqual(["lviv", "vinnytsia", "ivano-frankivsk", "khmelnytskyi", "poltava", "chernivtsi", "test"]);
     expect(CITIES.find((city) => city.id === "test")!.live).toBe(false);
     expect(CITIES.find((city) => city.id === "vinnytsia")!.live).toBe(true);
     expect(CITIES.find((city) => city.id === "ivano-frankivsk")!.live).toBe(true);
@@ -63,12 +64,12 @@ describe("citiesByDistance", () => {
   const both = activeCities(true);
   it("puts the nearest centre first", () => {
     expect(citiesByDistance(KYIV, both).map((city) => city.id))
-      .toEqual(["test", "vinnytsia", "khmelnytskyi", "poltava", "ivano-frankivsk", "lviv"]);
+      .toEqual(["test", "vinnytsia", "khmelnytskyi", "poltava", "chernivtsi", "ivano-frankivsk", "lviv"]);
     expect(citiesByDistance(LVIV, both).map((city) => city.id))
-      .toEqual(["lviv", "ivano-frankivsk", "khmelnytskyi", "vinnytsia", "test", "poltava"]);
+      .toEqual(["lviv", "ivano-frankivsk", "khmelnytskyi", "chernivtsi", "vinnytsia", "test", "poltava"]);
   });
   it("keeps the list's order without a point", () => {
     expect(citiesByDistance(null, both).map((city) => city.id))
-      .toEqual(["lviv", "vinnytsia", "ivano-frankivsk", "khmelnytskyi", "poltava", "test"]);
+      .toEqual(["lviv", "vinnytsia", "ivano-frankivsk", "khmelnytskyi", "poltava", "chernivtsi", "test"]);
   });
 });

@@ -11,6 +11,11 @@ class SeedTest(unittest.TestCase):
         self.assertEqual(display_name("Хмельницьке шосе"), "Хмельницьке шосе")
         self.assertEqual(display_name("Садова вулиця", "Стрижавка"), "Садова (Стрижавка)")
 
+    def test_a_lane_named_after_a_highway_stays_a_lane(self):
+        self.assertEqual(street_entry(300000006, "2-й провулок Гніванське Шосе"),
+                         {"id": 300000006, "name": "Гніванське шосе пров. 2-й", "type": "провулок",
+                          "search": "2-й гніванське шосе"})
+
     def test_ids_stable_unique_and_above_lviv(self):
         names = [f"vinnytsia|вулиця|street {i}" for i in range(2000)]
         first, again = assign_ids(names), assign_ids(reversed(names))

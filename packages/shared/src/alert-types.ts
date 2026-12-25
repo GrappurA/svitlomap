@@ -32,6 +32,7 @@ export interface ReturnMessage {
   type: "return";
   lineId: string;
   subqueue: Subqueue;
+  group?: number;         // its number in a city that counts groups (group-label.ts)
   at: string;             // ISO 8601 UTC of the newest confirming report
 }
 

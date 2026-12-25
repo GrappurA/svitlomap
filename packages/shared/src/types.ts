@@ -2,7 +2,8 @@ export type Subqueue = `${1 | 2 | 3 | 4 | 5 | 6}.${1 | 2}`;
 
 export type StreetType =
   | "вулиця" | "проспект" | "площа" | "провулок" | "бульвар"
-  | "узвіз" | "шосе" | "тупик" | "алея" | "дорога" | "проїзд";
+  | "узвіз" | "шосе" | "тупик" | "алея" | "дорога" | "проїзд"
+  | "завулок";
 
 export type PlaceCategory = "cafe" | "restaurant" | "fast_food" | "bar" | "library" | "other";
 

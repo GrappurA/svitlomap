@@ -2,24 +2,33 @@
 // by hand is offered. A mistyped house number only asks to check it.
 import type { Lookup } from "./address-api.ts";
 import { openSources } from "../../city-data/city-texts.ts";
+import { queueWords } from "../../city-data/queue-words.ts";
 
 export const LOOKUP_MESSAGES: Record<Exclude<Lookup["kind"], "found">, string> = {
   get missing() {
     return `Цієї адреси немає в списку ${openSources().addresses}. Перевірте номер або оберіть ` +
-      "підчергу вручну нижче.";
+      `${queueWords().one4} вручну нижче.`;
   },
   invalid: "Перевірте номер будинку.",
-  busy: "Забагато запитів. Спробуйте за хвилину або оберіть підчергу вручну нижче.",
-  offline: "Для пошуку адреси потрібен інтернет. Підчергу можна обрати вручну нижче.",
-  failed: "Не вдалося отримати відповідь. Спробуйте ще раз або оберіть підчергу вручну нижче.",
+  get busy() {
+    return `Забагато запитів. Спробуйте за хвилину або оберіть ${queueWords().one4} вручну нижче.`;
+  },
+  get offline() {
+    const { one4 } = queueWords();
+    return `Для пошуку адреси потрібен інтернет. ${one4[0]!.toUpperCase()}${one4.slice(1)} можна обрати ` +
+      "вручну нижче.";
+  },
+  get failed() {
+    return `Не вдалося отримати відповідь. Спробуйте ще раз або оберіть ${queueWords().one4} вручну нижче.`;
+  },
 };
 
-export const NO_SUBQUEUE = "Для цієї адреси підчерга невідома. Оберіть її вручну нижче.";
+const noSubqueue = () => `Для цієї адреси ${queueWords().one} невідома. Оберіть її вручну нижче.`;
 
 export function lookupMessage(result: Lookup | null): string | null {
   if (!result) return null;
   if (result.kind !== "found") return LOOKUP_MESSAGES[result.kind];
-  return result.answer.subqueues.length ? null : NO_SUBQUEUE;
+  return result.answer.subqueues.length ? null : noSubqueue();
 }
 
 export function needsManual(state: {

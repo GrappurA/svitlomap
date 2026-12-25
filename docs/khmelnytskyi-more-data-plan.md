@@ -1,4 +1,4 @@
-# Хмельницький: more address data (2026-12-22, step 1 built locally; steps 2 and 3 undecided)
+# Хмельницький: more address data (2026-12-22, step 1 live but hidden, addresses loaded 2026-12-23; steps 2 and 3 undecided)
 
 User, 2026-12-22: «also look for more data for khmelnitsky». Now: 16,610 addressed buildings, 3,287 grey (19.8%).
 
@@ -57,7 +57,7 @@ Part 2 of the seed is due after 02:00 Kyiv on 2026-12-23. Step 1 changes streets
 (limit 100,000 a day), then rebuild zones and places and deploy hidden.
 Checks: Python tests, 50 random newly coloured buildings against the PDF, other cities' files byte-identical.
 
-## Step 1 built, 2026-12-22 (map deployed hidden in `fa142d78`; the load runs 2026-12-23 02:20; committed in `01339eb`)
+## Step 1 built, 2026-12-22 (map deployed hidden in `fa142d78`; addresses loaded 2026-12-23 02:20; committed in `01339eb`)
 - **Done:** the four aliases in `khmelnytskyi/aliases.py`, with tests. No matcher change was needed.
 - **Buildings:** 194 gained a підчерга (Михальчука 93, Кудрянки 54, Білаша 31, Параджанова 16); none lost or changed one.
   Coloured 13,322 -> 13,516; addressed grey 3,287 -> 3,094 (19.8% -> 18.6%), as estimated (one of the 194 is not in that count).
@@ -74,10 +74,21 @@ Checks: Python tests, 50 random newly coloured buildings against the PDF, other 
   text; Lviv, Вінниця and Полтава files byte-identical. Івано-Франківськ files differ because of the villages work done in the
   same folder ([frankivsk-villages-plan.md](frankivsk-villages-plan.md)). **Not checked:** the live database, the app's screens.
 
-**2026-12-22, 08:30 Kyiv: the user approved the load (not the deploy).** Not loaded yet. The app's one-time task
-`khmelnytskyi-update-load` runs at 02:20 Kyiv on 2026-12-23: do not load by hand as well, and do not change the SQL file. Live counts now: 13,592 houses, 1,304 streets. SHA-256 of the approved file starts with `7afc8396`.
+**LOADED 2026-12-23 02:20 Kyiv, do not load it again.** `khmelnytskyi_update.sql` (SHA-256 starts with `7afc8396`), by the app's one-time task
+`khmelnytskyi-update-load`, approved by the user on 2026-12-22 at 08:30 Kyiv. 89 queries, 52,102 writes, no errors.
 
-### To go live (needs the user's yes), after 02:00 Kyiv on 2026-12-23, in `apps/worker`
+| City | Houses before | Houses after | Streets before | Streets after |
+|---|---|---|---|---|
+| khmelnytskyi | 13,592 | 30,958 | 1,304 | 1,302 |
+| ivano-frankivsk | 25,458 | 25,458 | 1,174 | 1,174 |
+| lviv | 27,816 | 27,816 | 1,316 | 1,316 |
+| poltava | 9,274 | 9,274 | 707 | 707 |
+| vinnytsia | 10,806 | 10,806 | 387 | 387 |
+
+Database before the load: bookmark `0000080a-00000004-0000514a-3a612c7c92b14f477354a6cc5bea2d59`. Restoring it would also undo every other
+change made since, in all cities. No deploy was made. Only counts were compared, and search in the app was not tried.
+
+### To go live, as planned on 2026-12-22 (steps 1 and 2 are DONE, do not repeat them)
 1. Note the restore point, then check the loaded rows: 13,592 houses and 1,304 streets expected.
 
        npx wrangler d1 time-travel info svitlomap

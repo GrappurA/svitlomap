@@ -1,7 +1,8 @@
 # Івано-Франківськ: hours straight from Прикарпаттяобленерго
 
 **Status: step 1 approved and DONE 2026-12-22: the feed answers a Worker. Step 2 approved, built and
-LIVE the same day at 10:12 Kyiv (version `fa142d78`, migration `0008` applied); committed in `01339eb`. Step 3: review on 2026-12-25 at 11:00.**
+LIVE the same day at 10:12 Kyiv (version `fa142d78`, migration `0008` applied); committed in `01339eb`. Step 3: reviewed 2026-12-25,
+see «Review»: the advice is to keep comparing, not to switch yet. Waits for the user's decision.**
 
 ## Goal
 Read Івано-Франківськ's outage hours from the power company's own feed, and keep Svitlobot as the backup.
@@ -60,6 +61,50 @@ App task `oeif-compare-review` (2026-12-25 11:00) reads the table and writes the
 
 **3. Decide with the user.** Switch only if: at least 3 days and one changed schedule were seen; every difference is explained; the three
 unknowns that came up are handled; at least 99% of runs could read the feed; CPU stays under 40 ms. If there were too few outages, compare longer.
+
+**Review, 2026-12-25 (runs of 22.12 10:12 to 25.12 10:52, Kyiv time). Advice: keep comparing; users stay on Svitlobot for now.**
+Using both has a real benefit, but one difference is unexplained and the cases a switch depends on have not all been seen.
+
+| Asked | Seen |
+|---|---|
+| At least 3 days, one changed schedule | **Yes.** 3 days; outages only on 22 and 23.12; 4 changes during the day, all cancellations, and 1 publication of tomorrow |
+| Feed readable in 99% of runs | **Yes.** 436 of 437 (99.8%), no run missing. One failure: 22.12 17:02, HTTP 502 for 3.1, fine 10 minutes later |
+| Every difference explained | **No.** One case on 22.12 is not, see below |
+| The three unknowns | **Partly**, see below |
+| CPU under 40 ms | **In quiet runs, yes:** 19, 16 and 28 ms (25.12, 11:12-11:32), and 24 ms on 22.12. Not measured: a run with a changed schedule and pushes |
+
+- **Agreement for today:** of 226 runs where both gave the day, 219 were the same (96.9%) and 7 differed. 5 of the 7 are Svitlobot being later.
+  In 210 more runs (all since 24.12 00:02, 48% of all) the feed had no day at all, so there was nothing to compare.
+- **Who was first: the company, 5 of 5.** Seen by our runs 10 minutes earlier four times and 20 minutes once:
+
+| Event | Company's time | Svitlobot's time | Our run saw company / Svitlobot |
+|---|---|---|---|
+| 22.12: 2.1, 2.2, 6.1, 6.2 cancelled | 14:09 | 14:13 | 14:12 / 14:22 |
+| 22.12: 1.1, 4.1 cancelled | 17:43 | 17:44 | 17:52 / 18:02 |
+| 22.12: tomorrow published | 20:30 | 20:32 | 20:32 / 20:42 |
+| 23.12: 4.1, 6.2 cancelled | 15:08 | 15:13 | 15:12 / 15:22 |
+| 23.12: 2.1, 2.2 cancelled | 16:39 | 16:44 | 16:42 / 17:02 |
+
+  Svitlobot reads the change 1-5 minutes later, then its files reach GitHub up to 17 minutes after that.
+- **The unexplained difference:** 22.12 at 16:12 and 16:22 Svitlobot said 1.1 had no outage (stamp 16:06), then put 17:00-20:00 back (stamp 16:10,
+  in our copy by 16:32). The company's answer kept 17:00-20:00 in every run, and its approval time stayed 14:09. Either Svitlobot misread, or the
+  company changed and undid it between our runs; the data cannot tell. Users saw the wrong hours for about 20 minutes. Whether a push went out was not checked.
+- **Tomorrow not published:** the feed leaves the day out; that is not an error. After publishing, it also says «no outages» plainly for each підчерга.
+  Svitlobot on 22.12 gave tomorrow only for the 4 підчерги with outages; the other 8 stayed unknown until midnight.
+- **No outages, two different answers.** A published day whose outages were all cancelled stays in the feed with empty lists. But since 24.12 00:02 all 12 answers are
+  just `[]`, which does not say whether there are no outages or nothing was published.
+- **Svitlobot's «no outages» for 24 and 25.12 is not a published schedule.** Its public file history shows today being filled with zeros at 00:01 each night while
+  `updated_at` stays old. Users see «no outages» on those days because of this. Hours were probably never published for them, but neither source proves it.
+- **Never seen:** an outage ending at midnight; a `status` other than 1 (nor any emergency). The reader takes `00:00` as the end of the day and any other
+  `status` as unknown, untested on real answers.
+
+**What step 4 would need to change** (not approved):
+- `createdAt` does not move when the schedule changes: it stayed 21.12 20:35 through every change of 22.12. `scheduleApprovedSince` moved each time.
+  With `createdAt` as the stamp, after one fallback to Svitlobot `saveSchedule` would refuse the company's later changes. Use `scheduleApprovedSince`.
+- `[]` or a missing today must mean «ask Svitlobot», never «no outages» and never an alarm. On days like 24-25.12 Svitlobot would then serve every run.
+
+**Compare until** there are 3 more days with outages, including one that ends at midnight if it comes, and see whether the 16:06 case repeats. If none come by
+2027-01-08, decide on what there is.
 
 **4. Switch.** The :02 run reads the company first and Svitlobot only when that fails or is not understood.
 - **Trap:** `saveSchedule` refuses a copy dated earlier than the stored one. After a fallback the stored stamp is Svitlobot's, minutes

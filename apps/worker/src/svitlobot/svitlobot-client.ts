@@ -1,7 +1,10 @@
 // A city's 12 Svitlobot timetable files (CC BY 4.0, docs/data-sources.md), read «only if
 // changed»: each file is asked with its last ETag, and a 304 costs almost nothing.
-import { parseSvitlobot, SUBQUEUES, type SvitlobotFile } from "@svitlomap/shared";
+import {
+  parseSvitlobot, type Subqueue, SUBQUEUES, subqueueLabel, type SvitlobotFile,
+} from "@svitlomap/shared";
 import type { Fetcher } from "../schedule/loe-client.ts";
+import type { SvitlobotCity } from "./cities.ts";
 
 const BASE_URL = "https://raw.githubusercontent.com/Svitlobot-official/timetables/main";
 const MAX_CHARS = 50_000; // a file is about 1.7 KB
@@ -13,13 +16,17 @@ export type SvitlobotRead =
   | { changed: false }
   | { changed: true; files: SvitlobotFile[]; etags: Etags };
 
-interface One { group: string; file: SvitlobotFile | null; etag: string | null }
+/** A cities.ts entry: its folder, and its city, which says how the files are named. */
+type SvitlobotSource = Pick<SvitlobotCity, "city" | "folder">;
+
+interface One { group: Subqueue; file: SvitlobotFile | null; etag: string | null }
 
 async function fetchOne(
-  fetcher: Fetcher, folder: string, group: string, etag: string | undefined,
+  fetcher: Fetcher, source: SvitlobotSource, group: Subqueue, etag: string | undefined,
 ): Promise<One> {
+  const name = subqueueLabel(source.city, group);
   try {
-    const response = await fetcher(`${BASE_URL}/${folder}/${group}.json`, {
+    const response = await fetcher(`${BASE_URL}/${source.folder}/${name}.json`, {
       headers: { "user-agent": USER_AGENT, ...(etag && { "if-none-match": etag }) },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -27,11 +34,11 @@ async function fetchOne(
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const text = await response.text();
     if (text.length > MAX_CHARS) throw new Error("response too large");
-    const file = parseSvitlobot(JSON.parse(text), group as SvitlobotFile["group"]);
+    const file = parseSvitlobot(JSON.parse(text), group, name);
     if (!file) throw new Error("not a timetable");
     return { group, file, etag: response.headers.get("etag") };
   } catch (cause) {
-    throw new Error(`${group}: ${(cause as Error).message}`);
+    throw new Error(`${name}: ${(cause as Error).message}`);
   }
 }
 
@@ -40,12 +47,12 @@ async function fetchOne(
  * some do, those are asked again in full, since a day is built from all 12. Throws when any fails.
  */
 export async function readSvitlobot(
-  fetcher: Fetcher, folder: string, etags: Etags | null,
+  fetcher: Fetcher, source: SvitlobotSource, etags: Etags | null,
 ): Promise<SvitlobotRead> {
-  const first = await Promise.all(SUBQUEUES.map((g) => fetchOne(fetcher, folder, g, etags?.[g])));
+  const first = await Promise.all(SUBQUEUES.map((g) => fetchOne(fetcher, source, g, etags?.[g])));
   if (first.every((one) => one.file === null)) return { changed: false };
   const all = await Promise.all(first.map((one) =>
-    one.file ? one : fetchOne(fetcher, folder, one.group, undefined)));
+    one.file ? one : fetchOne(fetcher, source, one.group, undefined)));
   const next: Etags = {};
   for (const one of all) if (one.etag) next[one.group] = one.etag;
   return { changed: true, files: all.map((one) => one.file!), etags: next };

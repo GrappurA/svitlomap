@@ -11,6 +11,7 @@ import { cityTag } from "../src/features/lines/line-city.ts";
 const HIDDEN = [
   { id: "khmelnytskyi", company: "Хмельницькобленерго", area: "Хмельницького" },
   { id: "poltava", company: "Полтаваобленерго", area: "Полтави" },
+  { id: "chernivtsi", company: "Чернівціобленерго", area: "Чернівців" },
 ];
 const PLAIN = activeCities(false);
 const TESTING = activeCities(true);
@@ -90,7 +91,11 @@ describe.each(HIDDEN)("$id, hidden", ({ id, company, area }) => {
     const text = pieces.join(" ");
     expect(text).toContain("Графіки: Світлобот.");
     expect(text).toContain(`«${company}»`);
-    expect(text).not.toContain("CC BY");
+    expect(text).not.toContain("Львівської");
+    // Only Чернівці uses its city's register, whose licence asks for the credit.
+    const register = "«Адресного реєстру» Чернівецької міської ради (CC BY)";
+    expect(text.includes(register)).toBe(id === "chernivtsi");
+    expect(text.includes("CC BY")).toBe(id === "chernivtsi");
     expect(text).not.toContain("поки сірі");
   });
 });

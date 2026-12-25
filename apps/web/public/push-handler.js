@@ -145,7 +145,8 @@
     const names = await lineNames();
     if (message.type === "return") {
       const name = nameIn(names, message.lineId);
-      const said = `люди повідомляють, що світло є (черга ${message.subqueue})`;
+      const queue = Number.isInteger(message.group) ? `група ${message.group}` : `черга ${message.subqueue}`;
+      const said = `люди повідомляють, що світло є (${queue})`;
       const at = Date.parse(message.at);
       return self.registration.showNotification("Світло повернулось", {
         ...options,

@@ -3,6 +3,7 @@ import { ALERT_LIMITS } from "@svitlomap/shared";
 import type { AlertProblem, SyncNotice } from "./alert-actions.ts";
 import type { Blocker } from "./alert-model.ts";
 import { areaNames, openSources } from "../../../city-data/city-texts.ts";
+import { queueWords } from "../../../city-data/queue-words.ts";
 
 export const ALERT_TEXTS = {
   switch: "Сповіщати",
@@ -13,12 +14,12 @@ export const ALERT_TEXTS = {
     "Будинок можна позначити нижче.",
   get consent() {
     return "Поки сповіщення увімкнені, сервер зберігатиме точку будинку за цією адресою " +
-      "та підчергу. Назва адреси лишається на телефоні. Сповіщення прийдуть, коли люди поруч " +
+      `та ${queueWords().one4}. Назва адреси лишається на телефоні. Сповіщення прийдуть, коли люди поруч ` +
       `повідомлять, що світло повернулось, і за графіком ${openSources().hours}. Якщо не ` +
       "відкривати застосунок 30 днів, сповіщення вимкнуться.";
   },
   get consentNoPoint() {
-    return "Поки сповіщення увімкнені, сервер зберігатиме підчергу цієї адреси. " +
+    return `Поки сповіщення увімкнені, сервер зберігатиме ${queueWords().one4} цієї адреси. ` +
       `Назва адреси лишається на телефоні. Сповіщення прийдуть за графіком ${openSources().hours}. ` +
       "Якщо не відкривати застосунок 30 днів, сповіщення вимкнуться.";
   },

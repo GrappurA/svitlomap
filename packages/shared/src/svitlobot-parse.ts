@@ -29,10 +29,15 @@ export function slotsOutages(slots: unknown): Outage[] | null {
   return maskOutages(mask);
 }
 
-/** The file's days, or null when it is not a timetable for the expected subqueue. */
-export function parseSvitlobot(json: unknown, group: Subqueue): SvitlobotFile | null {
+/**
+ * The file's days, or null when it is not a timetable for the expected subqueue. `name`: what the
+ * file calls it («8» in a city that counts groups).
+ */
+export function parseSvitlobot(
+  json: unknown, group: Subqueue, name: string = group,
+): SvitlobotFile | null {
   const file = json as { group?: unknown; source_updated_at?: unknown; days?: unknown } | null;
-  if (file?.group !== group || !Array.isArray(file.days)) return null;
+  if (file?.group !== name || !Array.isArray(file.days)) return null;
   const days = new Map<string, Outage[] | null>();
   for (const day of file.days as { date?: unknown; slots?: unknown }[]) {
     if (typeof day?.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) continue;

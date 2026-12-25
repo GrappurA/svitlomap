@@ -330,3 +330,8 @@ hand already works). User to decide.
   Renamed streets come from OSM `old_name`.
 - `python -m khmelnytskyi.agreement_report` (from `scripts/import`) repeats the non-household comparison.
 
+## Чернівці (Чернівціобленерго): address pages read, checked 2026-12-23
+- **Addresses:** <https://oblenergo.cv.ua/shutdowns-search/1/>, one row per house (districts 5, 6, 8, 11 hold near villages). Groups 1 to 12.
+- **House positions:** the city's address register on data.gov.ua (CC BY, named in «Про застосунок»): the 2020 file has the number, the 2026 file
+  today's street name; they are joined by position (at most 0.5 m apart).
+- **Hours:** Svitlobot, folder `chernivtsi`, one file per group. «МЗ» (maybe on) counts as off. Details: [chernivtsi-plan.md](chernivtsi-plan.md).

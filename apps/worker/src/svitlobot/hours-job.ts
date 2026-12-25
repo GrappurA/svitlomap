@@ -26,13 +26,13 @@ async function update(
   db: D1Database, fetcher: Fetcher, source: SvitlobotCity, etags: Etags | null,
   lastSuccessAt: string | null, now: Date,
 ) {
-  const { city, folder } = source;
+  const { city } = source;
   const at = now.toISOString();
   const today = kyivDate(now);
   const tomorrow = nextDate(today);
   const sameDay = lastSuccessAt !== null && kyivDate(new Date(lastSuccessAt)) === today;
   const haveToday = sameDay && (await loadSchedule(db, today, city)) !== null;
-  const read = await readSvitlobot(fetcher, folder, haveToday ? etags : null);
+  const read = await readSvitlobot(fetcher, source, haveToday ? etags : null);
   if (!read.changed) {
     await touchSchedules(db, city, [today, tomorrow], at);
     return etags;

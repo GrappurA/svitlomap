@@ -9,6 +9,9 @@ import { fakeD1 } from "./fake-d1.ts";
 const NOW = new Date("2026-12-22T10:02:00Z");
 const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 const cronOf = (id: string) => SVITLOBOT_CITIES.find((one) => one.city === id)!.cron;
+// The trigger may be shared: the time it was due says whose run it is.
+const dueAt = (id: string) =>
+  new Date(Date.UTC(2026, 11, 22, 10, SVITLOBOT_CITIES.find((one) => one.city === id)!.minute));
 
 function setup(city = "ivano-frankivsk") {
   const { db, sqlite } = fakeD1();
@@ -33,7 +36,7 @@ function setup(city = "ivano-frankivsk") {
     });
     return Response.json([one("22.12.2026"), ...(feed.tomorrow ? [one("23.12.2026")] : [])]);
   };
-  const run = (now: Date) => runCron({ DB: db } as any, fetcher, now, cronOf(city));
+  const run = (now: Date) => runCron({ DB: db } as any, fetcher, now, cronOf(city), dueAt(city));
   const rows = (day = "2026-12-22") =>
     sqlite.prepare("SELECT * FROM oeif_compare WHERE day = ? ORDER BY id").all(day) as any[];
   const schedules = () => sqlite.prepare("SELECT * FROM schedules ORDER BY date").all() as any[];

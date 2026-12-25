@@ -47,6 +47,14 @@ describe("push handler", () => {
     });
   });
 
+  it("says the group where a city counts groups", async () => {
+    const { self, fire } = load({ a: "Дім" });
+    await fire("push", push({ ...message, subqueue: "4.2", group: 8 }));
+    expect(self.registration.showNotification.mock.calls[0]![1]).toMatchObject({
+      body: "Дім: люди повідомляють, що світло є (група 8)",
+    });
+  });
+
   it("says alerts are on for the test push of a new address", async () => {
     const { self, fire } = load({ a: "Дім" });
     await fire("push", push({ type: "welcome" }));

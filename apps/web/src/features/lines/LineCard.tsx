@@ -8,9 +8,10 @@ import { ReportButtons } from "../../app/ReportButtons.tsx";
 import { LINE_NOT_FOUND } from "../../app/report-text.ts";
 import { returnCountdown } from "../../app/return-countdown.ts";
 import { activeCitiesNow } from "../../city-data/test-city.ts";
+import { queueWords } from "../../city-data/queue-words.ts";
 import { useCurrentCity } from "../../city-data/use-current-city.ts";
 import { AlertSwitch, useAlerts } from "./alerts/AlertSwitch.tsx";
-import { cityTag } from "./line-city.ts";
+import { cityTag, lineCity } from "./line-city.ts";
 import type { SavedLine } from "./line-model.ts";
 import { markButton } from "./mark-house.ts";
 import { TOMORROW_NOT_PUBLISHED } from "./tomorrow-ready.ts";
@@ -26,6 +27,7 @@ export function LineCard(props: {
   const busy = useAlerts().busy.has(line.id);
   const today = day === "today";
   const mark = markButton(line);
+  const words = queueWords(lineCity(line));
   const tag = cityTag(line, useCurrentCity(), activeCitiesNow());
 
   return (
@@ -42,7 +44,7 @@ export function LineCard(props: {
       {!today && !props.tomorrow && <p className="line-meta">{TOMORROW_NOT_PUBLISHED}</p>}
       {(today || props.tomorrow) && line.subqueues.map((subqueue) => (
         <div key={subqueue}>
-          <div className="line-meta">Підчерга {subqueue}</div>
+          <div className="line-meta">{words.title} {words.label(subqueue)}</div>
           <DayList
             outages={(today ? groups : props.tomorrow)?.[subqueue] ?? null} now={now}
             whole={!today}

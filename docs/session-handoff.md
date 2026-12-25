@@ -1,5 +1,82 @@
 # Session handoff
 
+## Вінниця rounds 1-5, 2026-12-25 (LIVE; committed on `ux-fixes`, not pushed)
+**Now live: Worker version `b7143696-204a-406a-b2a3-52d86fca6461`** = the code of `claude/unpublished-hours` (`6d22bf1`) with the new Вінниця data. **Coloured 45.9% -> 72.1%.**
+**Before any later deploy, copy this folder's `data/out/vinnytsia/` into the folder you deploy from:** the worktrees `places-by-city` and `suspicious-cerf-d3f08c` still hold the
+OLD Вінниця in `data/out/`, and a deploy from them would take the new map back while the database keeps the new rows. The code must include `claude/unpublished-hours`.
+Database: `vinnytsia_update.sql` loaded, 16,734 rows written; all 599 streets and 16,216 house rows compared equal to the seed; other cities' counts unchanged.
+Checked live: all data files, 40 random addresses, the map at 375 px. Not checked: a real phone.
+**Rollback, in `apps/worker`:** `npx wrangler rollback ab93c438-c635-452d-9a18-de6ffbcbab4f`, then
+`npx wrangler d1 execute svitlomap --remote --file=../../data/vinnytsia-rounds-1-5/seed/vinnytsia_update_rollback.sql`.
+Files: `data/vinnytsia-rounds-1-5/` (this build), `data/vinnytsia-before-2026-12-25/` (the one before); `data/out/`, `data/seed/`, `data/vinnytsia/` hold the live one.
+**Next:** on a day with cuts in 4.1, 4.2 or 6.1 (also 1.1, 1.2): make `grey-later.csv` again for that day, the user runs it. Details: [vinnytsia-more-answers-plan.md](vinnytsia-more-answers-plan.md).
+
+## Honest hours, 2026-12-25 (LIVE, commit `6d22bf1`, not pushed)
+[unpublished-hours-plan.md](unpublished-hours-plan.md), «Result». Branch `claude/unpublished-hours` in `.claude/worktrees/suspicious-cerf-d3f08c`, from the live
+`7332af8`. Stricter than approved: zeros count only over a WHOLE stored schedule (Вінниця 21.12 had half of one). Went live as `ab93c438-c635-452d-9a18-de6ffbcbab4f`; now inside `b7143696`, see above.
+**Any later deploy must include this branch.** **Next:** look after midnight 26.12: an unpublished day must read «Графіка на сьогодні ще немає». Rollback: `npx wrangler rollback 5e728e72-02ba-45c0-a4c0-9c52e9379a12` in `apps/worker`.
+
+## Next steps, drafted 2026-12-25 13:35 (PROPOSED, nothing approved or built)
+Checked live (read only): Івано-Франківськ and the hidden Хмельницький say «no outages» for 25.12 from files stamped 23.12, so that is not a published schedule.
+Lviv has no schedule stored after 23.12. Вінниця and Полтава have hours stamped 25.12. The empty-schedule fix is already live (`af542ac5`, inside `5e728e72`); older notes below say «next: build».
+1. **Honest hours: LIVE 2026-12-25, see above:** [unpublished-hours-plan.md](unpublished-hours-plan.md). An all-empty today counts as «no outages» only if a schedule
+   for that day was already stored. On 14-25.12 zeros after midnight were wrong in Вінниця 5 times out of 5. Needs a push change too, see its step 4.
+2. **Вінниця rounds 1-5: LIVE 2026-12-25, see the top.** Left: `grey-later.csv` on a day with cuts in 4.1, 4.2 or 6.1 (ceiling 81.4%).
+3. **Івано-Франківськ, company first:** keep comparing until 3 more days with outages or 2027-01-08, then decide.
+4. **Lviv coverage:** the user's hand answers in `docs/grey-houses/grey.csv`, or a letter asking LOE for the full list.
+5. **Housekeeping:** bring the live branch and this folder's uncommitted work together; commit and push only on the user's yes.
+
+## Івано-Франківськ hours comparison: reviewed 2026-12-25 (nothing changed, waits for the user's decision)
+[frankivsk-official-hours-plan.md](frankivsk-official-hours-plan.md), «Review»: the feed was read in 436 of 437 runs; the company was first on 5 of 5 changes, by 10-20 minutes.
+One difference is unexplained (22.12 16:06), and since 24.12 00:02 the feed answers only `[]`. Svitlobot's «no outages» for 24-25.12 is filled in at midnight, not published.
+CPU was 16-28 ms in 3 quiet runs; a run with a change and pushes was not measured. **Advice:** keep comparing until 3 more days with outages, or 2027-01-08; users stay on Svitlobot. The comparison keeps running.
+Before any switch: use `scheduleApprovedSince`, not `createdAt`, and treat `[]` as «ask Svitlobot».
+
+## «Мої місця» by city, 2026-12-25 (LIVE, committed as `9a35420`, not pushed)
+[places-by-city-plan.md](places-by-city-plan.md): saved addresses under city headings, the open city first.
+**Went live as Worker version `5e728e72-02ba-45c0-a4c0-9c52e9379a12`** (replaced the same day, see «Honest hours»), branch `claude/places-by-city` (worktree `.claude/worktrees/places-by-city`), which holds the
+street search and empty schedule fixes too. **Any later deploy must include this branch.** Rollback: `npx wrangler rollback af542ac5-ded6-4b6e-9229-3e202e081463` in `apps/worker`.
+Not checked: a real phone.
+
+## Lviv has no schedule from LOE, 2026-12-24 (not our fault; plan APPROVED)
+LOE's today and tomorrow items are empty since 00:00 Kyiv (checked 10:11), so the alarm said `unparseable`. The reader works and retries every 10 minutes;
+nothing was changed. Whether Lviv has outages today is unknown. **Next:** build [empty-schedule-plan.md](empty-schedule-plan.md)
+(own email and app text for an empty page) in a new session, on a branch from `claude/street-search-fixes-2`, not from this folder.
+
+## Чернівці is ON HOLD (user, 2026-12-23: «Skip Cherniv for now»)
+Both app tasks (`chernivtsi-go-live-day-1`, `chernivtsi-load-day-2`) are PAUSED; nothing is loaded or deployed. This folder's uncommitted code holds Чернівці:
+**do not deploy from it.** Order now: street search fix, then the Вінниця rows, Чернівці later. To resume: a new go-live date and a new check of the files.
+
+## Street search by type, 2026-12-23 (BUILT with audit fixes 1-7 and 9, commit `1a2dfb8`, LIVE 2026-12-23, not pushed)
+[street-search-plan.md](street-search-plan.md): see «Result of fixes 1-7 and 9» there. Branch `claude/street-search-fixes-2` (holds `7500644`); checks pass, live data files unchanged.
+**Live as Worker version `83806e3e-716c-402c-a2d9-0ac9e42c7251`** (app code only, no database writes). Rollback: `npx wrangler rollback 9d1aa0a2-e123-4419-adff-30eedf5402bc` in `apps/worker`.
+**Next:** the Вінниця rows. Any later deploy must include this branch, or the search fixes are lost. Not checked: a real phone.
+Audit of similar mishaps done (same file, «Audit»). Fix 8 was left out by the user.
+
+## Чернівці, 2026-12-23 (BUILT, ON HOLD, tasks paused; committed on `ux-fixes`, not pushed)
+[chernivtsi-plan.md](chernivtsi-plan.md): 18,344 buildings coloured, 9.6% of addressed ones grey, 0 of 300 checked wrong. Groups 1-12 are stored as `1.1`-`6.2`
+and shown as «Група N». Полтава and Чернівці share the trigger `4-59/5`. All tests, the type check and the app at 375 px pass locally.
+**Next: day 1, after 02:00 Kyiv on 2026-12-24:** `chernivtsi_part1.sql` + `chernivtsi_places.sql`, then the deploy. **Day 2,** a day later: `chernivtsi_part2.sql`.
+**Two app tasks do this:** `chernivtsi-go-live-day-1` (2026-12-24 02:20) and `chernivtsi-load-day-2` (2026-12-25 02:20). Do not load by hand before checking
+their result, and until day 1 is done do not rebuild `apps/web/dist` or edit the Worker's or shared code (it would then not deploy). Commands, checksums of the tested files and rollback are in the plan.
+**A deploy from this tree already carries Чернівці and the new trigger: load part 1 first.**
+Not checked: a real phone, pushes, CPU with a sixth city.
+**Older bug found, not fixed:** an open building card can stop the flight to another city (`popup-fit.ts`, see the plan).
+
+## Lviv: the 1,036 missing positions, 2026-12-22 (LOADED 23:32, committed on `ux-fixes`, not pushed)
+[lviv-positions-plan.md](lviv-positions-plan.md): `data/seed/lviv-positions/lviv_update.sql` filled 1,036 empty house positions and
+search words of 11 streets (4,166 writes, no deploy): **do not load it again.** Live Lviv now equals `data/seed/addresses.sql` row by row. Made from the live rows by `scripts/import/addresses/export_live_gaps.py`,
+tried both ways on a scratch D1. Rollback: `lviv_update_rollback.sql` in the same folder. Database before the load: bookmark
+`000007b7-00000006-00005149-d3fa0e9e5d512d09d8a0fda611f60ec2`. Not checked: the app's screens. **Next:** commit.
+
+## Вінниця: the rest of the VOE answers, 2026-12-23 (FIRST BATCH BUILT LOCALLY in `data/vinnytsia-more/`, replaced by rounds 1-5 above)
+[vinnytsia-more-answers-plan.md](vinnytsia-more-answers-plan.md): the user's script has a підчерга for 4,826 more grey buildings (54.1% -> 30.7% at best).
+**Do not import `voe_results.csv` as it is:** the script can silently take another street («2-й» -> «1-й провулок») or house (1 -> 10), and does not save which.
+The live 956 answers have the same doubt. **2026-12-23 19:02:** the user's names check (`voeScript/voe_names.csv`) is running, 672 new addresses left: 3,117 of 4,859 new
+answers match strictly, 1,064 do not; 34 of the 956 live ones do not. **Built:** 3,489 new houses, 29 live ones removed, grey 54.1% -> 37.2%; `data/out/` still has the old
+Вінниця. **Next:** the list «Left before going live» in the plan;
+the user runs round 2 with `docs/grey-houses/vinnytsia-round2/` (see «Round 2» there). Do not run Вінниця's `run.py` or copy the files into place before the Чернівці deploy of 2026-12-24 (it builds from `data/out/`).
+
 ## Lviv: answers from the user's LOE script, 2026-12-22 (LIVE since 18:23, committed, not pushed)
 [loe-scraper-plan.md](loe-scraper-plan.md): 40 more Lviv buildings coloured (Юрія Руфа, Хмельницького), from the user's `results_clean.csv`
 (42 of 43 rows; 35/2 left out). **Never import `voeScript/poweron/data/results.csv`:** 104 of its 151 "ok" rows are for another street.
@@ -25,9 +102,8 @@ writes not loaded; the form did not know 502 of 606 addresses.
 the build, hours of all 5 cities answer 200, one new address per city answers. Not checked: a real phone.
 Rollback: `npx wrangler rollback fd6e2460-6d94-4b71-bc51-bc04154b5a7d` in `apps/worker`, then the three `*_update_rollback.sql`. Database before the loads: bookmark
 `000006b7-00000000-00005149-dea9bb8caf775492a911a981d29df8dc` (restoring it also undoes everything written since: alerts, reports).
-**Found on the way, not fixed:** live Lviv lacks the map position of 1,036 houses, and search words of 11 streets, that `data/seed/addresses.sql` has (an older local import
-never loaded). No підчерга differs. So the Lviv seed is NOT equal to the live rows: compare with the live database before the next Lviv update.
-**Next:** the user decides on loading those 1,036 positions. No update file for them exists yet.
+**Found on the way (fixed 23:32, see the first section):** live Lviv lacked the map position of 1,036 houses, and search words of 11 streets, that `data/seed/addresses.sql` has (an older local import
+never loaded). No підчерга differs. The Lviv seed was then not equal to the live rows; still compare with the live database before the next Lviv update.
 **The user is checking LOE's site by hand and fills in `docs/grey-houses/grey.csv`** (5,578 addresses, copy of `loe-all.csv`): never overwrite it; import from it, not from `loe-all.csv`.
 
 ## Полтава: grey addresses from the company's form, 2026-12-22 (LIVE BUT HIDDEN since 14:36, committed)
@@ -44,8 +120,8 @@ Checked live as an ordinary user in the Browser pane; not on a real phone, nor a
 fa142d78-4d4c-46ec-9018-4f70da459f7d` in `apps/worker`; the rows can stay. Database before the load: bookmark `00000642-00000008-00005149-0fc7e5383ac3450d135fa6dd657ee164`.**
 **Before it: `fa142d78-4d4c-46ec-9018-4f70da459f7d` (2026-12-22 10:12): the Івано-Франківськ hours comparison, plus the new map data of
 the hidden Івано-Франківськ (villages) and Хмельницький (194 buildings). Built in the worktree `.claude/worktrees/deploy-oeif` (`6525343` + the
-comparison's uncommitted files) with Полтава's old map, since its form lookup was unfinished. NOT loaded: `khmelnytskyi_update.sql` (tonight),
-so search in Хмельницький lags behind the map. Live files match the build,
+comparison's uncommitted files) with Полтава's old map, since its form lookup was unfinished. `khmelnytskyi_update.sql` was loaded later, 2026-12-23 02:20,
+so search in Хмельницький now matches the map. Live files match the build,
 hours of all 5 cities answer 200. Rollback: `npx wrangler rollback 3c3247b0-8979-4bb6-940d-127f5a23a6d0` in `apps/worker`; `0008` can stay.**
 **Before it: `3c3247b0` (2026-12-22 04:19, Івано-Франківськ, Хмельницький and Полтава hidden; rollback in [two-cities-plan.md](two-cities-plan.md)). Before it: `74326495` (only Івано-Франківськ hidden), `e3f4fcd8` (2026-12-21, more Вінниця addresses), see "Map speed" and "Release of F1-F5" below. The rest of this paragraph is history.** **Live since 2026-12-17: Worker version `5927bec2`, the code of commit `217ed04` on branch
 `ux-fixes`, which holds all work so far (round 6, schedule alerts, small fixes, custom domain, update
@@ -71,16 +147,19 @@ Nothing left to load.
 Полтава (60.3%, below the 75% goal: the company's list leaves streets out). See them with `?testcity=1` on
 `svitlomap.online/ivano-frankivsk`, `/khmelnytskyi`, `/poltava`; `?testcity=0` turns it off. Hours of all five cities
 update without errors. Runs use 14-31 ms CPU (pay at about 40, see [cron-cpu-plan.md](cron-cpu-plan.md)).
-- **Хмельницький part 2 is REPLACED, do not load `khmelnytskyi_part2.sql`:** see «Хмельницький: more data» below. Until that load, those typed addresses are not found.
+- **Хмельницький part 2 is REPLACED, do not load `khmelnytskyi_part2.sql`:** its replacement is loaded, see «Хмельницький: more data» below.
 - **The user decides:** when to show each city, whether to show Полтава, the doubled street types in search («бульвар Шевченка бульвар», in all
   cities), pushing to GitHub. Showing a city also needs the page title, share preview and app description.
 - **Not checked:** a real phone, live pushes and return alerts for the new cities, the flight between cities on the live site.
 - All 5 cron triggers of the free plan are used: a sixth city needs a shared trigger or the paid plan.
 
-## Хмельницький: more data, 2026-12-22 (step 1: map LIVE BUT HIDDEN, addresses load tonight, committed)
+## Хмельницький: more data, 2026-12-22 (step 1: map LIVE BUT HIDDEN, addresses LOADED 2026-12-23 02:20 Kyiv)
 [khmelnytskyi-more-data-plan.md](khmelnytskyi-more-data-plan.md): four street matches, 194 more buildings coloured, grey 19.8% ->
-18.6%; none lost or changed. Live SQL `data/seed/khmelnytskyi_update.sql` (about 52,100 writes) replaces part 2.
-**Next:** the approved load runs by itself at 02:20 Kyiv on 2026-12-23 (app task `khmelnytskyi-update-load`; do not load by hand as well). The map part is deployed. Also open: steps 2 and 3 of the plan.
+18.6%; none lost or changed. Live SQL `data/seed/khmelnytskyi_update.sql` (replaces part 2) is LOADED (52,102 writes): **do not load it again.**
+Live Хмельницький: houses 13,592 -> 30,958, streets 1,304 -> 1,302; the other four cities' counts are unchanged. Database before the load: bookmark
+`0000080a-00000004-0000514a-3a612c7c92b14f477354a6cc5bea2d59`. No deploy was made. Not checked: search in the app. The map part was deployed before.
+About 47,900 of the free plan's 100,000 writes were left for the day (until 02:00 Kyiv on 2026-12-24), minus the usual jobs.
+**Next, the user decides:** steps 2 and 3 of the plan, and when to show the city.
 
 ## CC BY test removed, 2026-12-21 (committed 2026-12-22)
 On the user's request the case «credits Svitlobot under CC BY 4.0» is gone from `apps/web/test/city-hours.test.ts`, so the

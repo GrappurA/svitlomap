@@ -72,7 +72,8 @@ most 25% of addressed buildings grey).
     ./.venv/Scripts/python -I -X utf8 scripts/import/zones/run.py --city vinnytsia
 
 `voe-answers.csv` (optional) holds VOE's answers for single houses ([vinnytsia-voe-answers-plan.md](vinnytsia-voe-answers-plan.md));
-two підчерги are written `2.2;5.1`. To add addresses to a loaded database, copy `vinnytsia_addresses.sql` before
+two підчерги are written `2.2;5.1`. `check_answers.py` makes it from the lookup script's files (three rounds, joined by `rounds.py`), keeping only answers whose street and house
+VOE named the same ([vinnytsia-more-answers-plan.md](vinnytsia-more-answers-plan.md)); `export_update.py` then writes the update and its rollback. To add addresses to a loaded database, copy `vinnytsia_addresses.sql` before
 re-running `run.py`, then `export_added.py` writes `data/seed/vinnytsia_added.sql` with only the new rows.
 
 Parser: `scripts/import/voe/` (text -> rows; a subqueue label sits mid-cell, `voe/cells.py`).
@@ -192,7 +193,9 @@ The Worker serves the built web app, so build it first (and again after an impor
 
 Fetch the schedule once: `/__scheduled?cron=*/10+*+*+*+*` (Lviv). The Svitlobot cities have their own
 crons (`apps/worker/src/svitlobot/cities.ts`): Вінниця `5-59/10+*+*+*+*`, Івано-Франківськ
-`2-59/10+*+*+*+*`, Хмельницький `7-59/10+*+*+*+*`, Полтава `9-59/10+*+*+*+*`; a hidden city shows in the app with `?testcity=1`. Then
+`2-59/10+*+*+*+*`, Хмельницький `7-59/10+*+*+*+*`, Чернівці and Полтава share
+`4-59/5+*+*+*+*` (:x4 and :x9). That one needs its time, which `/__scheduled` ignores: use
+`/cdn-cgi/handler/scheduled?cron=4-59/5+*+*+*+*&time=<ms of a minute ending in 4 or 9>`. A hidden city shows in the app with `?testcity=1`. Then
 `/api/address?street=<id>&house=<n>` and `/api/houses?street=<id>` (house numbers for
 suggestions). Street search and places come from the static `/data/streets.json` and
 `/data/places.json`. Every `/api/*` call counts toward a cap of 600 a minute per IP (429 after);
@@ -221,6 +224,14 @@ From the project root; the list is `data/poltava/list.pdf` (see [data-sources.md
 
 Checks: `poltava/pdf_check.py` (random buildings beside the PDF text), `poltava/form_check.py` (against the company's
 form, 7 minutes or more). Load locally from `apps/worker`: `npx wrangler d1 execute svitlomap --local --file=../../data/seed/poltava_addresses.sql`.
+
+## Import Чернівці addresses
+From the project root; sources in [chernivtsi-plan.md](chernivtsi-plan.md). Only `--fetch` needs the network.
+
+    ./.venv/Scripts/python -I -X utf8 scripts/import/cvoe/run.py --fetch   # company pages -> list.json
+    ./.venv/Scripts/python -I -X utf8 scripts/import/chernivtsi/run.py     # outputs, seeds, coverage
+
+Load locally with `chernivtsi_addresses.sql`; the live database takes `_part1` and `_part2` on two days.
 
 ## Push queue
 `wrangler dev` simulates the queue by itself. On a new Cloudflare account create it once, before the
