@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import type { Groups, Point, SendReport } from "../../app/contracts.ts";
 import { DayList } from "../../app/DayList.tsx";
 import { OldHoursTag } from "../../app/OldHoursTag.tsx";
+import { atPoint } from "../../app/outage-text.ts";
+import { OutageNotes } from "../../app/OutageNotes.tsx";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import { buildingRows } from "./building-status.ts";
@@ -30,6 +32,7 @@ export function BuildingPopup(props: BuildingPopupProps) {
   return (
     <div className="place-popup building-popup">
       <strong className="place-popup-name">Будинок</strong>
+      <OutageNotes isHere={building.covers ?? atPoint(building)} now={now} />
       <OldHoursTag date={hoursDate} />
       {rows.map((row) => {
         const outages = row.subqueue ? groups?.[row.subqueue] ?? null : null;

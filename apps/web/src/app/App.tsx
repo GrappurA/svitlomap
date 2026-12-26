@@ -21,6 +21,7 @@ import { getCity } from "../city-data/current-city.ts";
 import { useCurrentCity } from "../city-data/use-current-city.ts";
 import { severalCities } from "../city-data/test-city.ts";
 import { useAddPlace } from "../state/use-add-place.ts";
+import { OutagesContext, useOutages } from "../state/outages.ts";
 import { useNow } from "../state/use-now.ts";
 import { useReportFeed } from "../state/use-report-feed.ts";
 import { scheduleOf, useCitySchedules } from "../state/use-city-schedules.ts";
@@ -55,6 +56,7 @@ export function App() {
   const { open: openCity, needed } = useNeededCities();
   const schedules = useCitySchedules(now, needed);
   const { answer, groups, hoursDate, updatedAt, tomorrow, offline, today } = scheduleOf(schedules, openCity);
+  const outages = useOutages(now, needed);
   const reports = useReportFeed();
   const places = usePlaces(reports.feed.places);
   const sendReport = useSendReport(reports.refresh);
@@ -142,6 +144,7 @@ export function App() {
   };
 
   return (
+    <OutagesContext value={outages}>
     <main className="app">
       <HomeTop onSearch={() => open("search")} onSaved={openLines}>
         <ScheduleBar
@@ -229,5 +232,6 @@ export function App() {
       <LocationHint onOpen={() => open("location")} />
       {severalCities() && <CityLayer />}
     </main>
+    </OutagesContext>
   );
 }

@@ -58,4 +58,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/telegram-groups.md](docs/telegram-groups.md): open Telegram groups in Львів, Вінниця, Івано-Франківськ
 - [docs/empty-schedule-plan.md](docs/empty-schedule-plan.md): LOE's page is empty: own email and app text (live)
 - [docs/places-by-city-plan.md](docs/places-by-city-plan.md): «Мої місця» grouped by city (live)
+- [docs/vinnytsia-outages-plan.md](docs/vinnytsia-outages-plan.md): emergency and planned outages by address from VOE (built, not deployed)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

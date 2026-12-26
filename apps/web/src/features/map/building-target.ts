@@ -9,6 +9,8 @@ export interface TappedBuilding {
   subqueues: Subqueue[];   // empty: no subqueue known (grey)
   lat: number;
   lon: number;
+  /** Is this point on the building? Set for a tap on the map (building-at.ts). */
+  covers?(point: { lat: number; lon: number }): boolean;
 }
 
 /** The building with this id from its tile pieces; null when none of them has a shape. */

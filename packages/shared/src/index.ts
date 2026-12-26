@@ -23,3 +23,4 @@ export * from "./feedback.ts";
 export * from "./hour-slots.ts";
 export * from "./svitlobot-parse.ts";
 export * from "./oeif-parse.ts";
+export * from "./outage-notices.ts";

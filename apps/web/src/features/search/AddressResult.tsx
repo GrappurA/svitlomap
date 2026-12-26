@@ -1,5 +1,7 @@
 import type { AddressAnswer } from "@svitlomap/shared";
 import { OldHoursTag } from "../../app/OldHoursTag.tsx";
+import { atPoint } from "../../app/outage-text.ts";
+import { OutageNotes } from "../../app/OutageNotes.tsx";
 import type { AddressSearchProps } from "../../app/contracts.ts";
 import { placeReason, placeStatusLabel } from "../../app/report-text.ts";
 import { STATUS_COLORS } from "../../app/status-style.ts";
@@ -25,6 +27,7 @@ export function AddressResult({ answer, groups, hoursDate, feed, now, onNearby, 
         <span className="dot" style={{ background: STATUS_COLORS[state.status] }} />
         {placeStatusLabel(state)}
       </p>
+      {point && <OutageNotes isHere={atPoint(point)} now={now} />}
       <OldHoursTag date={hoursDate} />
       {reason && <p className="search-reason">{reason}</p>}
       {subqueues.map((subqueue) => (

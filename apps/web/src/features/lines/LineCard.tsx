@@ -2,6 +2,8 @@ import { linePeriods, placeState } from "@svitlomap/shared";
 import { useState } from "react";
 import type { Groups, SendReport } from "../../app/contracts.ts";
 import { OldHoursTag } from "../../app/OldHoursTag.tsx";
+import { atPoint } from "../../app/outage-text.ts";
+import { OutageNotes } from "../../app/OutageNotes.tsx";
 import { DayList } from "../../app/DayList.tsx";
 import type { LinesDay } from "../../app/open-link.ts";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
@@ -28,6 +30,7 @@ export function LineCard(props: {
     <li className="line-card">
       <div><strong>{line.name}</strong></div>
       <div className="line-meta">{line.label}</div>
+      {today && line.point && <OutageNotes isHere={atPoint(line.point, line.marked)} now={now} />}
       {today && <OldHoursTag date={props.hoursDate} />}
       {today && countdown && <div>{countdown.text}</div>}
       {!today && !props.tomorrow && <p className="line-meta">{TOMORROW_NOT_PUBLISHED}</p>}

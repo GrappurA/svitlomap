@@ -6,6 +6,7 @@ import { addBuildingLayers } from "./building-layer.ts";
 import type { SubqueueStatuses } from "./building-paint.ts";
 import { addLoneLayer } from "./lone-layer.ts";
 import { createMap } from "./map-setup.ts";
+import { addOutageLayer } from "./outage-layer.ts";
 import { addPlaceLayer } from "./place-layer.ts";
 import { addZoneLayers } from "./zone-layer.ts";
 
@@ -32,7 +33,8 @@ export function useMaplibre(initialStatuses: SubqueueStatuses) {
         addZoneLayers(created, statusesRef.current, beforeId);
         addBuildingLayers(created, statusesRef.current, beforeId);
         addPlaceLayer(created);
-        addLoneLayer(created); // under the places
+        addOutageLayer(created); // under the places
+        addLoneLayer(created); // under the places, over the outages
         setMap(created);
       });
     });

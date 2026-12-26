@@ -2,12 +2,14 @@ import { sendSchedulePushes } from "./alerts/schedule-push.ts";
 import { deleteOldData } from "./db/cleanup.ts";
 import { undoStaleClaims } from "./db/stale-claims.ts";
 import type { Env } from "./env.ts";
+import { queueOutages } from "./jobs.ts";
 import { compareOeif, OEIF_CITY } from "./oeif/compare-job.ts";
 import type { Fetcher } from "./schedule/loe-client.ts";
 import { updateSchedules } from "./schedule/update.ts";
 import { trackLvivRun } from "./schedule/update-alarm.ts";
 import { SVITLOBOT_CITIES, type SvitlobotCity } from "./svitlobot/cities.ts";
 import { updateSvitlobotHours } from "./svitlobot/hours-job.ts";
+import { VOE_CITY } from "./voe/outages-job.ts";
 
 const CRON_EVERY_MIN = 10; // wrangler.toml
 
@@ -29,6 +31,7 @@ async function runSvitlobot(
     await updateSvitlobotHours(source, env, fetcher, now);
   } finally {
     await schedulePushes(env, fetcher, now);
+    if (source.city === VOE_CITY) await queueOutages(env);
     if (source.city === OEIF_CITY) await compareOeif(env.DB, fetcher, now); // last: it only watches
   }
 }

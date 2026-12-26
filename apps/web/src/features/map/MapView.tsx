@@ -19,6 +19,7 @@ import { useCurrentCity } from "../../city-data/use-current-city.ts";
 import { FOCUS_ZOOM } from "./map-zoom.ts";
 import { moveDuring } from "./city-flight.ts";
 import { useCityMove } from "./use-city-move.ts";
+import { useOutageMarkers } from "./use-outage-markers.ts";
 import { useMaplibre } from "./use-maplibre.ts";
 import { useReportOverrides } from "./use-report-overrides.ts";
 import { updateZonePaint } from "./zone-layer.ts";
@@ -39,6 +40,7 @@ export function MapView(props: MapViewProps) {
   }, [map, stable]);
   const flight = useCityMove(map);
   useReportOverrides(map, feed, groups, now);
+  useOutageMarkers(map, now);
   useLoneMarkers(map, feed, groups, now);
 
   const features = useMemo(
