@@ -1,4 +1,5 @@
 import { sendSchedulePushes } from "./alerts/schedule-push.ts";
+import { watchCity } from "./city-watch.ts";
 import { deleteOldData } from "./db/cleanup.ts";
 import { undoStaleClaims } from "./db/stale-claims.ts";
 import type { Env } from "./env.ts";
@@ -29,6 +30,7 @@ async function runSvitlobot(
     await updateSvitlobotHours(source, env, fetcher, now);
   } finally {
     await schedulePushes(env, fetcher, now);
+    await watchCity(source.city, env.DB, fetcher, now);
     if (source.city === OEIF_CITY) await compareOeif(env.DB, fetcher, now); // last: it only watches
   }
 }
@@ -45,6 +47,7 @@ export async function runCron(env: Env, fetcher: Fetcher, now: Date, cron?: stri
     await trackLvivRun(env, await updateSchedules(env.DB, fetcher, now), now);
     await schedulePushes(env, fetcher, now);
   } finally {
+    await watchCity("lviv", env.DB, fetcher, now);
     if (now.getUTCMinutes() < CRON_EVERY_MIN) await deleteOldData(env.DB, now);
   }
 }

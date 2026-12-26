@@ -10,6 +10,7 @@ export interface OutageNotice {
   until: string | null;     // the company's promise, same form; null: none given
   confirmed: boolean;       // false only for planned works the company has not confirmed
   points: [number, number][]; // [lat, lon] of the houses we could place
+  city?: string;            // set by the app: whose list it came from
 }
 
 /** GET /api/outages?city=<id> */
@@ -19,7 +20,13 @@ export interface OutagesAnswer {
 }
 
 /** Cities whose company publishes such lists. */
-export const OUTAGE_CITIES: readonly string[] = ["vinnytsia"];
+export const OUTAGE_CITIES: readonly string[] = ["vinnytsia", "khmelnytskyi"];
+
+/** Whose lists they are, and that company's name for its limits of the network. */
+export const OUTAGE_SOURCES: Readonly<Record<string, { company: string; limits: string }>> = {
+  vinnytsia: { company: "Вінницяобленерго", limits: "Аварійні обмеження" },
+  khmelnytskyi: { company: "Хмельницькобленерго", limits: "Мережеві обмеження" },
+};
 
 const HOUR = 3_600_000;
 /** The company often closes a notice late, so it stays a while after the promised time. */

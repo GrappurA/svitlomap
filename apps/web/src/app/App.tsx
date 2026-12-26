@@ -29,6 +29,7 @@ import { useNeededCities } from "./use-needed-cities.ts";
 import { usePlaces } from "../state/use-places.ts";
 import { useSendReport } from "../state/use-send-report.ts";
 import type { LineDraft, Point } from "./contracts.ts";
+import { GavBanner } from "./GavBanner.tsx";
 import { HomeTop } from "./HomeTop.tsx";
 import { type LinesDay } from "./open-link.ts";
 import { InstallButton } from "./InstallButton.tsx";
@@ -147,6 +148,7 @@ export function App() {
     <OutagesContext value={outages}>
     <main className="app">
       <HomeTop onSearch={() => open("search")} onSaved={openLines}>
+        <GavBanner city={openCity} now={now} />
         <ScheduleBar
           answer={answer} groups={groups} hoursDate={hoursDate} updatedAt={updatedAt}
           offline={offline} today={today} now={now}

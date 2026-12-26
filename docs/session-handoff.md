@@ -1,5 +1,11 @@
 # Session handoff
 
+## ГАВ warning and Хмельницький outages by house, 2026-12-26 (BUILT, committed, NOT deployed)
+[gav-warning-plan.md](gav-warning-plan.md), branch `claude/gav-warning-da8dce` (worktree `.claude/worktrees/gav-warning-da8dce`), on top of
+`claude/vinnytsia-outages`, so it also holds the Вінниця fetcher's side. Banner in Львів and Полтава from the companies' Telegram; Хмельницький
+(still hidden) gets notices by house. **Live now: `7ca1bb69-da51-4656-957b-877fc7bcfe69`** (the Вінниця app side).
+**Next:** the user's yes to deploy; steps, rollback and what was not checked are in the plan.
+
 ## «Мої місця» by city, 2026-12-25 (LIVE, committed as `9a35420`, not pushed)
 [places-by-city-plan.md](places-by-city-plan.md): saved addresses under city headings, the open city first.
 **Now live: Worker version `5e728e72-02ba-45c0-a4c0-9c52e9379a12`**, branch `claude/places-by-city` (worktree `.claude/worktrees/places-by-city`), which holds the

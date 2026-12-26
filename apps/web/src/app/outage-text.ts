@@ -1,13 +1,16 @@
 // Pure: what is said about the company's own outages at one house.
 import {
-  distanceM, kyivStamp, noticeState, type OutageNotice, stampMs,
+  distanceM, kyivStamp, noticeState, type OutageNotice, OUTAGE_SOURCES, stampMs,
 } from "@svitlomap/shared";
 import type { Point } from "./contracts.ts";
 
-export interface NoticeLine { id: string; now: boolean; text: string }
+export interface NoticeLine { id: string; now: boolean; text: string; company: string }
+
+/** A notice with no city is from the first such list, Вінниця's. */
+const sourceOf = (notice: OutageNotice) => OUTAGE_SOURCES[notice.city ?? "vinnytsia"]!;
 
 const TITLES = {
-  emergency: "Аварійне відключення", limits: "Аварійні обмеження", planned: "Планові роботи",
+  emergency: "Аварійне відключення", planned: "Планові роботи",
 } as const;
 
 /** House positions are the same on both sides, so this only allows for rounding. */
@@ -31,7 +34,8 @@ export function noticeText(notice: OutageNotice, now: Date): string {
     const end = until ? `–${time(until, from.slice(0, 10))}` : "";
     return `${TITLES.planned}: ${time(from, today)}${end}${notice.confirmed ? "" : " (ще не підтверджено)"}`;
   }
-  const start = `${TITLES[kind]} з ${time(from, today)}`;
+  const title = kind === "limits" ? sourceOf(notice).limits : TITLES[kind];
+  const start = `${title} з ${time(from, today)}`;
   if (!until) return start;
   return stampMs(until) >= stampMs(at)
     ? `${start}, обіцяють увімкнути до ${time(until, today)}`
@@ -48,7 +52,10 @@ export function houseNotices(
     .filter(({ notice, state }) => state !== "over" && notice.points.some(([lat, lon]) => isHere({ lat, lon })))
     .sort((a, b) => Number(b.state === "now") - Number(a.state === "now")
       || a.notice.from.localeCompare(b.notice.from))
-    .map(({ notice, state }) => ({ id: notice.id, now: state === "now", text: noticeText(notice, now) }));
+    .map(({ notice, state }) => ({
+      id: notice.id, now: state === "now", text: noticeText(notice, now),
+      company: sourceOf(notice).company,
+    }));
 }
 
 export const atPoint = (house: Point, marked = false) => (point: Point) =>

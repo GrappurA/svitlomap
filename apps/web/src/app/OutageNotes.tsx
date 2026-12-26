@@ -11,9 +11,11 @@ export function OutageNotes({ isHere, now }: { isHere(point: Point): boolean; no
   return (
     <div className="outage-notes">
       {lines.map((line) => (
-        <div key={line.id} className={line.now ? "outage-note outage-note-now" : "outage-note"}>{line.text}</div>
+        <div key={`${line.company}/${line.id}`} className={line.now ? "outage-note outage-note-now" : "outage-note"}>{line.text}</div>
       ))}
-      <div className="outage-note-source">За даними Вінницяобленерго</div>
+      <div className="outage-note-source">
+        За даними {[...new Set(lines.map((line) => line.company))].join(", ")}
+      </div>
     </div>
   );
 }

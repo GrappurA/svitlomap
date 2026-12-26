@@ -26,7 +26,8 @@ export function useOutages(now: Date, needed: ReadonlySet<string>): readonly Out
       try {
         const response = await fetch(`/api/outages?city=${city}`, { cache: "no-cache" });
         const next = response.ok ? readOutages(await response.json()) : null;
-        if (next && !cancelled) setAnswers((held) => ({ ...held, [city]: next }));
+        const notices = next?.notices.map((one) => ({ ...one, city })) ?? [];
+        if (next && !cancelled) setAnswers((held) => ({ ...held, [city]: { ...next, notices } }));
       } catch {
         // The held answer stays until it is an hour old.
       }

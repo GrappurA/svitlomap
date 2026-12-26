@@ -1,7 +1,8 @@
 // Вінниця's outages by address: VOE's rows, matched to our houses and stored as one row of the
 // database. The rows come from scripts/outages/fetch.ts (routes/outages.ts).
-import { kyivStamp, noticeState, type OutageNotice } from "@svitlomap/shared";
-import { cityStreets, housePositions, saveOutages, touchOutages } from "../db/city-outages.ts";
+import { kyivStamp, noticeState } from "@svitlomap/shared";
+import { cityStreets, saveOutages, touchOutages } from "../db/city-outages.ts";
+import { placeListRows, sha256 } from "../outages/place-rows.ts";
 import { readAddresses } from "./addresses.ts";
 import type { VoeRow } from "./parse.ts";
 import { type OurStreet, streetFinder } from "./street-match.ts";
@@ -20,41 +21,9 @@ function finders(streets: readonly OurStreet[]) {
   ]);
 }
 
-export async function placeRows(
-  db: D1Database, rows: readonly VoeRow[],
-): Promise<{ notices: OutageNotice[]; houses: number; placed: number; unknown: string[] }> {
+export async function placeRows(db: D1Database, rows: readonly VoeRow[]) {
   const find = finders(await cityStreets(db, VOE_CITY));
-  const unknown = new Set<string>();
-  let houses = 0;
-  const wanted = rows.map((row) => ({
-    row,
-    keys: readAddresses(row.addresses).flatMap(({ settlement, street, houses: numbers }) => {
-      const finder = find.get(settlement);
-      if (!finder) return []; // a village we do not cover
-      houses += numbers.length;
-      const id = finder(street);
-      if (id === null) unknown.add(street);
-      return id === null ? [] : numbers.map((house) => ({ id, key: `${id}/${house}` }));
-    }),
-  }));
-  const ids = [...new Set(wanted.flatMap(({ keys }) => keys.map((one) => one.id)))];
-  const positions = await housePositions(db, VOE_CITY, ids);
-  let placed = 0;
-  const notices = wanted.map(({ row, keys }): OutageNotice => {
-    const points = keys.flatMap(({ key }) => {
-      const at = positions.get(key);
-      return at ? [at] : [];
-    });
-    placed += points.length;
-    const { addresses: _, ...rest } = row;
-    return { ...rest, points: [...new Map(points.map((p) => [p.join(), p])).values()] };
-  });
-  return { notices: notices.filter((one) => one.points.length), houses, placed, unknown: [...unknown] };
-}
-
-async function hashOf(rows: readonly VoeRow[]): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(rows)));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return placeListRows(db, VOE_CITY, find, rows, (row) => readAddresses(row.addresses));
 }
 
 export interface StoreResult { open: number; houses: number; placed: number; unchanged: boolean }
@@ -64,7 +33,7 @@ export async function storeVoeRows(db: D1Database, all: readonly VoeRow[], now: 
   const at = now.toISOString();
   const stamp = kyivStamp(at)!;
   const rows = all.filter((row) => noticeState(row, stamp) !== "over");
-  const hash = await hashOf(rows);
+  const hash = await sha256(JSON.stringify(rows));
   if (await touchOutages(db, VOE_CITY, at, hash)) {
     return { open: rows.length, houses: 0, placed: 0, unchanged: true };
   }

@@ -51,10 +51,18 @@ const joined = ({ type, words, initials }: Key) =>
   [type, ...initials.map((letter) => `${letter}.`), ...words].join(" ");
 
 const pairKey = (name: string) => joined(keyOf(name));
-const PAIRS = new Map([...SURNAME_ONLY].map(([voe, ours]) => [pairKey(voe), pairKey(ours)]));
+
+/** Pairs checked by hand, the company's name → ours, and names it has two streets for. */
+export interface NameFixes { pairs: ReadonlyMap<string, string>; doubtful: ReadonlySet<string> }
+
+const VOE_FIXES: NameFixes = { pairs: SURNAME_ONLY, doubtful: DOUBTFUL };
 
 /** Reads our streets once; the answer finds a street's id, or null when it is not certain. */
-export function streetFinder(streets: readonly OurStreet[]): (name: string) => number | null {
+export function streetFinder(
+  streets: readonly OurStreet[], fixes: NameFixes = VOE_FIXES,
+): (name: string) => number | null {
+  const pairs = new Map([...fixes.pairs].map(([theirs, ours]) => [pairKey(theirs), pairKey(ours)]));
+  const doubtful = new Set([...fixes.doubtful].map(pairKey));
   const all = streets.map((street) => {
     const key = { ...keyOf(street.name), type: street.type };
     return { id: street.id, key, text: joined(key) };
@@ -73,8 +81,8 @@ export function streetFinder(streets: readonly OurStreet[]): (name: string) => n
         && one.key.words.join(" ") === words).map((one) => one.id));
     }
     const text = joined(key);
-    if (DOUBTFUL.has(text)) return null;
-    const same = byText.get(text) ?? byText.get(PAIRS.get(text) ?? "");
+    if (doubtful.has(text)) return null;
+    const same = byText.get(text) ?? byText.get(pairs.get(text) ?? "");
     if (same) return only(same);
     if (!key.initials.length) return null;
     // «вулиця В.Порика»: every other word of ours must be a name one of the letters stands for.
