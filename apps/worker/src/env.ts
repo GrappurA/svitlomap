@@ -1,4 +1,4 @@
-import type { QueueBody } from "./jobs.ts";
+import type { PushGroup } from "./push/queue.ts";
 
 export interface Env {
   DB: D1Database;
@@ -10,9 +10,10 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
-  // Pushes waiting to be sent, and jobs that need a run of their own (jobs.ts) (wrangler.toml [[queues]]). Absent in most tests: sent at once.
-  PUSHES?: Queue<QueueBody>;
+  // Pushes waiting to be sent (wrangler.toml [[queues]]). Absent in most tests: sent at once.
+  PUSHES?: Queue<PushGroup>;
   // Emails each review to the owner (feedback/notify.ts). Without both, reviews are only stored.
   EMAIL?: SendEmail;
+  OUTAGES_KEY?: string; // a secret: who may send the outage lists (routes/outages.ts). Without it: nobody
   FEEDBACK_TO?: string; // a secret: the address must be verified in Cloudflare
 }

@@ -1,14 +1,13 @@
 // Вінниця's outages by address: VOE's tables read, matched to our houses, stored and served.
 import type { OutagesAnswer } from "@svitlomap/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runCron } from "../src/cron.ts";
 import { handleRequest } from "../src/http/router.ts";
-import { runQueued } from "../src/jobs.ts";
 import { readAddresses } from "../src/voe/addresses.ts";
-import { listPaths } from "../src/voe/client.ts";
+import { listPaths, readVoeRows, RefusedError } from "../src/voe/client.ts";
 import { lastPage, parseVoePage } from "../src/voe/parse.ts";
 import { streetFinder } from "../src/voe/street-match.ts";
 import { fakeD1 } from "./fake-d1.ts";
+import { runOnce } from "../../../scripts/outages/run-once.ts";
 
 const NOW = new Date("2026-12-26T18:25:00Z"); // Kyiv 20:25
 const HEAD = ["п/п", "Тип відключення", "Плановий час закінчення", "Назва населеного пункту",
@@ -94,7 +93,7 @@ describe("VOE's tables", () => {
   });
 });
 
-describe("the outages job", () => {
+describe("the outage lists sent in", () => {
   afterEach(() => vi.restoreAllMocks());
 
   function setup(cityPage: string) {
@@ -110,12 +109,21 @@ describe("the outages job", () => {
     const site = { page: cityPage, down: false };
     const fetcher = async (url: string) => site.down ? new Response("no", { status: 503 })
       : new Response(url.includes("emergency/2026/12/23") ? site.page : NONE);
-    const run = (now: Date) => runQueued({ DB: db } as any, fetcher as any, { job: "voe-outages" }, now);
+    const env = { DB: db, OUTAGES_KEY: "right" } as any;
+    const post = (body: unknown, key = "right", now = NOW) => handleRequest(new Request("https://s.test/api/outages", {
+      method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` }, body: JSON.stringify(body),
+    }), env, now);
+    // The fetcher's own code, its two addresses answered here.
+    const run = (now: Date) => runOnce({
+      app: "https://s.test", key: "right", now,
+      fetcher: ((url: string, init: RequestInit) => url.startsWith("https://s.test")
+        ? handleRequest(new Request(url, init), env, now) : fetcher(url)) as any,
+    }).catch((cause: Error) => cause);
     const get = async (now: Date, city = "vinnytsia") => {
       const response = await handleRequest(new Request(`https://s.test/api/outages?city=${city}`), { DB: db } as any, now);
       return { status: response.status, body: (await response.json()) as OutagesAnswer };
     };
-    return { run, get, site };
+    return { run, get, site, post };
   }
   const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
   const PAGE = table(HEAD, [
@@ -163,14 +171,26 @@ describe("the outages job", () => {
     expect((await t.get(NOW, "lviv")).status).toBe(404);
   });
 
-  it("only the Вінниця run queues it", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    const send = vi.fn(async () => {});
-    const env = { DB: fakeD1().db, PUSHES: { send, sendBatch: vi.fn() } } as any;
-    const down = async () => new Response("no", { status: 503 });
-    await runCron(env, down as any, NOW, "2-59/10 * * * *");
-    expect(send).not.toHaveBeenCalled();
-    await runCron(env, down as any, NOW, "5-59/10 * * * *");
-    expect(send).toHaveBeenCalledExactlyOnceWith({ job: "voe-outages" });
+  it("only with the key, and never a damaged list", async () => {
+    const t = setup(PAGE);
+    await t.run(NOW);
+    expect((await t.post({ rows: [] }, "wrong")).status).toBe(401);
+    const row = { id: "1", kind: "emergency", from: "2026-12-26 18:55", until: null, confirmed: true, addresses: "" };
+    for (const rows of [undefined, "x", [row, { ...row, from: "today" }], [{ ...row, kind: "other" }], Array(501).fill(row)]) {
+      expect((await t.post({ rows })).status).toBe(400);
+    }
+    expect((await t.get(NOW)).body.notices).toHaveLength(2);
+    expect((await t.post({ rows: [row] })).status).toBe(200);
+  });
+
+  it("without a key set, nobody may send", async () => {
+    const request = new Request("https://s.test/api/outages", { method: "POST", headers: { authorization: "Bearer undefined" } });
+    expect((await handleRequest(request, { DB: fakeD1().db } as any, NOW)).status).toBe(401);
+  });
+
+  it("a refusal by VOE is told apart from other failures", async () => {
+    const answer = (status: number) => async () => new Response("no", { status });
+    await expect(readVoeRows(answer(403) as any, "2026-12-26")).rejects.toBeInstanceOf(RefusedError);
+    await expect(readVoeRows(answer(503) as any, "2026-12-26")).rejects.not.toBeInstanceOf(RefusedError);
   });
 });

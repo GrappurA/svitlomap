@@ -1,7 +1,8 @@
 import { runCron } from "./cron.ts";
 import type { Env } from "./env.ts";
 import { handleRequest } from "./http/router.ts";
-import { type QueueBody, runQueued } from "./jobs.ts";
+import { deliverPushes } from "./push/deliver.ts";
+import type { PushGroup } from "./push/queue.ts";
 
 // The type check also sees the DOM's CacheStorage, which has no `default`; workerd's has.
 const edgeCache = () => (caches as unknown as { default: Cache }).default;
@@ -17,6 +18,6 @@ export default {
     await runCron(env, fetch, new Date(), controller.cron);
   },
   async queue(batch, env) {
-    for (const { body } of batch.messages) await runQueued(env, fetch, body, new Date());
+    for (const { body } of batch.messages) await deliverPushes(env, fetch, body, new Date());
   },
-} satisfies ExportedHandler<Env, QueueBody>;
+} satisfies ExportedHandler<Env, PushGroup>;

@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
     "places": "node scripts/admin/user-places.ts",
     "feedback": "node scripts/admin/feedback.ts",
+    "outages": "node scripts/outages/fetch.ts",
     "push-keys": "node scripts/admin/vapid-keys.ts"
   },
   "devDependencies": {

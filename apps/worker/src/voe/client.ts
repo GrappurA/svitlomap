@@ -1,4 +1,5 @@
-// VOE's public outage lists. robots.txt allows them (checked 2026-12-26). The address ends in
+// VOE's public outage lists, read by scripts/outages/fetch.ts and not by the Worker, which VOE refuses
+// (HTTP 403, 2026-12-26). robots.txt allows them. The address ends in
 // year/month/district, by the month an outage starts in.
 import type { Fetcher } from "../schedule/loe-client.ts";
 import { lastPage, parseVoePage, type VoeRow } from "./parse.ts";
@@ -10,12 +11,17 @@ const MAX_PAGES = 4;
 const MAX_CHARS = 2_000_000;
 const TIMEOUT_MS = 20_000;
 const DAY = 86_400_000;
-const USER_AGENT = "SvitloMap/1.0 (+https://svitlomap.online)";
+
+/** VOE refuses this machine: stop, never try another way in. */
+export class RefusedError extends Error {}
 
 async function readPage(fetcher: Fetcher, path: string): Promise<string> {
   const response = await fetcher(`${BASE_URL}/${path}`, {
-    headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (response.status === 401 || response.status === 403 || response.status === 429) {
+    throw new RefusedError(`${path}: HTTP ${response.status}`);
+  }
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   const html = await response.text();
   if (html.length > MAX_CHARS) throw new Error(`${path}: too large`);

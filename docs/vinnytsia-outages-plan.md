@@ -1,4 +1,4 @@
-# Plan: Вінниця outages by address, from VOE (DEPLOYED 2026-12-26 21:09, BLOCKED: VOE answers 403 to the live Worker)
+# Plan: Вінниця outages by address, from VOE (app side LIVE 2026-12-26 21:09; fetcher BUILT, not live)
 
 **Problem.** The app only knows the schedule by підчерга (Світлобот). Emergencies, emergency limits and repairs are not in
 it: on 2026-12-26 at 20:20 VOE listed 11 emergency outages begun that day while the app showed none.
@@ -13,10 +13,12 @@ it: on 2026-12-26 at 20:20 VOE listed 11 emergency outages begun that day while 
 - Quirks: «ї» is printed as «і»; first names are shortened («В.Порика»); some lanes have no type («* 1-й …»); a notice often stays after its promised time.
 
 ## How it works
-1. The Вінниця cron (`5-59/10`) queues `{ job: "voe-outages" }` on the pushes queue, for a run of its own (`src/jobs.ts`).
-2. `src/voe/`: `client.ts` reads the lists, `parse.ts` the tables, `addresses.ts` the address text, `street-match.ts` finds our street,
-   `outages-job.ts` ties them together. Any failed list or unknown page keeps the old copy.
-3. Table `city_outages` (migration `0009`), one row. The same rows are not matched again (`source_hash`).
+1. **The fetcher**, `scripts/outages/`: `npm run outages` (once) or `npm run outages -- --loop` (every 10 minutes) on any machine with Node 24 that VOE
+   answers. It reads the lists (`src/voe/client.ts`, `parse.ts`) and sends the rows to `POST /api/outages`. It stops for good on 401, 403 or 429 from VOE.
+   It sends Node's default client name, not the app's (user, 2026-12-26), and never a browser's.
+2. The Worker checks the key (secret `OUTAGES_KEY`, on the fetcher's side `scripts/outages/.env`, gitignored) and the rows (`voe/validate.ts`),
+   then matches them (`addresses.ts`, `street-match.ts`, `outages-job.ts`). It no longer asks VOE itself.
+3. Table `city_outages` (migration `0009`, loaded), one row. The same rows are not matched again (`source_hash`).
 4. `GET /api/outages?city=vinnytsia`. The app asks every 5 minutes and drops an answer over an hour old.
 
 ## Rules (`packages/shared/src/outage-notices.ts`)
@@ -29,14 +31,14 @@ it: on 2026-12-26 at 20:20 VOE listed 11 emergency outages begun that day while 
 - Map colours and the status line still follow the schedule. No pushes for these outages.
 
 ## Checked
-1,152 tests, types, web build; the job in local workerd against the real pages; the app at 375 px. **Not checked:** a real phone, CPU on Cloudflare.
+1,154 tests, types; the fetcher against the real pages and the app in local workerd; the app at 375 px. **Not checked:** a real phone, CPU of the POST on Cloudflare.
 
-## Deploy (needs a separate yes), in `apps/worker`
-1. `npx wrangler d1 execute svitlomap --remote --file=migrations/0009_city_outages.sql` (only adds a table)
-2. Built map data must equal the live files (`data/out/vinnytsia` from the main folder). Then `npx wrangler deploy`.
-3. After the next `:x5` minute: `/api/outages?city=vinnytsia`, the log line «voe outages: …», CPU of the queue run.
+## Deploy of the fetcher's side (needs a separate yes), in `apps/worker`
+1. `npx wrangler secret put OUTAGES_KEY` with the value from `scripts/outages/.env`.
+2. Build the web app (map data must equal the live files), then `npx wrangler deploy`.
+3. `npm run outages` once, then `/api/outages?city=vinnytsia` and the CPU of the POST.
 
 **Rollback:** `npx wrangler rollback efa5be31-0201-42cd-aa28-e486027aaa52`. The table can stay.
 
 ## Later
-Pushes for a saved address; houses that are grey; other cities, if their companies publish such lists.
+The fetcher on an always-on device (an old Android phone, a Raspberry Pi), with an email when it goes quiet; Pushes for a saved address; houses that are grey; other cities, if their companies publish such lists.

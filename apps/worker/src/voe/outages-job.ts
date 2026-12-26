@@ -1,11 +1,8 @@
-// Вінниця's outages by address: VOE's lists, matched to our houses and stored as one row. Runs in
-// the queue, so it has CPU time of its own (docs/cron-cpu-plan.md). Never throws: a failed run keeps
-// the old copy, which the app stops believing after an hour.
-import { kyivDate, kyivStamp, noticeState, type OutageNotice } from "@svitlomap/shared";
+// Вінниця's outages by address: VOE's rows, matched to our houses and stored as one row of the
+// database. The rows come from scripts/outages/fetch.ts (routes/outages.ts).
+import { kyivStamp, noticeState, type OutageNotice } from "@svitlomap/shared";
 import { cityStreets, housePositions, saveOutages, touchOutages } from "../db/city-outages.ts";
-import type { Fetcher } from "../schedule/loe-client.ts";
 import { readAddresses } from "./addresses.ts";
-import { readVoeRows } from "./client.ts";
 import type { VoeRow } from "./parse.ts";
 import { type OurStreet, streetFinder } from "./street-match.ts";
 
@@ -60,19 +57,20 @@ async function hashOf(rows: readonly VoeRow[]): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function updateVoeOutages(db: D1Database, fetcher: Fetcher, now: Date): Promise<void> {
-  try {
-    const stamp = kyivStamp(now.toISOString())!;
-    const rows = (await readVoeRows(fetcher, kyivDate(now)))
-      .filter((row) => noticeState(row, stamp) !== "over");
-    const at = now.toISOString();
-    const hash = await hashOf(rows);
-    if (await touchOutages(db, VOE_CITY, at, hash)) return;
-    const { notices, houses, placed, unknown } = await placeRows(db, rows);
-    await saveOutages(db, VOE_CITY, at, hash, notices);
-    console.log(`voe outages: ${rows.length} open, ${placed} of ${houses} houses placed`
-      + (unknown.length ? ` · unknown streets ${unknown.length}: ${unknown.slice(0, NAMES_LOGGED).join(", ")}` : ""));
-  } catch (cause) {
-    console.warn("voe outages:", cause instanceof Error ? cause.message : "error");
+export interface StoreResult { open: number; houses: number; placed: number; unchanged: boolean }
+
+/** Stores a full list read just now. The same list as before only refreshes the time. */
+export async function storeVoeRows(db: D1Database, all: readonly VoeRow[], now: Date): Promise<StoreResult> {
+  const at = now.toISOString();
+  const stamp = kyivStamp(at)!;
+  const rows = all.filter((row) => noticeState(row, stamp) !== "over");
+  const hash = await hashOf(rows);
+  if (await touchOutages(db, VOE_CITY, at, hash)) {
+    return { open: rows.length, houses: 0, placed: 0, unchanged: true };
   }
+  const { notices, houses, placed, unknown } = await placeRows(db, rows);
+  await saveOutages(db, VOE_CITY, at, hash, notices);
+  console.log(`voe outages: ${rows.length} open, ${placed} of ${houses} houses placed`
+    + (unknown.length ? ` · unknown streets ${unknown.length}: ${unknown.slice(0, NAMES_LOGGED).join(", ")}` : ""));
+  return { open: rows.length, houses, placed, unchanged: false };
 }
