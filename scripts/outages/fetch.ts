@@ -27,7 +27,9 @@ async function round(): Promise<boolean> {
     if (check) say(`VOE answers: ${(await readVoeRows(fetch as never, kyivDate(now))).length} rows`);
     else say(await runOnce({ app, key: key!, now, fetcher: fetch }));
   } catch (cause) {
-    say(`failed: ${cause instanceof Error ? cause.message : "error"}`);
+    const reason = cause instanceof Error ? cause.message : "error";
+    say(`failed: ${reason}`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::error::${reason}`); // shown on the run's page
     process.exitCode = 1;
     if (cause instanceof RefusedError) return false;
   }

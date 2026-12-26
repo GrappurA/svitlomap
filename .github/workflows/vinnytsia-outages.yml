@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/vinnytsia-outages]
-    paths: [".github/workflows/vinnytsia-outages.yml"]
+    paths: [".github/workflows/vinnytsia-outages.yml", "scripts/outages/**"]
 permissions:
   contents: read
 concurrency:
