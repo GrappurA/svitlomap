@@ -33,6 +33,11 @@ it: on 2026-12-26 at 20:20 VOE listed 11 emergency outages begun that day while 
 ## Checked
 1,154 tests, types; the fetcher against the real pages and the app in local workerd; the app at 375 px. **Not checked:** a real phone, CPU of the POST on Cloudflare.
 
+## Where the fetcher runs: GitHub Actions (free; user, 2026-12-26: not on the PC, no paid server, no letter to VOE)
+`.github/workflows/vinnytsia-outages.yml`: every 10 minutes from `main`, and by hand. A push of that file to `claude/vinnytsia-outages` only runs `--check`.
+**First step: that check.** svitlo.live refused GitHub's runners (2026-12-19), so VOE may too. If it does: stop, no other addresses are tried.
+Then: the secret `OUTAGES_KEY` in Cloudflare and in GitHub (the user adds the GitHub one), the deploy below, and the workflow on `main`.
+
 ## Deploy of the fetcher's side (needs a separate yes), in `apps/worker`
 1. `npx wrangler secret put OUTAGES_KEY` with the value from `scripts/outages/.env`.
 2. Build the web app (map data must equal the live files), then `npx wrangler deploy`.

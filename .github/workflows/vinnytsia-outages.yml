@@ -1,0 +1,32 @@
+# Reads Вінниця's outage lists and sends them to the app (docs/vinnytsia-outages-plan.md).
+# GitHub runs a schedule only from the default branch, and may start it late.
+# A push to the branch below only checks that the lists can be read; it sends nothing.
+name: Vinnytsia outages
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [claude/vinnytsia-outages]
+    paths: [".github/workflows/vinnytsia-outages.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: vinnytsia-outages
+jobs:
+  outages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --omit=dev
+      - if: github.event_name == 'push'
+        run: npm run -s outages -- --check
+      - if: github.event_name != 'push'
+        run: npm run -s outages
+        env:
+          OUTAGES_KEY: ${{ secrets.OUTAGES_KEY }}
