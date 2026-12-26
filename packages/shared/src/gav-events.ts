@@ -78,29 +78,49 @@ function poltava(text: string, at: string): GavEvent[] {
   return [{ kind: kindOf(started[1]!), type: "start", since: stampFrom(clock, at), quantity: quantityOf(text) }];
 }
 
-/** A notice is short; a longer text explains or retells. */
+/** A notice is short; a longer text explains or retells. A start may carry the ways to find one's group. */
 const LVIV_MAX_CHARS = 900;
+const LVIV_MAX_START_CHARS = 1_500;
 const REGION = /у Львові (?:та|і|й) (?:в )?області|на Львівщині|у Львівській області/i;
 /** A part of the region only: the city must not be warned by it. */
 const PART = /район|північн|південн|східн|західн|окрем(?:их|і|ій) /i;
 const EMERGENCY = "(?:аварійн\\S*\\s+(?:відключен|вимкнен)|ГАВ)";
 const LVIV_ON = new RegExp(`(?:введен\\S*|запроваджен\\S*|застосован\\S*|діють)\\s[^.!]{0,80}?(?:${EMERGENCY}|графік\\S* аварійн)`, "i");
-/** «будуть скасовані» is a promise, not an end. */
+/** «будуть скасовані» is a promise, not an end. «Замість аварійних діють погодинні» is an end. */
 const LVIV_OFF = new RegExp(
-  `(?<!будуть )(?:скасован|відмінен)[^.!]{0,80}?(?:аварійн|ГАВ)|${EMERGENCY}[^.!]{0,60}?(?<!будуть )(?<!не )(?:скасован|відмінен)`, "i");
+  `(?<!будуть )(?:скасован|відмінен)[^.!]{0,80}?(?:аварійн|ГАВ)|${EMERGENCY}[^.!]{0,60}?(?<!будуть )(?<!не )(?:скасован|відмінен)`
+  + "|замість (?:графік\\S* )?аварійн", "i");
 const LVIV_MORE = /оновлена інформація[^.]{0,120}(?:ГАВ|аварійн)|введен\S* додатков[^.]{0,80}(?:ГАВ|аварійн)/i;
+/** An edited post: what stands after «UPD.» is newer than the old text left below it. */
+const UPDATE = new RegExp(`^${LEAD}UPD[.:]?\\s*([^.!]*[.!]?)`, "iu");
 
-function lviv(text: string, at: string): GavEvent[] {
-  if (text.length > LVIV_MAX_CHARS || PART.test(text)) return [];
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+/);
+
+function lvivNotice(text: string, at: string): GavEvent[] {
+  if (text.length > LVIV_MAX_START_CHARS || PART.test(text)) return [];
   const kind = kindOf(text);
-  if (LVIV_OFF.test(text)) {
+  const short = text.length <= LVIV_MAX_CHARS;
+  if (short && LVIV_OFF.test(text)) {
     // A part of the groups is not the end, and these posts do not say how many are left.
     return [{ kind, type: /черг/i.test(text) ? "keep" : "cancel", quantity: null } as GavEvent];
   }
-  if (LVIV_MORE.test(text)) return [{ kind, type: "keep" }];
-  if (!/за розпорядженням/i.test(text) || !LVIV_ON.test(text) || !REGION.test(text)) return [];
+  if (short && LVIV_MORE.test(text)) return [{ kind, type: "keep" }];
+  // The order, what was done and where, all in one sentence: an explainer spreads them out.
+  const starts = sentences(text)
+    .some((one) => /за розпорядженням/i.test(one) && LVIV_ON.test(one) && REGION.test(one));
+  if (!starts) return [];
   const clock = /сьогодні з (\d{1,2}):(\d{2})/i.exec(text);
   return [{ kind, type: "start", since: stampFrom(clock, at), quantity: null }];
+}
+
+function lviv(text: string, at: string): GavEvent[] {
+  const update = UPDATE.exec(text);
+  if (!update) return lvivNotice(text, at);
+  const news = lvivNotice(update[1]!, at);
+  if (news.some((event) => event.type === "cancel")) return news;
+  const old = lvivNotice(text.slice(update[0].length).trim(), at);
+  // Anything else it says of the cuts is not understood: better no warning than a false one.
+  return news.length || !/аварійн|ГАВ/i.test(update[1]!) ? old : [];
 }
 
 export function gavEvents(city: GavCity, text: string, at: string): GavEvent[] {
