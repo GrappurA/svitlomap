@@ -60,7 +60,7 @@ describe("the ГАВ warning", () => {
     expect((await t.get("lviv", morning)).body.alerts)
       .toMatchObject([{ kind: "gav", since: "2026-11-20 07:44", postId: 3023 }]);
     await t.watch("vinnytsia", morning, lvivPage);
-    expect(t.fetched).toHaveLength(1);
+    expect(t.fetched.filter((url) => url.includes("t.me"))).toHaveLength(1);
     expect((await t.get("vinnytsia", morning)).status).toBe(404);
     expect((await t.get("poltava", morning)).body).toEqual({ fetchedAt: null, alerts: [] });
   });

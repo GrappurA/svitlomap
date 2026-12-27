@@ -27,6 +27,31 @@ Why: the app shows only ГПВ; `docs/hidden-outages-found.md` (main folder, unt
 
 No subagents: the pieces share files and are small.
 
+## Update 2026-12-27: A and B are LIVE, C is built
+**Live: `bec1d61b-dd4b-46d7-964b-69b86522946a`** (10:05, commit `57a8911`, migrations `0009` and `0010` applied, map files unchanged). Checked live: `/api/gav`
+for Львів and Полтава and `/api/outages` for Хмельницький and Вінниця are fresh. **Rollback**, in `apps/worker`: `npx wrangler rollback cca077d7-b376-46b1-87a6-988c6d8c6da6`.
+Not checked: a real phone, CPU on Cloudflare, a real ГАВ since the deploy.
+
+**Хмельницький shows only part of the listed houses.** Planned list of 27.12 09:00 (works of 28.12), against `data/seed`: in the city 670 of 2,474 (27%) have a map
+position and are shown; 1,657 are known but have no position, 112 are on streets not matched, 35 are unknown. Live: 773 points with the villages.
+Of all its 30,843 houses 13,592 have a position. A house without one gets no note in the search result either.
+
+## C. Львів outages by house (APPROVED 2026-12-27, BUILT and tested here, NOT deployed, not committed)
+Why: on 27.12 from 07:30 LOE listed 58 houses on 10 streets; the app showed none, and LOE published no hourly schedule for that day.
+- `apps/worker/src/loe/`: reads `power-api.loe.lviv.ua/api/pw_accidents` for Львів (693) and Оброшине (781) in the `*/10` run, every page of 30 rows, at most 15
+  pages each; stored in `city_outages`. Any failure keeps the old copy, which the app drops after an hour. `city-watch.ts`: one failed read no longer stops the next.
+- Kinds, from the script of LOE's page: `typeOff` 0 planned, 1 emergency, 2 switching («Оперативні перемикання», a new kind), 30 possible emergency (left out);
+  `switchSubReason` 1 ГАВ and 3 СГАВ are shown, 2 is the hourly schedule (left out).
+- LOE repeats rows and changes their ids at each refresh, so rows are joined by kind and times.
+- Names must be equal, initials too: our names come from LOE's list. All but one of our Львів streets with placed houses are found on its site.
+- Checked: 1,227 tests, types, dry run, the real list read by a local Worker; the 11 saved answers replayed (49 of the 58 houses shown, 9 have no map position);
+  the search note and red dots at 375 px. 23,496 of our 27,816 Львів houses have a position.
+- Not checked: a real phone, kinds other than emergency on real rows, a list longer than one page on real rows, CPU on Cloudflare.
+- LOE's list was empty again from about 10:06, before the promised 10:30: taken as «power is back».
+
+**Deploy of C:** `npm test`, `npm run typecheck`, `npm run build -w @svitlomap/web`, map files equal to live, `npx wrangler deploy` in `apps/worker`. No migration.
+Then `/api/outages?city=lviv` is fresh after the next `*/10` run. Rollback: `npx wrangler rollback bec1d61b-dd4b-46d7-964b-69b86522946a`.
+
 ## Status, 2026-12-26: built and tested here, NOT deployed
 1,202 tests, types, web build (all 5 cities' map files equal the live ones), `wrangler deploy --dry-run`. In a local Worker: the three city runs
 read the real pages; with test rows, the Полтава banner and a Хмельницький notice were seen in the app at 375 px.
@@ -99,7 +124,7 @@ Every post of the channel's searches `?q=ГАВ` and `?q=аварійних ві
 2772 and 2881 are edited: only their cancelled form is left, so the replay shows no period. Live, the warning starts from the first form and the
 edit ends it. No warning from 2831 (northern districts), 2832 (Шептицький район) or the breakdowns 2914, 3002, 3003.
 
-## Deploy (needs the user's yes), from this worktree
+## Deploy of A and B (DONE 2026-12-27, kept for the record; versions below are old)
 The live Worker is `7ca1bb69-da51-4656-957b-877fc7bcfe69` (2026-12-26 21:09, commit `22ddf35`). This branch holds it, and everything live before it
 («Мої місця» by city, empty schedule, unpublished days), plus the Вінниця fetcher's side (`98f1ea4`..`7d93392`). With it the Worker stops asking VOE
 (refused anyway) and Вінниця's list is filled only by the fetcher, which stays off until `OUTAGES_KEY` is set (not part of this deploy).

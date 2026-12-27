@@ -11,6 +11,7 @@ const sourceOf = (notice: OutageNotice) => OUTAGE_SOURCES[notice.city ?? "vinnyt
 
 const TITLES = {
   emergency: "Аварійне відключення", planned: "Планові роботи",
+  switching: "Оперативні перемикання",
 } as const;
 
 /** House positions are the same on both sides, so this only allows for rounding. */

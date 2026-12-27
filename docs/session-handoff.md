@@ -1,10 +1,10 @@
 # Session handoff
 
-## ГАВ warning and Хмельницький outages by house, 2026-12-26 (BUILT, committed, NOT deployed)
-[gav-warning-plan.md](gav-warning-plan.md), branch `claude/gav-warning-da8dce` (worktree `.claude/worktrees/gav-warning-da8dce`), on top of
-`claude/vinnytsia-outages`, so it also holds the Вінниця fetcher's side. Banner in Львів and Полтава from the companies' Telegram; Хмельницький
-(still hidden) gets notices by house. **Live now: `7ca1bb69-da51-4656-957b-877fc7bcfe69`** (the Вінниця app side).
-**Next:** the user's yes to deploy; steps, rollback and what was not checked are in the plan.
+## Outages outside the schedule, 2026-12-27
+**A and B are LIVE as `bec1d61b-dd4b-46d7-964b-69b86522946a`** (2026-12-27 10:05): ГАВ banner in Львів and Полтава, Хмельницький outages by house. Branch
+`claude/gav-warning-da8dce` (worktree `.claude/worktrees/gav-warning-da8dce`), which holds everything live before it. **Any later deploy must include this branch.**
+**C, Львів outages by house: BUILT there, not committed, not deployed.** Plan, limits, deploy and rollback: `docs/gav-warning-plan.md` in that worktree.
+**Next:** the user's yes to commit and deploy C. Then delete the throwaway Worker `outage-source-check` (after 27.12).
 
 ## «Мої місця» by city, 2026-12-25 (LIVE, committed as `9a35420`, not pushed)
 [places-by-city-plan.md](places-by-city-plan.md): saved addresses under city headings, the open city first.

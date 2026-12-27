@@ -1,7 +1,7 @@
 // Outages the power company lists by address: emergencies, emergency limits and planned works.
 // They are apart from the schedule by підчерга (docs/vinnytsia-outages-plan.md).
 
-export type NoticeKind = "emergency" | "limits" | "planned";
+export type NoticeKind = "emergency" | "limits" | "planned" | "switching";
 
 export interface OutageNotice {
   id: string;
@@ -20,12 +20,13 @@ export interface OutagesAnswer {
 }
 
 /** Cities whose company publishes such lists. */
-export const OUTAGE_CITIES: readonly string[] = ["vinnytsia", "khmelnytskyi"];
+export const OUTAGE_CITIES: readonly string[] = ["vinnytsia", "khmelnytskyi", "lviv"];
 
 /** Whose lists they are, and that company's name for its limits of the network. */
 export const OUTAGE_SOURCES: Readonly<Record<string, { company: string; limits: string }>> = {
   vinnytsia: { company: "Вінницяобленерго", limits: "Аварійні обмеження" },
   khmelnytskyi: { company: "Хмельницькобленерго", limits: "Мережеві обмеження" },
+  lviv: { company: "Львівобленерго", limits: "Графік аварійних відключень" },
 };
 
 const HOUR = 3_600_000;

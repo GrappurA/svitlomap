@@ -168,7 +168,7 @@ describe("the outage lists sent in", () => {
     await t.run(NOW);
     expect((await t.get(later(214))).body.notices.map((n) => n.id)).toEqual(["1", "2"]);
     expect((await t.get(later(216))).body.notices.map((n) => n.id)).toEqual(["2"]);
-    expect((await t.get(NOW, "lviv")).status).toBe(404);
+    expect((await t.get(NOW, "poltava")).status).toBe(404);
   });
 
   it("only with the key, and never a damaged list", async () => {
