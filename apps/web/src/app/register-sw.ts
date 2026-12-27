@@ -3,16 +3,19 @@
 import { registerSW } from "virtual:pwa-register";
 import { appUpdate } from "../state/app-update.ts";
 import { followDownloads } from "./follow-downloads.ts";
+import { updateScreen } from "./update-screen.ts";
 
 let reloading = false;
 function reloadOnce(): void {
   if (reloading) return;
   reloading = true;
+  updateScreen.reach("takenOver");
   location.reload();
 }
 
 /** Lets the waiting version take over, then reloads into it. */
 async function switchToNewVersion(): Promise<void> {
+  updateScreen.start();
   const { serviceWorker } = navigator;
   // The plugin's own reload is skipped when the page was opened without a service worker.
   serviceWorker.addEventListener("controllerchange", reloadOnce, { once: true });
@@ -24,6 +27,10 @@ async function switchToNewVersion(): Promise<void> {
 const switchOver = () => void switchToNewVersion().catch(() => {});
 
 export function registerServiceWorker(): void {
+  // Back to «ready» after a tap: the new version did not take over in time.
+  appUpdate.subscribe(() => {
+    if (appUpdate.getState() === "ready") updateScreen.cancel();
+  });
   registerSW({
     immediate: true,
     onNeedRefresh: () => appUpdate.ready(switchOver),

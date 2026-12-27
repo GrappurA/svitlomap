@@ -9,6 +9,7 @@ import { createMap } from "./map-setup.ts";
 import { addOutageLayer } from "./outage-layer.ts";
 import { addPlaceLayer } from "./place-layer.ts";
 import { addZoneLayers } from "./zone-layer.ts";
+import { reportZonesDrawn } from "./zones-drawn.ts";
 
 /** The map once its layers exist; null before that. */
 export function useMaplibre(initialStatuses: SubqueueStatuses) {
@@ -35,6 +36,7 @@ export function useMaplibre(initialStatuses: SubqueueStatuses) {
         addPlaceLayer(created);
         addOutageLayer(created); // under the places
         addLoneLayer(created); // under the places, over the outages
+        reportZonesDrawn(created);
         setMap(created);
       });
     });
