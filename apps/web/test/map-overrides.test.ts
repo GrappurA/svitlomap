@@ -26,7 +26,7 @@ const allGreen = Object.fromEntries(SUBQUEUES.map((s) => [s, "green"])) as Subqu
 function report(device: number, value: "on" | "off", part: Partial<PowerReport> = {}): PowerReport {
   return { subqueue: "1.1", buildingId: 1, ...HERE, value, device, at: ago(5), ...part };
 }
-const feed = (power: PowerReport[]): ReportFeed => ({ power, sockets: [], places: [] });
+const feed = (power: PowerReport[]): ReportFeed => ({ power, sockets: [], crowds: [], places: [] });
 const building = (id: number, q: Subqueue[], metres = 0): BuildingSample => ({ id, q, ...north(metres) });
 
 function overrides(buildings: BuildingSample[], power: PowerReport[], now = NOW) {

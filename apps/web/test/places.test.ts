@@ -57,7 +57,7 @@ const place = (id: string, lat: number, extra: Partial<MapPlace> = {}): MapPlace
   subqueues: ["1.1"], generator: false, ...extra,
 });
 
-const EMPTY: ReportFeed = { power: [], sockets: [], places: [] };
+const EMPTY: ReportFeed = { power: [], sockets: [], crowds: [], places: [] };
 
 describe("rankNearest", () => {
   const now = new Date("2026-12-14T12:00:00+02:00");

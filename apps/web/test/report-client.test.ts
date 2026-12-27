@@ -24,7 +24,7 @@ const userPlace = {
 
 describe("parseFeed", () => {
   it("reads a good feed as it is", () => {
-    const feed = { power: [power], sockets: [socket], places: [userPlace] };
+    const feed = { power: [power], sockets: [socket], crowds: [socket], places: [userPlace] };
     expect(parseFeed(JSON.parse(JSON.stringify(feed)))).toEqual(feed);
   });
 
@@ -45,8 +45,8 @@ describe("parseFeed", () => {
   });
 
   it("gives equal keys for equal data only", () => {
-    const a = parseFeed({ power: [power], sockets: [], places: [] })!;
-    const b = parseFeed({ power: [power], sockets: [], places: [] })!;
+    const a = parseFeed({ power: [power], sockets: [], crowds: [], places: [] })!;
+    const b = parseFeed({ power: [power], sockets: [], crowds: [], places: [] })!;
     expect(feedKey(a)).toBe(feedKey(b));
     expect(feedKey(a)).not.toBe(feedKey(EMPTY_FEED));
   });
@@ -143,14 +143,14 @@ describe("report texts", () => {
   });
 
   it("explains a place's colour, sockets first", () => {
-    const base: ReportedPlace = { status: "red", until: null, socket: null, verdicts: [] };
+    const base: ReportedPlace = { status: "red", until: null, socket: null, verdicts: [], full: null };
     const off: ReportedPlace = { ...base, socket: { value: "off", at: minutesAgo(10) } };
     expect(placeStatusLabel(off)).toBe("розетки не працюють");
     expect(placeReason(off, NOW)).toBe("За повідомленням відвідувача, 10 хв тому");
     const confirmed = { kind: "confirmed", value: "off", newestAt: minutesAgo(2), until: 0 } as const;
     const reported: ReportedPlace = { ...base, verdicts: [confirmed] };
     expect(placeStatusLabel(reported)).toBe("світла немає");
-    const scheduled: ReportedPlace = { status: "green", until: "18:00", socket: null, verdicts: [] };
+    const scheduled: ReportedPlace = { status: "green", until: "18:00", socket: null, verdicts: [], full: null };
     expect(placeStatusLabel(scheduled)).toBe("світло є до 18:00");
     expect(placeReason(scheduled, NOW)).toBeNull();
   });

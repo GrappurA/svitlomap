@@ -24,7 +24,7 @@ export interface ReportOverrides {
 }
 
 export function createReportOverrides(map: MapLibre): ReportOverrides {
-  let feed: ReportFeed = { power: [], sockets: [], places: [] };
+  let feed: ReportFeed = { power: [], sockets: [], crowds: [], places: [] };
   let groups: ScheduleGroups | null = null;
   let givenNow = new Date(0);
   let shown = new Map<number, number>();

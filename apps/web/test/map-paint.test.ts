@@ -9,7 +9,7 @@ import {
 import { placeFeatures, routeUrl, statusKey } from "../src/features/map/place-info.ts";
 import { BAND, hexToRgb, stripePixels } from "../src/features/map/stripe-image.ts";
 
-const NO_REPORTS = { power: [], sockets: [], places: [] };
+const NO_REPORTS = { power: [], sockets: [], crowds: [], places: [] };
 const at = (time: string) => new Date(`2026-12-13T${time}:00+02:00`);
 
 function allGreen(): SubqueueStatuses {
@@ -125,7 +125,7 @@ describe("places", () => {
     const groups = Object.fromEntries(SUBQUEUES.map((s) => [s, []])) as unknown as ScheduleGroups;
     const now = at("12:00");
     const socket = (value: "on" | "off") => ({
-      power: [], places: [],
+      power: [], crowds: [], places: [],
       sockets: [{ placeId: "a", value, at: new Date(now.getTime() - 60_000).toISOString() }],
     });
     expect(placeFeatures([place], groups, socket("off"), now).features[0]!.properties.s).toBe("red");

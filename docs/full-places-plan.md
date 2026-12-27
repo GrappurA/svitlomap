@@ -1,4 +1,4 @@
-# Full places plan: «немає місць» (LIVE since 2026-12-27, version `f30febe4`)
+# Full places plan: «немає місць» (LIVE since 2026-12-27, first as version `f30febe4`)
 
 People should not walk to a charging place that has power but no free seat. Visitors report it
 with one small button; everyone else sees a few quiet words.
@@ -77,3 +77,26 @@ the map data notes in [session-handoff.md](session-handoff.md).
 ## Not in this plan
 Three crowd levels, asking people after «Маршрут», push alerts about free seats, hiding full
 places, any outside crowd data.
+
+## Result, 2026-12-27 (steps 1-4)
+Built on `claude/full-places-e0e93e`, from `fde1a56`. Deployed the same day on the user's yes, then merged into `ux-fixes`.
+`npm test` 1,240 passed (17 new), `npm run typecheck` passes. No migration.
+
+**Checked** in the app at 375 px against a local Worker and database, with two "devices" (two browser
+origins with their own storage, phone position faked beside the place):
+- The button is under the socket buttons; after a tap the status line gains «немає місць, щойно».
+- The second device saw the words in the popup and in «Де зарядитись», where the full place, 10 m away,
+  was 30th of 30. Its button read «вже є місце»; one tap cleared the mark for both.
+- A socket report does not hide the «немає місць» button.
+
+**Added beyond the plan:** with both a socket and a seats report sent from one popup, «Дякуємо!» showed
+twice; the second line is now hidden (`app/crowd.css`).
+
+**Not checked:** a real phone and real location; the 45-minute expiry in the running app (tests only);
+offline; dark theme.
+
+**Before a deploy:** the map files built in this worktree matched the live `manifest.json` of all five
+cities on 2026-12-27 (`data/out` copied from the `gav-warning-da8dce` worktree). Compare again if
+anything has been deployed since.
+
+**Next:** the user's phone.

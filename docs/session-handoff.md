@@ -4,17 +4,18 @@
 **Live: Worker version `85e2efc2-d8bc-4904-9c19-94b6cc2d0c83`** = `311837e` on `claude/gav-warning-da8dce`: the spinner (`8502bf8`) plus all of `claude/full-places-e0e93e`.
 **Any later deploy must start from `claude/gav-warning-da8dce`.** Two sessions deployed on the same day: run `npx wrangler deployments list` right before every deploy.
 **Rollback**, in `apps/worker`: `npx wrangler rollback f30febe4-13ac-4112-83a4-8d12e35a771b` (keeps full places). App code only. Details: the end of [update-button-plan.md](update-button-plan.md).
-The spinner alone is merged into `ux-fixes`; full places is not (waits for the user's yes). Neither is pushed. Not checked: a real phone.
+Both the spinner and full places are merged into `ux-fixes`. Pushed to GitHub: `ux-fixes` and `claude/full-places-e0e93e`; the live `claude/gav-warning-da8dce` has newer local commits that are not pushed. Not checked: a real phone.
 
 ## Full places, 2026-12-27 (LIVE, read second)
 [full-places-plan.md](full-places-plan.md): one small «немає місць» button on charging places, built on the socket reports. One report is enough, lasts 45 minutes, lowers the place in «Де зарядитись».
-Google Maps crowd data was ruled out (no API field, terms). 
+Google Maps crowd data was ruled out (no API field, terms).
 **Was live: Worker version `f30febe4-13ac-4112-83a4-8d12e35a771b`** = `a7c93e6` on `claude/full-places-e0e93e` (worktree `.claude/worktrees/full-places-e0e93e`), which holds everything live before it.
 **Any later deploy must include this branch.** No migration; all 5 cities' map files equal the live ones. 1,240 tests and the type check pass.
 **Rollback**, in `apps/worker`: `npx wrangler rollback 921f810b-cedf-479a-8a12-9b38d4d8b336`.
 Checked live: the `crowds` list in `/api/reports`, the new report type is accepted by the parser, the button in a Lviv popup at 375 px. No test report was sent to the live site.
 Not checked: a real phone, a real report on the live site.
-**Next:** the user tries it on a phone; then, on the user's yes, merge into `ux-fixes` (this folder's uncommitted `full-places-plan.md`, handoff and `CLAUDE.md` edits overlap with the branch's) and push. Not pushed yet.
+Merged into `ux-fixes` and pushed on 2026-12-27. A new worktree needs `npm ci`, or it silently uses the main folder's `packages/shared`.
+**Next:** the user tries it on a phone.
 
 ## Lviv outages by house, Хмельницький public, backup, 2026-12-27 (older than the section above)
 **Was live: Worker version `921f810b-cedf-479a-8a12-9b38d4d8b336`** (about 11:05) = `fde1a56` on `claude/gav-warning-da8dce`. Two deploys on the user's word:
