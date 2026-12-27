@@ -1,5 +1,13 @@
 # Session handoff
 
+## Spare laptop as the fetcher, 2026-12-28 (plan only, not approved)
+[spare-laptop-plan.md](spare-laptop-plan.md): the Вінниця fetcher as one file on the laptop's current Windows, no Debian. Nothing built. **Next:** the user's yes, and the laptop's Windows version and bitness.
+
+## Hidden outages logs reviewed, 2026-12-27 21:45, final (docs only, not committed)
+Result: the top of [hidden-outages-found.md](hidden-outages-found.md). Львів and Хмельницький are covered by today's live version. **Gap: Полтава (hidden city)** has real
+outages by house that the app does not show; its site answers this PC but never the Worker. Proposed, not approved: add it to the Вінниця fetcher.
+**Next:** the user's yes to delete the Worker `outage-source-check`.
+
 ## Full-screen update screen, 2026-12-27 (LIVE, newest, read first)
 **Live: Worker version `735f4d63-7c2d-4b9e-98bc-969186518cfc`** = `f776c01` (the screen, `712e53a`, first live as `340aea6a-138b-4f43-b8df-f6a0addd8d89`, plus the small second update) on `claude/gav-warning-da8dce`, merged into `ux-fixes`: [update-screen-plan.md](update-screen-plan.md). No server, database or map data change.
 **Any later deploy must start from `claude/gav-warning-da8dce`**, after `npx wrangler deployments list` shows this version. **Rollback**, in `apps/worker`: `npx wrangler rollback 340aea6a-138b-4f43-b8df-f6a0addd8d89` (keeps the screen) or `7c222a4b-153f-47ed-80f0-2438285d6a7f` (before it).
