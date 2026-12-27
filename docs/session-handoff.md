@@ -1,20 +1,57 @@
 # Session handoff
 
-## Вінниця rounds 1-5, 2026-12-25 (LIVE; committed on `ux-fixes`, not pushed)
-**Now live: Worker version `b7143696-204a-406a-b2a3-52d86fca6461`** = the code of `claude/unpublished-hours` (`6d22bf1`) with the new Вінниця data. **Coloured 45.9% -> 72.1%.**
+## Outages outside the schedule, 2026-12-27 (newest, read first)
+**A and B are LIVE as `bec1d61b-dd4b-46d7-964b-69b86522946a`** (2026-12-27 10:05): ГАВ banner in Львів and Полтава, Хмельницький outages by house. Branch
+`claude/gav-warning-da8dce` (worktree `.claude/worktrees/gav-warning-da8dce`), which holds everything live before it. **Any later deploy must include this branch.**
+**C, Львів outages by house: BUILT there, not committed, not deployed.** Plan, limits, deploy and rollback: `docs/gav-warning-plan.md` in that worktree.
+**Next:** the user's yes to commit and deploy C. Then delete the throwaway Worker `outage-source-check` (after 27.12).
+A session is looking for a cheaper phone for the Вінниця fetcher; its result goes to `docs/phone-search.md`.
+
+## Hidden outages check, 2026-12-26 (research and a rule only; nothing built, committed or deployed)
+New rule in `CLAUDE.md`: every new city's plan must hold the check in [hidden-outages-check.md](hidden-outages-check.md). The five cities besides Вінниця were checked from this PC:
+the app shows only the hourly schedule in all of them. Feeds by address: Хмельницький and Полтава work, Львів's is empty now, Івано-Франківськ's list is banned by `robots.txt`,
+Чернівці not proven. **Real ones found in Львів, Полтава, Хмельницький: [hidden-outages-found.md](hidden-outages-found.md).**
+**Running now:** a throwaway deployed Worker `outage-source-check` (every 30 min, stops after 50 runs; delete it after 27.12, command in that file) and `scripts/outage_watch/watch.py`
+on this PC (24 h, `data/hidden-outages/log.jsonl`). The live app is untouched. The deployed Worker reads Львів, Хмельницький and all three Telegram channels; Полтава's site times out.
+**Next:** read both logs on 27.12, delete the Worker, then a plan for the user's approval.
+
+## Вінниця outages by address, 2026-12-26 (LIVE; the PC feeds it until the phone arrives)
+**Now live: Worker version `cca077d7-b376-46b1-87a6-988c6d8c6da6`** = `7d93392` on `claude/vinnytsia-outages` (worktree `.claude/worktrees/vinnytsia-outages`; GitHub has it up to `46ca92c`),
+same map data. Migration `0009` is loaded: do not load it again. **Any later deploy must include this branch.** Secret `OUTAGES_KEY` is set.
+VOE refuses the live Worker and GitHub's runners (HTTP 403) but answers this PC, so `npm run outages` there reads the lists and sends them to `POST /api/outages`.
+One round was sent by hand at 22:26: 4 planned works, 112 houses. The app hides them an hour after the last round. **Next:** the user gets an Android phone in about a week
+(Termux; not tried yet); until then the PC runs the hidden Windows task «Vinnytsia outages» (starts at sign-in, runs `scripts/outages/pc-task.cmd` in the worktree, log `scripts/outages/fetch.log`), so **do not delete that worktree**. No proxies or disguise. Uncommitted there: the plan doc, `pc-task.cmd`, `.gitignore`.
+Plan, coverage and limits: `docs/vinnytsia-outages-plan.md` there. Rollback: `npx wrangler rollback efa5be31-0201-42cd-aa28-e486027aaa52` in `apps/worker`.
+
+## Вінниця rounds 1-8, 2026-12-26 (LIVE; not committed, not pushed)
+**Was live: Worker version `efa5be31-0201-42cd-aa28-e486027aaa52`** = the code of `claude/unpublished-hours` (`6d22bf1`, unchanged) with new Вінниця data. **Coloured 72.1% -> 74.8%,** 81 buildings corrected (79 of them 6.1 -> 1.1).
+Database: `vinnytsia_update.sql` loaded, 2,012 rows written; all 613 streets and 16,766 house rows equal the new seed; other cities' counts unchanged.
+Checked live: every city's data files, 43 addresses, the map at phone width. Not checked: a real phone.
+**Rollback, in `apps/worker`:** `npx wrangler rollback b7143696-204a-406a-b2a3-52d86fca6461`, then
+`npx wrangler d1 execute svitlomap --remote --file=../../data/vinnytsia-rounds-1-8/seed/vinnytsia_update_rollback.sql`.
+Files: `data/vinnytsia-rounds-1-8/` (this build), `data/vinnytsia-rounds-1-5/` (the one before); `data/out/`, `data/seed/`, `data/vinnytsia/` hold the live one.
+**Before any later deploy, copy this folder's `data/out/vinnytsia/` into the folder you deploy from** (the worktrees hold an old Вінниця), and use code that includes `claude/unpublished-hours`.
+**Next:** `docs/grey-houses/vinnytsia-round9/day-41-42.csv` (2,307) on the first day with cuts in 4.1 and 4.2, with `voe_results.csv` renamed to `voe_results_round8.csv` first. 80% needs about 1,080 more buildings.
+Commit and push only on the user's yes.
+
+## Вінниця rounds 1-5, 2026-12-25 (replaced by rounds 1-8, see above; committed on `ux-fixes`, not pushed)
+**Was live: Worker version `b7143696-204a-406a-b2a3-52d86fca6461`** = the code of `claude/unpublished-hours` (`6d22bf1`) with the new Вінниця data. **Coloured 45.9% -> 72.1%.**
 **Before any later deploy, copy this folder's `data/out/vinnytsia/` into the folder you deploy from:** the worktrees `places-by-city` and `suspicious-cerf-d3f08c` still hold the
 OLD Вінниця in `data/out/`, and a deploy from them would take the new map back while the database keeps the new rows. The code must include `claude/unpublished-hours`.
 Database: `vinnytsia_update.sql` loaded, 16,734 rows written; all 599 streets and 16,216 house rows compared equal to the seed; other cities' counts unchanged.
 Checked live: all data files, 40 random addresses, the map at 375 px. Not checked: a real phone.
 **Rollback, in `apps/worker`:** `npx wrangler rollback ab93c438-c635-452d-9a18-de6ffbcbab4f`, then
 `npx wrangler d1 execute svitlomap --remote --file=../../data/vinnytsia-rounds-1-5/seed/vinnytsia_update_rollback.sql`.
-Files: `data/vinnytsia-rounds-1-5/` (this build), `data/vinnytsia-before-2026-12-25/` (the one before); `data/out/`, `data/seed/`, `data/vinnytsia/` hold the live one.
-**Next:** on a day with cuts in 4.1, 4.2 or 6.1 (also 1.1, 1.2): make `grey-later.csv` again for that day, the user runs it. Details: [vinnytsia-more-answers-plan.md](vinnytsia-more-answers-plan.md).
+Files: `data/vinnytsia-rounds-1-5/` (this build), `data/vinnytsia-before-2026-12-25/` (the one before).
+**The way to 80%** (step 1 done, not built): `check_answers.py` now knows 27 street spellings (`name_pairs.py`), so the next build gets 291 more buildings (about 73.5%).
+Round 6 (285 rows, 2026-12-25) gave no підчерга, most cuts were cancelled: 187 houses to ask again, 94 not at VOE.
+**Round 7 run 2026-12-25 16:33-21:55 (2,591 rows): only 23 new, all 1.1,** because the asked groups had no cuts that day; 2,568 left to ask. See «Result of round 7».
+Claude does not launch the lookup script (it passes a bot check). Details: «Rounds 1-8» and «Lists for round 9» in [vinnytsia-more-answers-plan.md](vinnytsia-more-answers-plan.md).
 
 ## Honest hours, 2026-12-25 (LIVE, commit `6d22bf1`, not pushed)
 [unpublished-hours-plan.md](unpublished-hours-plan.md), «Result». Branch `claude/unpublished-hours` in `.claude/worktrees/suspicious-cerf-d3f08c`, from the live
 `7332af8`. Stricter than approved: zeros count only over a WHOLE stored schedule (Вінниця 21.12 had half of one). Went live as `ab93c438-c635-452d-9a18-de6ffbcbab4f`; now inside `b7143696`, see above.
-**Any later deploy must include this branch.** **Next:** look after midnight 26.12: an unpublished day must read «Графіка на сьогодні ще немає». Rollback: `npx wrangler rollback 5e728e72-02ba-45c0-a4c0-9c52e9379a12` in `apps/worker`.
+**Any later deploy must include this branch.** **Proven live after midnight 26.12** (Вінниця, Івано-Франківськ: not published, no false «no outages»). **Next:** nothing to fix; still to see: the app text on a real phone and the first-hours push in the daytime. Rollback: `npx wrangler rollback 5e728e72-02ba-45c0-a4c0-9c52e9379a12` in `apps/worker`.
 
 ## Next steps, drafted 2026-12-25 13:35 (PROPOSED, nothing approved or built)
 Checked live (read only): Івано-Франківськ and the hidden Хмельницький say «no outages» for 25.12 from files stamped 23.12, so that is not a published schedule.

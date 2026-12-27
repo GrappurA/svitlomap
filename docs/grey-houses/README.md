@@ -17,6 +17,15 @@ Newer than the two Вінниця files above. See «Round 2» in [the plan](../
 ## Вінниця, round 6 (2026-12-25): `vinnytsia-round6/`
 281 houses on streets VOE writes in another way, and 4 to test 5.2. See «Result of step 1» in [the plan](../vinnytsia-more-answers-plan.md).
 
+## Вінниця, round 7 (2026-12-25): `vinnytsia-round7/`
+Three lists, take one by the groups with cuts that day; replaces `vinnytsia-round4/grey-later.csv`. See «Lists for round 7» in [the plan](../vinnytsia-more-answers-plan.md).
+
+## Вінниця, round 8 (2026-12-25): `vinnytsia-round8/`
+Replaces round 7 (asked, 23 answers). First `check-groups.csv`, 12 known houses, then one long list. **For 26.12: `day-26-dec.csv`** (1,819).
+
+## Вінниця, round 9 (2026-12-26): `vinnytsia-round9/`
+Replaces round 8 (asked in full). `day-41-42.csv` (2,307) for a day with cuts in 4.1 and 4.2; `day-other.csv` (207). See «Lists for round 9» in [the plan](../vinnytsia-more-answers-plan.md).
+
 ## Everything LOE can be asked (2026-12-22): `loe-all.csv`
 Made by `scripts/grey_houses/all_loe.py`; the script stops if the file exists, so answers are safe. It holds the two lists below
 and also addresses only the city register knows, and 35 houses in Сокільники.

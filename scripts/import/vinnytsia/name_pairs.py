@@ -43,5 +43,6 @@ NOT_PAIRS = {
     ("вулиця Юхима Сіцінського", "вулиця Ю. Сіцінського"),  # VOE also has «вулиця Юрія Сіцінського»
     ("провулок Дмитра Михайловського", "провулок Д.Михайловського"),  # VOE also has «провулок Михайловського»
     ("провулок Івана Федорова", "провулок Федорова"),  # VOE also has numbered lanes, OSM has none
-    ("провулок Мельника", "провулок П.Мельника"),  # VOE also has the 2-й (its PDF the 1-й too), OSM has one lane
+    ("провулок Мельника", "провулок П.Мельника"),  # VOE also has the 2-й (its PDF the 1-й too), OSM has one lane;
+    # the import ignores a lone initial, so this one would pass anyway: do not ask VOE with voe_street «провулок П.Мельника»
 }

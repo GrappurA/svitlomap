@@ -8,6 +8,7 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - UI, data access and pure logic stay in separate modules.
 - Keep details out of this file; link to docs instead.
 - Never change data outside this project folder (no edits, moves or deletes elsewhere). Reading is fine.
+- Planning a new city: always run the hidden outages check ([docs/hidden-outages-check.md](docs/hidden-outages-check.md)) without being asked, and put its filled-in table in the plan. It covers every outage type outside the hourly schedule (ГАВ, СГАВ, emergencies, repairs, network limits). An empty answer is not proof that there are none.
 
 ## Docs
 - [docs/architecture.md](docs/architecture.md): stack, layout, phases
@@ -37,7 +38,7 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/vinnytsia-address-data-spec.md](docs/vinnytsia-address-data-spec.md): address → підчерга files, input and output (draft)
 - [docs/vinnytsia-launch-plan.md](docs/vinnytsia-launch-plan.md): show Вінниця to users, addresses later (live)
 - [docs/vinnytsia-voe-answers-plan.md](docs/vinnytsia-voe-answers-plan.md): add 956 Вінниця addresses from the user's file (live)
-- [docs/vinnytsia-more-answers-plan.md](docs/vinnytsia-more-answers-plan.md): the rest of the Вінниця answers, after a names check (rounds 1-5 live, 72.1% coloured)
+- [docs/vinnytsia-more-answers-plan.md](docs/vinnytsia-more-answers-plan.md): the rest of the Вінниця answers, after a names check (rounds 1-8 live, 74.8% coloured)
 - [docs/city-switch-plan.md](docs/city-switch-plan.md): city switch loads its data, faster switch, «Де я» changes city (live)
 - [docs/history-rewrite-plan.md](docs/history-rewrite-plan.md): remove the owner's email from git history (draft)
 - [docs/readme-plan.md](docs/readme-plan.md): GitHub README with pictures (done)
@@ -63,4 +64,6 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/empty-schedule-plan.md](docs/empty-schedule-plan.md): own email and app text when LOE publishes no schedule (approved, being built)
 - [docs/unpublished-hours-plan.md](docs/unpublished-hours-plan.md): no false «no outages» when Світлобот has no schedule (approved, to be built)
 - [docs/places-by-city-plan.md](docs/places-by-city-plan.md): «Мої місця» grouped by city (live)
+- [docs/hidden-outages-check.md](docs/hidden-outages-check.md): outages outside the hourly schedule, checklist and result per city (2026-12-26)
+- [docs/hidden-outages-found.md](docs/hidden-outages-found.md): real hidden outages in Львів, Полтава, Хмельницький and where to read them
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

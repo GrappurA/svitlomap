@@ -43,7 +43,8 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(reason("вулиця Гонти", "1", "вулиця Гонти", "1", town="с.Вінниця"), "town")
 
     def test_a_listed_pair_passes_only_when_given(self):
-        asked, given = next(iter(PAIRS))
+        asked, given = "вулиця Дмитра Михайловського", "вулиця Михайловського"
+        self.assertIn((asked, given), PAIRS)
         self.assertEqual(reason(asked, "1", given, "1"), "street")
         self.assertIsNone(reason(asked, "1", given, "1", PAIRS))
         self.assertEqual(reason(asked, "1", given, "10", PAIRS), "house")

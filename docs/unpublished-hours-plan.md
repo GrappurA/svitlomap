@@ -19,6 +19,9 @@ Branch `claude/unpublished-hours`, worktree `.claude/worktrees/suspicious-cerf-d
 - **Checked:** 1,116 tests, types, web build, `wrangler deploy --dry-run`; map data equals the live files; the app at 375 px with and without
   yesterday's hours. **Not checked:** a real phone, a real push, CPU on Cloudflare.
 - `schedule-push.test.ts` «goes out in quiet hours…» fails now and then on the order of two pushes; it did so before these changes too.
+- **Proven live 2026-12-26, 00:23-00:35 Kyiv** (version `b7143696`, which holds this code): Вінниця and Івано-Франківськ had zeros in all 12 files; the API gave
+  `groups: null`, `notPublished: true`, nothing was stored for 26.12, `last_error` `empty`, `fail_count` 0. Хмельницький and Полтава had real outages, shown as in the files.
+  Not seen yet: the app's own text on a phone, and the first-hours push.
 
 ## What the history shows
 Світлобот's public files, all 12 підчерги, just before and after each midnight, 14-25.12, 4 cities, 48 city-days:

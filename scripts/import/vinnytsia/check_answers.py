@@ -3,7 +3,7 @@
     ./.venv/Scripts/python -I -X utf8 scripts/import/vinnytsia/check_answers.py
 
 Reads from data/vinnytsia/: voe-answers-live.csv (copy of the answers that are live) and copies of the
-lookup script's files: voe-results-1.csv, -2.csv, -3.csv, -4.csv, -5.csv, and voe-names.csv with VOE's names for
+lookup script's files: voe-results-1.csv, -2.csv, -3.csv and so on without a gap, and voe-names.csv with VOE's names for
 rounds 1 and 2 (the later ones hold their own). Names: names_check.py; which round counts: rounds.py. A live answer keeps
 its own підчерга, since two were completed by hand. Streets VOE writes in another way: name_pairs.py.
 Also writes voe-refused.csv (VOE answered for another address) and voe-held.csv (doubtful, to be asked again).
@@ -39,6 +39,15 @@ def check_own_names(rows):
     return check(rows, read_names([r for r in rows if r["street_label"] and r["house_label"]]), PAIRS)
 
 
+def own_rounds():
+    """Round 3 on, for as many files as there are: {name: (passed, refused)}."""
+    found, number = {}, 3
+    while (IN / f"voe-results-{number}.csv").exists():
+        found[f"round {number}"] = check_own_names(read(f"voe-results-{number}.csv"))
+        number += 1
+    return found
+
+
 def main():
     names = read_names(read("voe-names.csv"))
     live = [r for r in read("voe-answers-live.csv") if r["queue"].strip()]
@@ -46,9 +55,7 @@ def main():
     checked = {"live": check(live, names, PAIRS),
                "round 1": check(read("voe-results-1.csv"), names, PAIRS),
                "round 2": check(read("voe-results-2.csv"), names, PAIRS),
-               "round 3": check_own_names(read("voe-results-3.csv")),
-               "round 4": check_own_names(read("voe-results-4.csv")),
-               "round 5": check_own_names(read("voe-results-5.csv"))}
+               **own_rounds()}
     joined = join(*(passed for passed, _ in checked.values()))
     columns = list(live[0])
     write("voe-answers.csv", columns, [[r[c] for c in columns] for r in joined.kept.values()])

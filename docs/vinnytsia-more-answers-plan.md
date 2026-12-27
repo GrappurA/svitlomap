@@ -223,6 +223,100 @@ Built in a separate copy; the live Вінниця files in `data/out/`, `data/se
 - After that build about 1,346 more are needed for 80%, or 1,338 with the 8 of Корнелюка that round 5 confirmed: from these 281 and the 1,932 of step 2.
 - Checked: all streets of the list are found by the lookup script's own matching code, run offline on the VOE names seen so far; 341 Python tests pass. Not checked: VOE itself.
 
+### Result of round 6 (285 rows, run 2026-12-25 15:41-16:14; read only, nothing built)
+- Complete, none missing or repeated. **No підчерга at all:** 191 no cut shown (187 of the list, 4 checks of 5.2), 94 «house not found».
+- Why: by Svitlobot no group but 3.1, 3.2 and 6.2 still had cuts that day once 2.1 and 2.2 were cancelled at 15:49 (5.1 and 5.2 at 13:28). So the 187 are probably not in 3.1, 3.2 or 6.2; the rest is open.
+  5.2 is still not tested again. The 187 have to be asked again; the 94 numbers are not in VOE's list under these streets (Свідзінського 32, Орлика 13), so they stay grey.
+- **Way to 80%, from the live 72.1% (14,894):** with the 291 of step 1 15,185 (73.5%); 1,339 more needed; from which houses, see «Lists for round 7».
+- (Corrected the same day: 22 and 23.12 had cuts in all 12 groups in the morning, cancelled later. So one early run can cover every group.)
+
+### Lists for round 7, made 2026-12-25 (user: «Make the lists»)
+In `docs/grey-houses/vinnytsia-round7/`, by `scripts/grey_houses/vinnytsia_next.py`; they replace `vinnytsia-round4/grey-later.csv`. Take ONE, by the day's groups:
+| List | Rows | For a day with cuts still ahead in |
+|---|---|---|
+| `day-all.csv` | 2,591 | 1.1, 1.2, 4.1, 4.2 and 6.1 (best) |
+| `day-41-42.csv` | 2,512 | 4.1 and 4.2 |
+| `day-11-12-41-61.csv` | 1,856 | 1.1, 1.2, 4.1 and 6.1, not 4.2 |
+
+- They overlap: after a run make them again (first `schedule_history.py`, then `vinnytsia_next.py`), or the second run asks the same houses twice.
+- Order: held answers, then houses with no cut shown, then 529 «maybe outside the schedule» (silent on 22.12, when nearly every group had cuts); the last can be left out if time is short.
+- **The old «no group fits» rule was wrong:** it took a group's cuts as standing all day, but they are cancelled during the day. Now a group is ruled out only if it had cuts ahead at the minute of the question
+  (`voe_silence.py`). Tested on houses with a known підчерга: right for 2,925 of 2,927 on 24 and 25.12; half wrong on 21.12 and 81 of 2,933 on 22.12, so those days rule nothing out.
+  The 486 houses dropped before are therefore back, except the ones not silent any more.
+- **For 80%:** 1,339 more buildings are needed after the next build: 52% of the 2,591, or 65% if the 529 give nothing.
+- Checked: no row twice, all 187 of round 6 and the 8 of Корнелюка are in, none of the 94 not at VOE, none already coloured.
+
+### Result of round 7 (`day-all.csv`, 2,591 rows, run 2026-12-25 16:33-21:55; read only, nothing built)
+- Complete, none missing or repeated, no errors. **23 with a підчерга, all 1.1** and all for the exact address; 2,567 no cut shown; 1 emergency outage without a підчерга (Данила Галицького 58).
+- Why so few: by Svitlobot 1.1, 1.2, 4.1, 4.2 and 6.1 had no cuts on 25.12, and the last cuts of the day (3.2, 3.1, 6.2) were cancelled at 17:49, 18:07 and 19:14. So the silence says little.
+- The 23 came from VOE's hours for **26.12** (1.1: 16:00-18:00), first seen at 21:13:36. Svitlobot had no 26.12 hours at 22:25. All 23 were in the «maybe outside the schedule» part, so do not drop that part.
+- Still to ask: 2,568. The next build would use 6,638 answers (6,615 without this run).
+- **Fault in `vinnytsia_next.py`, FIXED the same day:** a held answer that was silent on a day without cuts in its group lost its «held» mark and its place at the top.
+  Now it stays held until its own group is ruled out (`held_groups` in `voe_silence.py`, with a test).
+
+### Lists for round 8, made 2026-12-25 (user: «Make the lists»)
+In `docs/grey-houses/vinnytsia-round8/`; they replace the round 7 lists. **Ask `check-groups.csv` first** (12 houses with a known підчерга, one per group, about 2 minutes):
+a group whose house shows its підчерга has cuts on VOE at that moment. Then ONE long list, started at once, since cuts are cancelled during the day:
+| List | Rows (held first) | Start it if the check shows |
+|---|---|---|
+| `day-all.csv` | 2,568 (305) | 1.1, 1.2, 4.1, 4.2 and 6.1 |
+| `day-41-42.csv` | 2,469 (206) | 4.1 and 4.2 |
+| `day-11-12-41-61.csv` | 1,814 (100) | 1.1, 1.2, 4.1 and 6.1, not 4.2 |
+
+- If the check shows anything less, do not start a long run; try another day or later in the evening, when VOE may already show the next day.
+- Files in `voeScript`: `voe_results.csv` -> `voe_results_round7.csv` and `grey.csv` -> `grey_round7.csv` before the check. To repeat a check, delete that check's small `voe_results.csv` first,
+  or the script skips the 12 as done. The long run may add to the check's `voe_results.csv`.
+- Weak spot: the 1.2, 4.1, 4.2 and 6.1 check houses gave their підчерга once each (21-24.12), the others were seen on 25.12. One silent house is a strong hint, not a proof.
+- Checked: no row twice, `day-all.csv` is exactly the 2,591 minus the 23, no check house is in it; 341 import tests and 5 of the list script pass. Not checked: VOE itself.
+
+### Result of `check-groups.csv` (12 houses, 2026-12-25 23:29-23:31)
+- VOE already shows cuts for 26.12 in 1.1 and 1.2 (16-18), 3.1 and 3.2 (18-20), 5.1 (20-22), 6.2 (15-16). Silent: the houses of 2.1, 2.2, 4.1, 4.2, 5.2. So no long list fits.
+- **The 6.1 house, 1-й Київський провулок 26, now shows 1.1** (6.1 in round 2, with cuts on 24.12; same exact address). The live map colours it 6.1, so it is probably wrong now.
+  The other 6 houses that showed a підчерга gave the same one as before.
+- **Doubt:** about 420 answers in the live build are 6.1, nearly all seen once, 378 of them last in round 2. How many moved is not known.
+- **List made 2026-12-25 (user: «Make the 6.1 list»):** `docs/grey-houses/vinnytsia-round8/recheck-6.1.csv`, 424 houses on 37 streets, by `scripts/grey_houses/vinnytsia_recheck.py`.
+  406 of the 407 live 6.1 rows (all but the house above) and 18 not live yet. One house per street comes first, so the first 37 answers already show which streets moved.
+  To be asked before the 26.12 cuts (16:00); it adds to the check's `voe_results.csv`. A house that shows 1.1 has moved; silence proves nothing, as 6.1 itself may have no cuts that day.
+- Then: a build with the corrected houses, a separate yes to go live. On streets where some houses moved, `rounds.py` today holds back only round 1 answers, not round 2: decide this at the build.
+
+### Night of 25-26.12: 6.1 has cuts after all, a list for 26.12 (user: «continue overnight»)
+- The user's run of `recheck-6.1.csv` started 23:35. **By 23:38 VOE showed 6.1 for 11 of the first 12 houses, one of them as 1.1,6.1** (Варшавська 27). So «no long list fits» above was wrong:
+  the one 6.1 check house had moved to 1.1. At 23:29-23:38 VOE showed 26.12 cuts in 1.1, 1.2, 3.1, 3.2, 5.1, 6.1 and 6.2.
+- **New list: `docs/grey-houses/vinnytsia-round8/day-26-dec.csv`, 1,819 houses** that can be in one of these groups (105 held first). It replaces `day-11-12-41-61.csv` for this day.
+  Left out: 755 that can only be in 4.2 or another group not seen. `check-groups.csv` was made again too: its 6.1 house is now Брацлавська 14.
+- The list goes to `voeScript/grey.csv` only after the recheck ends; it shares no house with it, and its answers may be added to the same `voe_results.csv`.
+- **Launching the script stays with the user:** it passes VOE's Cloudflare check with a saved cookie and a disguised client. Claude reads the results, makes lists and builds.
+- `check_answers.py` now reads as many numbered rounds as there are. A local build follows when the recheck is complete. Nothing goes live without a separate yes.
+
+**Recheck of 6.1, complete 2026-12-26 (424 of 424 with a підчерга, no errors):** 345 are 6.1, **78 are now 1.1**, 1 is 1.1,6.1. Moved: Київський 1-й (34) and 2-й (7), Георгія Нарбута (14),
+Нечуя-Левицького (13), Новопрорізна (9), Литовський (1). So the live map has about 79 buildings on 6.1 that must be 1.1.
+**The user then started the long list for 26.12** (runs since 00:27); 345 of 1,819 asked by 01:08, 101 of the held answers came back.
+**Trial build in the scratchpad with the answers up to 01:09:** 74.1% coloured (live: 72.1%), no outline or geometry changed. The final local build waits for the end of the run.
+
+**The long list ended 2026-12-26 03:07:** 1,819 asked, 1,165 answered: 170 with a підчерга (6.1 158, 5.1 8, 1.1,6.1 3, 1.1 1), 995 no cut shown.
+**654 came back «not found» between 02:30 and about 03:00 and are not real:** VOE's address search returned nothing even for streets it found the evening before; later rows worked again. The reason is not known.
+The script counts them as failed, so its next start asks exactly these 654; `voeScript/grey.csv` can stay.
+
+**The 654 were asked again 2026-12-26 09:32-10:57, all answered:** 74 with a підчерга (1.2 41, 6.1 21, 1.1 12), 580 no cut shown.
+
+### Rounds 1-8, built and LIVE 2026-12-26 (user: «Go live»; `data/vinnytsia-rounds-1-8/`: `inputs/`, `out/`, `seed/`, `files.sha256`)
+Rebuilt at 11:00 with the 654; it replaces the 74.4% build of the night.
+- **Coloured 72.1% -> 74.8%** (grey 5,760 -> 5,207 of 20,654). 6,876 answers used, 233 held.
+- Against the live map: 559 outlines gain a colour, 6 lose it (1.1, held because another house of the street lost that group), **81 are corrected** (79 of them 6.1 -> 1.1). No outline or geometry changed.
+- Update: about 2,190 writes (14 streets in; 87 houses out, 637 in); it and its rollback were both tried on an SQLite copy.
+- **Live as Worker version `efa5be31-0201-42cd-aa28-e486027aaa52`**, 2,012 rows written. Before the load the live rows equalled the old seed, after it the new one. 43 live addresses right.
+- Restore point before the load: bookmark `00001168-00000004-0000514d-ec50a4c906ac9cce1402d520091f03a5`; prefer the rollback SQL.
+- Checked: all 675 round 8 answers with a підчерга are in the build and equal VOE's raw replies; 341 Python tests.
+- Checked with the live code (`6d22bf1`, unpacked outside the project) and this data: 1,116 JS tests, type check, web build. On a local D1, old seed + update equals the new seed
+  (613 streets, 16,766 houses). At phone width: the map draws in colour with today's hours, the new street «проїзд Київський 1-й» is found, and house 5 answers 1.1, 16:00-18:00.
+- **Not checked:** a real phone.
+- **For 80%: about 1,080 more buildings.** Most silent houses can now only be in 4.1 or 4.2, so this needs a day with cuts there.
+
+### Lists for round 9 (`docs/grey-houses/vinnytsia-round9/`, made again 2026-12-26 after the 654, by `vinnytsia_next.py`)
+- `day-41-42.csv`, 2,307: for the first day with cuts in 4.1 and 4.2. Needs a fresh `voe_results.csv` (rename the old one to `voe_results_round8.csv`), or the script skips the silent ones as done.
+- `day-other.csv`, 207: can also be in 2.1, 2.2 or 5.2, and 23 held 1.1. 184 of them are in the first list too, so make the lists again after a run.
+- `check-groups.csv`: one known house per group, to ask first.
+
 ### Faults in the user's script `voe_fast.py`, and the fix (DONE 2026-12-24, user: «Fix the script»)
 Found 2026-12-24 by running its own functions offline. The підчерга itself is read correctly; the address choice is wrong.
 1. «1-й провулок Миколи Хвильового»: the type is not seen (name starts with «1-й»; «проїзд» and «тупик» are not in its type list at all), so it
