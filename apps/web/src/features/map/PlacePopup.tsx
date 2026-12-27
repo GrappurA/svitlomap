@@ -1,11 +1,10 @@
-// Body of the place popup: status, why it has its colour, hours, route and socket reports.
+// Body of the place popup: status, why it has its colour, hours, route, and two questions: sockets and free seats.
 import type { MapPlace, ReportFeed } from "@svitlomap/shared";
 import type { Groups, SendReport } from "../../app/contracts.ts";
-import { CrowdButton } from "../../app/CrowdButton.tsx";
 import { CATEGORY_NAMES, USER_PLACE_MARK } from "../../app/place-labels.ts";
 import { OldHoursTag } from "../../app/OldHoursTag.tsx";
 import { ReportButtons } from "../../app/ReportButtons.tsx";
-import { fullNote, placeReason, placeStatusLabel } from "../../app/report-text.ts";
+import { seatsNote, placeReason, placeStatusLabel } from "../../app/report-text.ts";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import { routeUrl, stateOf } from "./place-info.ts";
 
@@ -15,7 +14,7 @@ export function PlacePopup(props: {
   const { place, groups, hoursDate, feed, now, onReport } = props;
   const state = stateOf(place, groups, feed, now);
   const reason = placeReason(state, now);
-  const full = fullNote(state, now);
+  const seats = seatsNote(state, now);
   return (
     <div className="place-popup">
       <strong className="place-popup-name">{place.name}</strong>
@@ -27,7 +26,7 @@ export function PlacePopup(props: {
         <span className="dot" style={{ background: STATUS_COLORS[state.status] }} />
         <span>
           {placeStatusLabel(state)}
-          {full && <span className="place-full"> · {full}</span>}
+          {seats && <span className="place-seats"> · {seats}</span>}
         </span>
       </div>
       {reason && <div className="place-popup-reason">{reason}</div>}
@@ -41,12 +40,12 @@ export function PlacePopup(props: {
       </a>
       <ReportButtons
         spot={`place:${place.id}`}
-        question="Ви тут? Повідомте:" stacked
-        onText="розетки працюють" offText="розетки не працюють"
+        question="Розетки працюють?" onText="Так" offText="Ні" zone
         onSend={(value) => onReport(value, { type: "place", placeId: place.id })}
       />
-      <CrowdButton
-        spot={`crowd:${place.id}`} full={state.full !== null}
+      <ReportButtons
+        spot={`crowd:${place.id}`} // its own vote: one answer must not hide the other question
+        question="Є вільні місця?" onText="Так" offText="Ні" zone
         onSend={(value) => onReport(value, { type: "crowd", placeId: place.id })}
       />
     </div>

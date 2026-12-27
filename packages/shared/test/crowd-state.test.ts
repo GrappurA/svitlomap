@@ -36,16 +36,16 @@ describe("crowdState", () => {
   });
 });
 
-describe("placeReportState: full", () => {
+describe("placeReportState: seats", () => {
   it("marks a place full without changing its status", () => {
     const plain = placeReportState(place, groups, feed([]), NOW);
     const full = placeReportState(place, groups, feed([report("off", 12)]), NOW);
-    expect(plain.full).toBeNull();
-    expect(full).toEqual({ ...plain, full: { at: Date.parse(ago(12)) } });
+    expect(plain.seats).toBeNull();
+    expect(full).toEqual({ ...plain, seats: { value: "off", at: Date.parse(ago(12)) } });
   });
 
-  it("is cleared by a newer «є місце»", () => {
+  it("takes a newer «є місця»", () => {
     const reports = feed([report("off", 12), report("on", 2)]);
-    expect(placeReportState(place, groups, reports, NOW).full).toBeNull();
+    expect(placeReportState(place, groups, reports, NOW).seats).toEqual({ value: "on", at: Date.parse(ago(2)) });
   });
 });

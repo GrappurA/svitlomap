@@ -89,9 +89,9 @@ export function placeStatusLabel(place: ReportedPlace): string {
   return fromReports ? reportedLabel(place, verdict) : statusLabel(place);
 }
 
-/** Added to a full place's status line; null while nothing says it is full. */
-export function fullNote(place: ReportedPlace, now: Date): string | null {
-  return place.full ? `немає місць, ${ago(place.full.at, now)}` : null;
+/** Added to a place's status line while a visitor's word on free seats lasts; null without one. */
+export function seatsNote({ seats }: ReportedPlace, now: Date): string | null {
+  return seats && `${seats.value === "on" ? "є місця" : "немає місць"}, ${ago(seats.at, now)}`;
 }
 
 /** Why a place has its colour, when reports play a part; null when they do not. */

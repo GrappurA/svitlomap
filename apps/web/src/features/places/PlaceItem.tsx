@@ -1,15 +1,15 @@
 import type { Point } from "../../app/contracts.ts";
 import { CATEGORY_NAMES, USER_PLACE_MARK } from "../../app/place-labels.ts";
-import { fullNote, placeReason, placeStatusLabel } from "../../app/report-text.ts";
+import { seatsNote, placeReason, placeStatusLabel } from "../../app/report-text.ts";
 import { STATUS_COLORS } from "../../app/status-style.ts";
 import { formatDistance, type NearPlace, routeUrl } from "./nearest.ts";
-import "../../app/crowd.css";
+import "../../app/report-buttons.css";
 
 export function PlaceItem(props: { item: NearPlace; now: Date; onShow(point: Point): void }) {
   const { item, now, onShow } = props;
   const { place, meters, state, hoursUnknown } = item;
   const reason = placeReason(state, now);
-  const full = fullNote(state, now);
+  const seats = seatsNote(state, now);
   return (
     <li className="place-item">
       <div className="place-title">
@@ -25,7 +25,7 @@ export function PlaceItem(props: { item: NearPlace; now: Date; onShow(point: Poi
         <span className="dot" style={{ background: STATUS_COLORS[state.status] }} />
         {placeStatusLabel(state)}
         {place.generator && " · генератор"}
-        {full && <span className="place-full"> · {full}</span>}
+        {seats && <span className="place-seats"> · {seats}</span>}
       </div>
       {reason && <div className="place-meta">{reason}</div>}
       <div className="place-buttons">
