@@ -48,3 +48,30 @@ headless Edge by serving one build, then a changed one: no button on first insta
 when the new build is waiting, hides under a panel, fits at 375 and 320 px; a double tap gives
 one reload into the new build with local storage kept; it also works with the server off.
 Not checked: a real Android or iOS installed app, and several open tabs.
+
+# Yellow spinner while an update downloads (APPROVED and LIVE 2026-12-27)
+User: «add some like yellow spinner in apps colors when update is downloading». Today the download (about 2 MB) is silent; the button appears only after it.
+
+**Done when:** a new version downloading with the app open shows the spinner, which then becomes «Оновити застосунок».
+
+## Rules
+1. Same spot and size as the update button: a navy pill, a small turning yellow ring, white text «Завантажую оновлення…». It is not a button.
+2. Home screen only. Never on the very first install, and not when a downloaded version is already waiting.
+3. Download done: the yellow button takes its place. Download failed or offline: the pill goes away, no error; the app tries again as it does today.
+4. After the tap, «Оновлюю…» gets the same ring in navy, since yellow is invisible on the yellow button.
+5. With «reduce motion» on, the ring stands still. Screen readers read the text only.
+
+## Steps
+1. `state/app-update.ts`: a new state `downloading`, with tests (done, failed, already waiting).
+2. `app/register-sw.ts`: follow the new version's download, also one that began before the app was listening.
+3. `app/UpdateButton.tsx` and `home.css`: the pill and the ring, plain CSS.
+4. Tests, type check, build; two builds served in a browser at 375 and 320 px with a slowed download.
+5. Commit on `claude/gav-warning-da8dce`, merge into `ux-fixes`. Approval of this plan covers the deploy too, if the user says so.
+
+No subagents: three small files. No Worker, database or map data changes.
+Limit: a fast connection shows it for a second or less. People see it from the deploy after this one.
+
+## Result (2026-12-27)
+Live as Worker version `85e2efc2-d8bc-4904-9c19-94b6cc2d0c83`, commit `8502bf8`. As planned, plus one fix: the update plugin stops listening after the first update it sees, so after a failed download
+a later good one never gave a button. `app/follow-downloads.ts` now reports the finished download itself. Checked in headless Edge with real updates: first install, failed
+download, slowed download at 375 and 320 px, reduced motion, tap and reload. Not checked: a real phone.
