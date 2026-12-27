@@ -1,6 +1,6 @@
-// Whether a new version of the app is waiting, and switching to it when the user asks.
+// Whether a new version of the app is downloading or waiting, and switching to it when the user asks.
 // No browser code here: app/register-sw.ts reports the version and does the switch.
-export type UpdateState = "none" | "ready" | "updating";
+export type UpdateState = "none" | "downloading" | "ready" | "updating";
 
 /** After this long without a reload the button can be tapped again. */
 export const UPDATE_TIMEOUT_MS = 10_000;
@@ -22,10 +22,18 @@ export function createAppUpdate() {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
+    /** A new version began to download. One already waiting keeps its button. */
+    downloading() {
+      if (state === "none") set("downloading");
+    },
+    /** The download ended without a version to switch to. */
+    downloadFailed() {
+      if (state === "downloading") set("none");
+    },
     /** A new version is downloaded; `switchOver` activates it and reloads the page. */
     ready(switchOver: () => void) {
       apply = switchOver;
-      if (state === "none") set("ready");
+      if (state === "none" || state === "downloading") set("ready");
     },
     /** The user's tap. Further taps do nothing until the timeout. */
     update() {

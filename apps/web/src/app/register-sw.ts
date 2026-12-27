@@ -2,6 +2,7 @@
 // once when the user taps «Оновити застосунок» (UpdateButton.tsx).
 import { registerSW } from "virtual:pwa-register";
 import { appUpdate } from "../state/app-update.ts";
+import { followDownloads } from "./follow-downloads.ts";
 
 let reloading = false;
 function reloadOnce(): void {
@@ -20,13 +21,16 @@ async function switchToNewVersion(): Promise<void> {
   else reloadOnce(); // it has already taken over
 }
 
+const switchOver = () => void switchToNewVersion().catch(() => {});
+
 export function registerServiceWorker(): void {
   registerSW({
     immediate: true,
-    onNeedRefresh: () => appUpdate.ready(() => void switchToNewVersion().catch(() => {})),
+    onNeedRefresh: () => appUpdate.ready(switchOver),
     onNeedReload: reloadOnce,
     onRegisteredSW(_url, registration) {
       if (!registration) return;
+      followDownloads(registration, appUpdate, switchOver);
       // An installed app can stay open for days, so look for updates when it is shown again.
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") registration.update().catch(() => {});
