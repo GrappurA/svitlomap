@@ -1,7 +1,13 @@
 # Session handoff
 
-## Two questions in the place popup, 2026-12-27 (LIVE, newest, read first)
-**Live: Worker version `7c222a4b-153f-47ed-80f0-2438285d6a7f`** = `90fca80` on `claude/gav-warning-da8dce`, merged into `ux-fixes`: [place-zones-plan.md](place-zones-plan.md). No server, database or map data change.
+## Full-screen update screen, 2026-12-27 (LIVE, newest, read first)
+**Live: Worker version `340aea6a-138b-4f43-b8df-f6a0addd8d89`** = `712e53a` on `claude/gav-warning-da8dce`, merged into `ux-fixes`: [update-screen-plan.md](update-screen-plan.md). No server, database or map data change.
+**Any later deploy must start from `claude/gav-warning-da8dce`**, after `npx wrangler deployments list` shows this version. **Rollback**, in `apps/worker`: `npx wrangler rollback 7c222a4b-153f-47ed-80f0-2438285d6a7f`.
+**Next: one commit on that branch is NOT deployed on purpose:** Вінниця's outdated grey-buildings line is removed. It is the small second update that lets the user see the new screen.
+Deploy it when the user says their phone has loaded the version above. Not checked: a real phone.
+
+## Two questions in the place popup, 2026-12-27 (LIVE)
+**Was live: Worker version `7c222a4b-153f-47ed-80f0-2438285d6a7f`** = `90fca80` on `claude/gav-warning-da8dce`, merged into `ux-fixes`: [place-zones-plan.md](place-zones-plan.md). No server, database or map data change.
 **Any later deploy must start from `claude/gav-warning-da8dce`**, after `npx wrangler deployments list` shows this version. **Rollback**, in `apps/worker`: `npx wrangler rollback 85e2efc2-d8bc-4904-9c19-94b6cc2d0c83`.
 Not checked: a real phone. **Next:** the user tries it on a phone.
 
