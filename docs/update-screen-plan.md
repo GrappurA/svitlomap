@@ -51,4 +51,4 @@ markup, style and the 15 s limit in `index.html` (`update-guard`).
   With the processor slowed 4 times it took 7-12 s, also without the screen.
 - Fixed on the way: a still newer version finishing its download closed a running screen; the 15 s limit of an earlier load could hide the screen of a new tap.
 - Not checked: a real phone.
-- **Second update for the user to see it:** commit `f776c01`, removing Вінниця's grey-buildings line (user, 2026-12-23). Deploy it only after the user's phone has loaded `340aea6a`.
+- **Second update for the user to see it:** commit `f776c01`, removing Вінниця's grey-buildings line (user, 2026-12-23). Live as `735f4d63-7c2d-4b9e-98bc-969186518cfc` after the user updated to `340aea6a`.
