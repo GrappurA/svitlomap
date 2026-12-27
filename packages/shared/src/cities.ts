@@ -37,12 +37,12 @@ export const CITIES: readonly City[] = [
     areas: [{ minLat: 48.855, maxLat: 48.975, minLon: 24.635, maxLon: 24.795 }],
   },
   {
-    // Hidden until the user says, like Полтава below.
     id: "khmelnytskyi", name: "Хмельницький", nameAcc: "Хмельницький", dataCity: "khmelnytskyi",
-    center: { lat: 49.4196, lon: 26.9794 }, live: false,
+    center: { lat: 49.4196, lon: 26.9794 }, live: true,
     areas: [{ minLat: 49.355, maxLat: 49.475, minLon: 26.885, maxLon: 27.105 }],
   },
   {
+    // Hidden until the user says.
     id: "poltava", name: "Полтава", nameAcc: "Полтаву", dataCity: "poltava",
     center: { lat: 49.5897, lon: 34.5508 }, live: false,
     areas: [{ minLat: 49.525, maxLat: 49.685, minLon: 34.42, maxLon: 34.67 }],

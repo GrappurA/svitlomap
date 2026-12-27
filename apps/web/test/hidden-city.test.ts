@@ -9,7 +9,6 @@ import { cityFromPath, planStart, switchTarget } from "../src/features/city/star
 import { groupLines } from "../src/features/lines/line-groups.ts";
 
 const HIDDEN = [
-  { id: "khmelnytskyi", company: "Хмельницькобленерго", area: "Хмельницького" },
   { id: "poltava", company: "Полтаваобленерго", area: "Полтави" },
 ];
 const PLAIN = activeCities(false);

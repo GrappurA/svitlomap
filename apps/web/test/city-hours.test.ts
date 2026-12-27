@@ -68,7 +68,7 @@ describe("texts that name a city's sources", () => {
     expect(openSources().hours).toBe("ЛОЕ");
     setCity("lviv");
     expect(openSources().hours).toBe("ЛОЕ");
-    expect(areaNames()).toBe("Львова та села Оброшине, Вінниці та Стрижавки, Івано-Франківська");
+    expect(areaNames()).toBe("Львова та села Оброшине, Вінниці та Стрижавки, Івано-Франківська, Хмельницького");
   });
 
   it("say an unpublished day in the city's own words", async () => {

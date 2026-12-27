@@ -10,7 +10,7 @@ const PLAIN = activeCities(false);
 const point = cityById(ID)!.center;
 
 it("is listed, opened by its link and found by the phone's place", () => {
-  expect(PLAIN.map((city) => city.id)).toEqual(["lviv", "vinnytsia", ID]);
+  expect(PLAIN.map((city) => city.id)).toEqual(["lviv", "vinnytsia", ID, "khmelnytskyi"]);
   expect(cityFromPath(`/${ID}`, PLAIN)).toBe(ID);
   expect(cityForPoint(point, PLAIN)?.id).toBe(ID);
   expect(switchTarget("lviv", point, PLAIN)).not.toBeNull();
