@@ -48,7 +48,7 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/audit-fixes-plan.md](docs/audit-fixes-plan.md): fixes for F1 and F2 of the audit (live)
 - [docs/audit-fixes-f3-f5-plan.md](docs/audit-fixes-f3-f5-plan.md): fixes for F3, F4, F5 of the audit (live)
 - [docs/release-order-plan.md](docs/release-order-plan.md): order of the F1-F5 release and the merge (done)
-- [docs/two-cities-plan.md](docs/two-cities-plan.md): Івано-Франківськ (public), Хмельницький, Полтава (live, hidden)
+- [docs/two-cities-plan.md](docs/two-cities-plan.md): Івано-Франківськ (public), Хмельницький (public), Полтава (live, hidden)
 - [docs/khmelnytskyi-more-data-plan.md](docs/khmelnytskyi-more-data-plan.md): more Хмельницький addresses (step 1 map live, hidden; addresses load 2026-12-23 02:20)
 - [docs/frankivsk-villages-plan.md](docs/frankivsk-villages-plan.md): Івано-Франківськ villages, Підлужжя added (live)
 - [docs/frankivsk-official-hours-plan.md](docs/frankivsk-official-hours-plan.md): Івано-Франківськ hours from the power company (comparison live, review 2026-12-25)
@@ -59,11 +59,13 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/loe-scraper-plan.md](docs/loe-scraper-plan.md): 40 Lviv buildings from the user's LOE script (live)
 - [docs/lviv-positions-plan.md](docs/lviv-positions-plan.md): 1,036 missing Lviv house positions (loaded)
 - [docs/telegram-groups.md](docs/telegram-groups.md): open Telegram groups in Львів, Вінниця, Івано-Франківськ
-- [docs/chernivtsi-plan.md](docs/chernivtsi-plan.md): Чернівці, the sixth city (built locally, hidden, not live)
-- [docs/street-search-plan.md](docs/street-search-plan.md): find a street by its type or part of a word (approved, being built)
-- [docs/empty-schedule-plan.md](docs/empty-schedule-plan.md): own email and app text when LOE publishes no schedule (approved, being built)
-- [docs/unpublished-hours-plan.md](docs/unpublished-hours-plan.md): no false «no outages» when Світлобот has no schedule (approved, to be built)
+- [docs/empty-schedule-plan.md](docs/empty-schedule-plan.md): LOE's page is empty: own email and app text (live)
 - [docs/places-by-city-plan.md](docs/places-by-city-plan.md): «Мої місця» grouped by city (live)
+- [docs/vinnytsia-outages-plan.md](docs/vinnytsia-outages-plan.md): emergency and planned outages by address from VOE (live, fed by the PC until the phone)
+- [docs/gav-warning-plan.md](docs/gav-warning-plan.md): ГАВ warning (Львів, Полтава), Хмельницький and Львів outages by house (live)
+- [docs/chernivtsi-plan.md](docs/chernivtsi-plan.md): Чернівці, the sixth city (built locally, hidden, not live)
+- [docs/street-search-plan.md](docs/street-search-plan.md): find a street by its type or part of a word (live)
+- [docs/unpublished-hours-plan.md](docs/unpublished-hours-plan.md): no false «no outages» when Світлобот has no schedule (live)
 - [docs/hidden-outages-check.md](docs/hidden-outages-check.md): outages outside the hourly schedule, checklist and result per city (2026-12-26)
 - [docs/hidden-outages-found.md](docs/hidden-outages-found.md): real hidden outages in Львів, Полтава, Хмельницький and where to read them
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

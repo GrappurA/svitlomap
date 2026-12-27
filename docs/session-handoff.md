@@ -1,10 +1,22 @@
 # Session handoff
 
-## Outages outside the schedule, 2026-12-27 (newest, read first)
+## Lviv outages by house, Хмельницький public, backup, 2026-12-27 (newest, read first)
+**Live: Worker version `921f810b-cedf-479a-8a12-9b38d4d8b336`** (about 11:05) = `fde1a56` on `claude/gav-warning-da8dce`. Two deploys on the user's word:
+1. `bafd4800-a77c-4799-b3f9-c7d207ccc7e6` (`58297c0`): Lviv outages by house. A real emergency outage was in `/api/outages?city=lviv` right after it.
+2. `921f810b`: **Хмельницький is public** (81.4% of addressed buildings coloured). **Полтава stays hidden:** 73.7%, the user's bar is 75-80%.
+**Rollback**, in `apps/worker`: `npx wrangler rollback bafd4800-a77c-4799-b3f9-c7d207ccc7e6` hides Хмельницький again; `bec1d61b-dd4b-46d7-964b-69b86522946a` also drops the Lviv outages.
+No migration, map files unchanged. Not checked: a real phone, a real ГАВ banner (none was announced since the deploy).
+**Merged:** the live branch is now inside `ux-fixes`, with Чернівці (hidden, on hold). **Do not deploy `ux-fixes`:** its Чернівці rows are not in the live database.
+Deploy small fixes from `claude/gav-warning-da8dce`, then merge them here. `ux-fixes`, `claude/gav-warning-da8dce` and `claude/vinnytsia-outages` are on GitHub; `main` there is still old.
+`data/` (map files, seeds, rollbacks) is gitignored: it is only on this PC.
+**Next:** Вінниця round 9 on a day with cuts in 4.1 and 4.2; read both hidden outages logs, then delete the Worker `outage-source-check`; the phone (the seller was asked, no answer yet);
+«Понад половина будинків поки сірі» in Вінниця's «Про застосунок» is out of date (74.8% are coloured).
+
+## Outages outside the schedule, 2026-12-27 (older than the section above)
 **A and B are LIVE as `bec1d61b-dd4b-46d7-964b-69b86522946a`** (2026-12-27 10:05): ГАВ banner in Львів and Полтава, Хмельницький outages by house. Branch
 `claude/gav-warning-da8dce` (worktree `.claude/worktrees/gav-warning-da8dce`), which holds everything live before it. **Any later deploy must include this branch.**
-**C, Львів outages by house: BUILT there, not committed, not deployed.** Plan, limits, deploy and rollback: `docs/gav-warning-plan.md` in that worktree.
-**Next:** the user's yes to commit and deploy C. Then delete the throwaway Worker `outage-source-check` (after 27.12).
+**C, Львів outages by house: live since, see above.** Plan, limits, deploy and rollback: `docs/gav-warning-plan.md` in that worktree.
+**Next:** delete the throwaway Worker `outage-source-check` (after 27.12).
 A session is looking for a cheaper phone for the Вінниця fetcher; its result goes to `docs/phone-search.md`.
 
 ## Hidden outages check, 2026-12-26 (research and a rule only; nothing built, committed or deployed)

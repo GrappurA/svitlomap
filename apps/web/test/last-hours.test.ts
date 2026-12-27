@@ -1,7 +1,7 @@
 // Old hours: keeping the last known schedule, picking today's hours, the status line, tag, support link.
 import type { ScheduleAnswer } from "@svitlomap/shared";
 import { describe, expect, it } from "vitest";
-import { barText, oldHoursNearby, oldHoursTag, updatedText } from "../src/app/schedule-bar-text.ts";
+import { barText, notPublishedToday, oldHoursNearby, oldHoursTag, updatedText } from "../src/app/schedule-bar-text.ts";
 import { SUPPORT_URL, supportLink } from "../src/features/about/about-text.ts";
 import { daysBetween, hoursForToday, updatedStamp } from "../src/state/hours-for-today.ts";
 import { type LastHours, mergeLastHours } from "../src/state/last-hours-store.ts";
@@ -114,5 +114,31 @@ describe("support link", () => {
   it("shows a web address and nothing else", () => {
     expect(supportLink(" https://send.monobank.ua/jar/abc ")).toBe("https://send.monobank.ua/jar/abc");
     expect(supportLink("javascript:alert(1)")).toBeNull();
+  });
+});
+
+describe("the line when LOE published nothing", () => {
+  const WORDS = "ЛОЕ не опублікувало графік на сьогодні · Джерело: ЛОЕ";
+  const base = {
+    hasHours: false, hoursDate: null, updatedAt: null, offline: false, stale: false,
+    today: TODAY, notPublished: true,
+  };
+  it("says so without any saved hours", () => {
+    expect(barText(base)).toEqual({ banner: null, line: WORDS, warning: null });
+  });
+  it("keeps the old-hours banner and says so under it", () => {
+    const got = barText({ ...base, hasHours: true, hoursDate: "2026-12-18", updatedAt: "2026-12-18 14:20" });
+    expect(got.banner).toContain("18 грудня");
+    expect(got.line).toBe(WORDS);
+  });
+  it("leaves today's own hours alone", () => {
+    const got = barText({ ...base, hasHours: true, updatedAt: `${TODAY} 07:05` });
+    expect(got.line).toBe("Оновлено о 07:05 · Джерело: ЛОЕ");
+  });
+  it("does not carry yesterday's stored answer into today", () => {
+    const stored = answer({ date: "2026-12-18", groups: null, notPublished: true });
+    expect(notPublishedToday(stored, TODAY)).toBe(false);
+    expect(notPublishedToday(answer({ groups: null, notPublished: true }), TODAY)).toBe(true);
+    expect(notPublishedToday(null, TODAY)).toBe(false);
   });
 });

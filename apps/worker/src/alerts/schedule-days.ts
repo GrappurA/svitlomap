@@ -1,6 +1,6 @@
 // The stored schedules schedule pushes may use: a missing or stale copy counts as unknown, so
 // it can never read as "no outages".
-import { DATA_CITIES, isStale, kyivDate } from "@svitlomap/shared";
+import { DATA_CITIES, isStale, kyivDate, SUBQUEUES } from "@svitlomap/shared";
 import { loadSchedule } from "../db/schedules.ts";
 import { tryLoad } from "../db/try-load.ts";
 import { nextDate } from "../schedule/next-date.ts";
@@ -17,9 +17,14 @@ export async function loadCityDays(db: D1Database, now: Date, city: string): Pro
   const fresh = (copy: typeof today.value) =>
     copy && !isStale(copy.fetchedAt, now) ? copy.groups : null;
   const tomorrowGroups = fresh(tomorrow.value);
+  // A stale copy or a failed read says nothing about what is published.
+  const held = today.value;
+  const unpublished = today.failed || (held && !fresh(held)) ? []
+    : SUBQUEUES.filter((subqueue) => !held?.groups[subqueue]);
   return {
     today: { date, groups: fresh(today.value) },
     tomorrow: tomorrowGroups ? { date: tomorrowDate, groups: tomorrowGroups } : null,
+    unpublished: new Set(unpublished),
   };
 }
 

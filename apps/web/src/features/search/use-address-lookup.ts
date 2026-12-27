@@ -3,6 +3,7 @@ import type { Street } from "@svitlomap/shared";
 import { useEffect, useRef, useState } from "react";
 import type { AskedAddress } from "../../app/contracts.ts";
 import { type Lookup, lookUpAddress } from "./address-api.ts";
+import { cleanHouse } from "./house-input.ts";
 
 export function useAddressLookup(start: AskedAddress | null = null) {
   const [street, setStreet] = useState<Street | null>(start?.street ?? null);
@@ -22,9 +23,13 @@ export function useAddressLookup(start: AskedAddress | null = null) {
 
   /** The answer, or null when there was nothing to ask or a newer question replaced it. */
   const ask = async (text: string): Promise<Lookup | null> => {
-    const asked = text.trim();
-    if (!street || !asked) return null;
+    if (!street || !text.trim()) return null;
     reset();
+    const asked = cleanHouse(text);
+    if (!asked) {   // only marks, such as «№»
+      setResult({ kind: "invalid" });
+      return null;
+    }
     const id = request.current;
     setBusy(true);
     const next = await lookUpAddress(street.id, asked);
@@ -34,10 +39,11 @@ export function useAddressLookup(start: AskedAddress | null = null) {
     return next;
   };
 
+  const asked = cleanHouse(house);
   return {
     street, house, result, busy, ask,
-    asked: street && house.trim() ? { street, house: house.trim() } : null,
-    chooseStreet: (next: Street | null) => { setStreet(next); setHouse(""); reset(); },
+    asked: street && asked ? { street, house: asked } : null,
+    chooseStreet: (next: Street | null, house = "") => { setStreet(next); setHouse(house); reset(); },
     typeHouse: (next: string) => { setHouse(next); reset(); },
   };
 }

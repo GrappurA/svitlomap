@@ -1,0 +1,8 @@
+/* Emergency cuts in the region: loud, under the search row's controls. */
+.gav-banner {
+  margin-top: 8px; padding: 8px 12px; border-radius: 14px; background: #fdecea; color: var(--danger);
+  font-size: 14px; font-weight: 700; text-align: center; box-shadow: 0 4px 14px rgb(17 26 61 / 25%);
+}
+.gav-banner-source {
+  display: inline-block; padding: 2px 8px; color: inherit; font-size: 12px; font-weight: 400;
+}

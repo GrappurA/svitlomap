@@ -33,6 +33,14 @@ function textLines(html: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * A page LOE has put nothing on: no text is left once the tags are gone. A picture or an embedded
+ * file is something published that we cannot read, so it does not count as empty.
+ */
+export function isEmptySchedule(html: string): boolean {
+  return textLines(html).length === 0 && !/<(?:img|iframe|object|embed|svg|video)\b/i.test(html);
+}
+
 /** "13.12.2026" to "2026-12-13", or null when there is no such day. */
 export function isoDate(text: string): string | null {
   const [day, month, year] = text.split(".");

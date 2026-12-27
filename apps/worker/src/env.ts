@@ -14,5 +14,6 @@ export interface Env {
   PUSHES?: Queue<PushGroup>;
   // Emails each review to the owner (feedback/notify.ts). Without both, reviews are only stored.
   EMAIL?: SendEmail;
+  OUTAGES_KEY?: string; // a secret: who may send the outage lists (routes/outages.ts). Without it: nobody
   FEEDBACK_TO?: string; // a secret: the address must be verified in Cloudflare
 }

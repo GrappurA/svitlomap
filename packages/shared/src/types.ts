@@ -63,4 +63,5 @@ export interface ScheduleAnswer {
   sourceUpdatedAt: string | null;  // "YYYY-MM-DD HH:MM" Kyiv
   fetchedAt: string | null;        // ISO 8601 UTC
   tomorrow?: TomorrowSchedule | null;  // null or missing (older copies): not published yet
+  notPublished?: true;             // no hours for today because the source has published none
 }

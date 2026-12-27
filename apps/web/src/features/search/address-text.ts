@@ -1,9 +1,25 @@
 // Pure texts and values built from a street, an address answer and today's outages.
-import type { AddressAnswer, Outage, Street } from "@svitlomap/shared";
+import type { AddressAnswer, Outage, Street, StreetType } from "@svitlomap/shared";
 import type { LineDraft } from "../../app/contracts.ts";
 
+const SHORT_TYPES: Partial<Record<StreetType, string>> = {
+  "вулиця": "вул", "проспект": "просп", "площа": "пл", "провулок": "пров", "бульвар": "бульв",
+};
+
+/** The name without its own type: «Свободи. просп.» → «Свободи», «Алеї пров. 1-й» → «Алеї 1-й». */
+function nameWithoutType({ name, type }: Street): string {
+  const short = SHORT_TYPES[type];
+  const word = `${type}(?![\\p{L}\\p{N}-])${short ? `|${short}\\.` : ""}`;
+  const typeWord = new RegExp(`(?<![\\p{L}\\p{N}'’ʼ-])(?:${word})`, "giu");
+  if (!typeWord.test(name)) return name;
+  const rest = name.replace(typeWord, " ").replace(/\(\s*\)/g, " ").replace(/\s+/g, " ").replace(/ (?=[,)])/g, "").trim()
+    .replace(/(?<=\p{Lu}[\p{L}'’ʼ-]+)\.$/u, "");   // «Ринок.», but not «П.» or «ген.»
+  return /[\p{L}\p{N}]/u.test(rest) ? rest : name;
+}
+
+/** The type once, then the name. Addresses saved earlier keep the text they were saved with. */
 export function streetTitle(street: Street): string {
-  return `${street.type} ${street.name}`;
+  return `${street.type} ${nameWithoutType(street)}`;
 }
 
 export function addressLabel(street: Street, house: string): string {

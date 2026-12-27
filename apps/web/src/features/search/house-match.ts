@@ -1,5 +1,6 @@
 // Which listed house numbers to suggest for what was typed. Pure logic.
 import { houseKey } from "@svitlomap/shared";
+import { cleanHouse } from "./house-input.ts";
 
 const MAX_SUGGESTIONS = 12;
 
@@ -23,7 +24,7 @@ function compare(a: string, b: string): number {
  * (5 → 5, 5-А, 5/1), then longer numbers (50, 51…).
  */
 export function matchHouses(houses: string[], typed: string): string[] {
-  const key = houseKey(typed);
+  const key = houseKey(cleanHouse(typed));
   if (!key) return [];
   const same: string[] = [];
   const longer: string[] = [];

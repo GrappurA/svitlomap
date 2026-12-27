@@ -15,6 +15,11 @@ export function alarmDue(state: CityFetchState, now: Date): boolean {
   return state.failCount >= ALARM_AFTER_RUNS && state.alarmDay !== kyivDate(now);
 }
 
+/** For a source that publishes nothing: one email for the whole run, however many days it lasts. */
+export function emptyAlarmDue(state: CityFetchState): boolean {
+  return state.failCount >= ALARM_AFTER_RUNS && state.alarmDay === null;
+}
+
 export function kyivTime(iso: string | null): string {
   if (!iso) return "невідомо";
   return new Intl.DateTimeFormat("uk-UA", { timeZone: KYIV_ZONE, dateStyle: "short", timeStyle: "short" })

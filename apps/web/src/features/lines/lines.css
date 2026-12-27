@@ -21,4 +21,9 @@
 .day-switch button:disabled { opacity: 0.5; }
 .day-hint { margin-top: 8px; }
 .alert-guide { color: inherit; font-weight: 700; }
-.line-city { display: block; font-size: 14px; color: var(--muted); text-align: left; }
+.line-group + .line-group { margin-top: 20px; }
+.line-group-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px;
+  padding-bottom: 4px; border-bottom: 2px solid var(--navy);
+}
+.line-group-head h3 { margin: 4px 0; font-size: 17px; }

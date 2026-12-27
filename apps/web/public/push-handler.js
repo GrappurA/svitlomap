@@ -96,7 +96,8 @@
       };
     }
     const changed = kind === "tomorrow_changed";
-    const tag = (changed && changeTag(`tomorrow-changed-${message.date}`, message.count))
+    // A count without a change: hours published during the day, after an evening push said «невідомий».
+    const tag = changeTag(`${changed ? "tomorrow-changed" : "tomorrow"}-${message.date}`, message.count)
       || `tomorrow-${message.date}`;
     // Sent late in the evening, it may arrive (or be sent) after midnight: then it is today's.
     const today = message.date === KYIV_DATE.format(new Date());

@@ -63,6 +63,54 @@ describe("GET /api/schedule", () => {
   });
 });
 
+describe("GET /api/schedule when today is not published", () => {
+  const AT = new Date("2026-12-13T12:00:00Z");
+  const run = (sqlite: ReturnType<typeof setupSchedule>["sqlite"], error: string | null, minutesAgo = 5,
+    city = "lviv") => sqlite.prepare(
+    "INSERT INTO city_fetch_state (city, last_attempt_at, last_error) VALUES (?, ?, ?)")
+    .run(city, new Date(AT.getTime() - minutesAgo * 60_000).toISOString(), error);
+
+  it("says so", async () => {
+    const { call, sqlite } = setupSchedule();
+    run(sqlite, "empty");
+    const { body } = await call("/api/schedule", undefined, AT);
+    expect(body).toEqual({ date: "2026-12-13", ...none, notPublished: true });
+  });
+
+  it.each([
+    ["the reason is a fault", "unparseable", 5],
+    ["the last run was fine", null, 5],
+    ["that run is an hour old", "empty", 60],
+  ])("does not when %s", async (_, error, minutesAgo) => {
+    const { call, sqlite } = setupSchedule();
+    run(sqlite, error, minutesAgo);
+    const { body } = await call("/api/schedule", undefined, AT);
+    expect(body).toEqual({ date: "2026-12-13", ...none });
+  });
+
+  it("does not when today's hours are stored", async () => {
+    const { call, sqlite, addSchedule } = setupSchedule();
+    run(sqlite, "empty");
+    addSchedule("2026-12-13", groups);
+    expect((await call("/api/schedule", undefined, AT)).body).not.toHaveProperty("notPublished");
+  });
+
+  it.each(["vinnytsia", "ivano-frankivsk", "khmelnytskyi", "poltava"])("says so for %s, not for Lviv", async (city) => {
+    const { call, sqlite } = setupSchedule();
+    run(sqlite, "empty", 5, city);
+    const { body } = await call(`/api/schedule?city=${city}`, undefined, AT);
+    expect(body).toMatchObject({ groups: null, notPublished: true });
+    expect((await call("/api/schedule", undefined, AT)).body).not.toHaveProperty("notPublished");
+  });
+
+  it("is not cached when that read fails", async () => {
+    const { sqlite, send } = setup();
+    sqlite.exec("DROP TABLE city_fetch_state");
+    const response = await send("/api/schedule");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+});
+
 describe("cache headers", () => {
   it.each([
     ["/api/schedule", "public, max-age=60"],

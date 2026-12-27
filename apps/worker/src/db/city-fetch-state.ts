@@ -5,11 +5,12 @@ export interface CityFetchState {
   failingSince: string | null; // the first of them, ISO 8601 UTC
   alarmDay: string | null;     // Kyiv day of the last email to the owner
   etags: Record<string, string> | null;
+  lastError: string | null;    // the last saved run's reason; saving takes it as its own argument
 }
 
 interface Row {
   last_success_at: string | null; fail_count: number; failing_since: string | null;
-  alarm_day: string | null; etags_json: string | null;
+  alarm_day: string | null; etags_json: string | null; last_error: string | null;
 }
 
 function readEtags(text: string | null): Record<string, string> | null {
@@ -23,15 +24,26 @@ function readEtags(text: string | null): Record<string, string> | null {
 
 export async function loadCityFetchState(db: D1Database, city: string): Promise<CityFetchState> {
   const row = await db
-    .prepare(`SELECT last_success_at, fail_count, failing_since, alarm_day, etags_json
-      FROM city_fetch_state WHERE city = ?`)
+    .prepare(`SELECT last_success_at, fail_count, failing_since, alarm_day, etags_json,
+      last_error FROM city_fetch_state WHERE city = ?`)
     .bind(city)
     .first<Row>();
   return {
     lastSuccessAt: row?.last_success_at ?? null, failCount: row?.fail_count ?? 0,
     failingSince: row?.failing_since ?? null, alarmDay: row?.alarm_day ?? null,
-    etags: readEtags(row?.etags_json ?? null),
+    etags: readEtags(row?.etags_json ?? null), lastError: row?.last_error ?? null,
   };
+}
+
+/** When a city's source was last tried and why it failed; null reason: that run was fine. */
+export async function loadLastRun(
+  db: D1Database, city: string,
+): Promise<{ attemptAt: string | null; error: string | null }> {
+  const row = await db
+    .prepare("SELECT last_attempt_at, last_error FROM city_fetch_state WHERE city = ?")
+    .bind(city)
+    .first<{ last_attempt_at: string | null; last_error: string | null }>();
+  return { attemptAt: row?.last_attempt_at ?? null, error: row?.last_error ?? null };
 }
 
 export async function saveCityFetchState(

@@ -1,20 +1,27 @@
+import { citiesByDistance } from "@svitlomap/shared";
 import { useState } from "react";
 import type { AskedAddress, SavedLinesProps } from "../../app/contracts.ts";
 import { getCity } from "../../city-data/current-city.ts";
+import { activeCitiesNow } from "../../city-data/test-city.ts";
+import { useCurrentCity } from "../../city-data/use-current-city.ts";
+import { readPosition } from "../../state/last-position.ts";
 import { removeWithAlert } from "./alerts/alert-controller.ts";
 import { DaySwitch } from "./DaySwitch.tsx";
 import { LineCard } from "./LineCard.tsx";
 import { LineForm } from "./LineForm.tsx";
+import { LineGroup } from "./LineGroup.tsx";
+import { groupLines } from "./line-groups.ts";
 import { lineHours } from "./line-hours.ts";
 import { tomorrowReady } from "./tomorrow-ready.ts";
 import type { SavedLine } from "./line-model.ts";
 import { useLines } from "./use-lines.ts";
 import "./lines.css";
 
-/** The saved addresses; adding one takes the list's place: pick the address, then name it. */
+/** The saved addresses by city; adding one takes the list's place: pick the address, then name it. */
 export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): void }) {
   const { groups, hoursDate, tomorrow, now, onReport, draft, onDraft, onClose } = props;
   const { lines, failed, add } = useLines();
+  const city = useCurrentCity();
   // «Завтра» is only shown once some saved address's city has it, whatever day was asked for.
   const ready = tomorrowReady(lines, props.schedules, { groups, hoursDate, tomorrow });
   const day = ready ? props.day : "today";
@@ -56,16 +63,18 @@ export function SavedLines(props: SavedLinesProps & { onMark(line: SavedLine): v
     body = (
       <>
         <DaySwitch day={day} tomorrowReady={ready} onDay={props.onDay} />
-        <ul className="line-list">
-          {lines.map((line) => (
-            <LineCard
-              key={line.id} line={line} {...lineHours(line, props.schedules, { groups, hoursDate, tomorrow })}
-              day={day} now={now}
-              onReport={onReport} onMark={() => props.onMark(line)} onCity={props.onSwitchCity}
-              onRemove={() => void removeWithAlert(line.id)}
-            />
-          ))}
-        </ul>
+        {groupLines(lines, city, citiesByDistance(readPosition(), activeCitiesNow())).map((group) => (
+          <LineGroup key={group.id} group={group} onCity={props.onSwitchCity}>
+            {group.lines.map((line) => (
+              <LineCard
+                key={line.id} line={line} {...lineHours(line, props.schedules, { groups, hoursDate, tomorrow })}
+                day={day} now={now}
+                onReport={onReport} onMark={() => props.onMark(line)}
+                onRemove={() => void removeWithAlert(line.id)}
+              />
+            ))}
+          </LineGroup>
+        ))}
         <button className="primary line-add" onClick={() => pick(null)}>+ Додати адресу</button>
       </>
     );

@@ -1,0 +1,3 @@
+.outage-notes { margin: 6px 0; padding: 8px 10px; border-radius: 12px; background: var(--bg); }
+.outage-note-now { color: var(--danger); font-weight: 700; }
+.outage-note-source { font-size: 13px; color: var(--muted); }

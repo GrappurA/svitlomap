@@ -1,7 +1,7 @@
 import { activeCities } from "@svitlomap/shared";
 import { describe, expect, it } from "vitest";
 import { testCityParam } from "../src/city-data/test-city.ts";
-import { cityTag, lineCity } from "../src/features/lines/line-city.ts";
+import { lineCity } from "../src/features/lines/line-city.ts";
 import { parseLines } from "../src/features/lines/line-model.ts";
 import { cityFromPath, planStart, switchTarget } from "../src/features/city/start-city.ts";
 import { type CityChoice, parseChoice } from "../src/state/city-choice.ts";
@@ -123,11 +123,5 @@ describe("a line's city", () => {
     expect(a!.city).toBe("test");
     expect(b).not.toHaveProperty("city");
     expect(lineCity(b!)).toBe("lviv");
-  });
-  it("has no tag while one city counts; with two it names the city and flags another one", () => {
-    expect(cityTag({}, "lviv", ONE)).toBeNull();
-    expect(cityTag({}, "lviv", TWO)).toEqual({ name: "Львів", other: false, id: "lviv" });
-    expect(cityTag({ city: "test" }, "lviv", TWO)).toEqual({ name: "Тест", other: true, id: "test" });
-    expect(cityTag({ city: "gone" }, "lviv", TWO)).toBeNull();
   });
 });

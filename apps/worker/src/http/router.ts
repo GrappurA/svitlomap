@@ -6,6 +6,8 @@ import { postPlace } from "../routes/places.ts";
 import { getReports, postReport } from "../routes/reports.ts";
 import { getSchedule } from "../routes/schedule.ts";
 import { getHouses } from "../routes/houses.ts";
+import { getOutages, postOutages } from "../routes/outages.ts";
+import { getGav } from "../routes/gav.ts";
 import { serveAppPage } from "./app-page.ts";
 import type { Background } from "./background.ts";
 import { serveDataFile } from "./data-files.ts";
@@ -31,6 +33,8 @@ const ROUTES = new Map<string, Route>([
   ["/api/houses", { GET: getHouses, params: ["street", "city"] }],
   ["/api/places", { POST: postPlace, drops: "/api/reports" }],
   ["/api/schedule", { GET: getSchedule, params: ["city"] }],
+  ["/api/gav", { GET: getGav, params: ["city"] }],
+  ["/api/outages", { GET: getOutages, POST: postOutages, params: ["city"] }],
   ["/api/reports", { GET: getReports, POST: postReport, drops: "/api/reports" }],
   ["/api/push-key", { GET: getPushKey }],
   ["/api/alerts", { POST: postAlert }],

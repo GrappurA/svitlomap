@@ -1,4 +1,4 @@
-# Plan: LOE published no schedule (APPROVED 2026-12-24, being built)
+# Plan: LOE published no schedule (LIVE 2026-12-24)
 
 **What happened (2026-12-24):** from 00:00 Kyiv LOE's items 238 (today) and 256 (tomorrow) answer 200 with an empty
 `rawHtml`. The reader calls that `unparseable`, and at 00:50 the owner got an alarm that reads like a fault of ours.
@@ -50,3 +50,25 @@ By the project rule, built in a new session once approved. No subagents: a small
 ## Choices, confirmed by the user 2026-12-24
 1. One email per run of empty days, not one a day.
 2. The app says «ЛОЕ не опублікувало графік на сьогодні».
+
+## Result, 2026-12-24 (branch `claude/loe-empty-schedule-bcf886`, from `1a2dfb8`)
+Steps 1-6 are done. Not pushed, merged or deployed; no live database writes.
+
+**Built:** `isEmptySchedule`; reason `empty` for today's item; the «ЛОЕ не опублікувало графік» email, once per run of
+empty days; `notPublished` in `/api/schedule`; the line under the city name.
+- A page with a picture or an embedded file but no text is **not** counted as empty: something was published that we
+  cannot read, so it stays `unparseable`. This goes a little beyond step 1's wording.
+- The count restarts when the reason changes between `empty` and a fault. So one HTTP error in the middle of empty days
+  means a second «не опублікувало» email after another hour of empty pages.
+- The live row says `unparseable` now, so the first runs after a deploy restart the count and one new email comes an hour later.
+
+**Checked:** 1074 tests and the type check; web build; `wrangler deploy --dry-run`; the built data files of all five cities
+have the same names (content hashes) as the live ones; local Worker read LOE's real empty page; app at 375 px with no
+saved hours and with yesterday's hours. **Not checked:** a real phone, the email actually arriving, Python tests (no
+Python changed).
+
+**Deployed 2026-12-24** (step 7, on the user's go) as Worker version `af542ac5-ded6-4b6e-9229-3e202e081463`; app code only,
+no database writes. Checked live: the data file names of all five cities, `notPublished` for Lviv after the 09:00 UTC run,
+hours of the other four, the line at 375 px, the service worker activating in headless Edge (it fails to register inside
+the app's built-in browser pane only). The new email is due about 10:00 UTC (12:00 Kyiv) if the page stays empty.
+Rollback: `npx wrangler rollback 83806e3e-716c-402c-a2d9-0ac9e42c7251` in `apps/worker`.
