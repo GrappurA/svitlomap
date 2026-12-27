@@ -13,7 +13,7 @@ const off = (device: number) => ({
   subqueue: "1.1" as const, buildingId: 1, ...POINT, value: "off" as const, device, at: AT,
 });
 const feed = (part: Partial<ReportFeed>): ReportFeed =>
-  ({ power: [], sockets: [], places: [], ...part });
+  ({ power: [], sockets: [], crowds: [], places: [], ...part });
 
 describe("reportedState", () => {
   it("overrides the schedule only when confirmed", () => {

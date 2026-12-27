@@ -1,6 +1,6 @@
 // Status of a building or place with reports laid over the schedule.
 import type { Point } from "./geo.ts";
-import { areaVerdict, socketState, unknownVerdict, type Verdict } from "./report-rules.ts";
+import { areaVerdict, crowdState, socketState, unknownVerdict, type Verdict } from "./report-rules.ts";
 import type { ReportFeed, ReportValue } from "./report-types.ts";
 import type { ScheduleGroups } from "./schedule-parse.ts";
 import { outageState, type PowerState, worstState } from "./status.ts";
@@ -34,6 +34,7 @@ export function unknownState(buildingId: number, feed: ReportFeed, now: Date): R
 export interface ReportedPlace extends PowerState {
   socket: { value: ReportValue; at: number } | null;  // outranks everything else
   verdicts: Verdict[];                                // one per subqueue, "none" left out
+  full: { at: number } | null;                        // no free seats; the colour ignores it
 }
 
 export function placeReportState(
@@ -46,5 +47,7 @@ export function placeReportState(
     : place.generator ? { status: "green", until: null }
     : worstState(states);
   const verdicts = states.map((s) => s.verdict).filter((v) => v.kind !== "none");
-  return { status: state.status, until: state.until, socket, verdicts };
+  const crowd = crowdState(feed.crowds, place.id, now);
+  const full = crowd?.value === "off" ? { at: crowd.at } : null;
+  return { status: state.status, until: state.until, socket, verdicts, full };
 }

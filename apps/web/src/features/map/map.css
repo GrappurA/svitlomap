@@ -69,5 +69,7 @@
 .building-popup-row { display: flex; flex-direction: column; }
 .building-popup-search { margin-top: 8px; background: var(--yellow); border-color: var(--yellow); }
 /* A status that wraps keeps its dot on the first line. */
-.building-popup .place-popup-status { align-items: flex-start; }
-.building-popup .place-popup-status .dot { flex: none; margin-top: 6px; }
+.building-popup .place-popup-status, .place-popup .place-popup-status { align-items: flex-start; }
+.building-popup .place-popup-status .dot, .place-popup .place-popup-status .dot {
+  flex: none; margin-top: 6px;
+}

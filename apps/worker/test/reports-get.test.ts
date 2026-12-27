@@ -24,6 +24,7 @@ describe("GET /api/reports", () => {
     expect(await response.json()).toEqual({
       power: [power("1.1", "off", 1, -10), power("2.1", "off", 1, -10), power("1.1", "on", 2, -30)],
       sockets: [{ placeId: "osm:node/1", value: "off", at: at(-170) }],
+      crowds: [],
       places: [{
         id: "user:1", name: "Нова", category: "other", lat: 49.8401, lon: 24.0301,
         openingHours: null, source: "user", subqueues: ["4.2"], generator: false,
@@ -34,7 +35,7 @@ describe("GET /api/reports", () => {
   it("answers an empty feed", async () => {
     const { sqlite, call } = setupReports();
     sqlite.exec("DELETE FROM user_places");
-    expect((await call("/api/reports")).body).toEqual({ power: [], sockets: [], places: [] });
+    expect((await call("/api/reports")).body).toEqual({ power: [], sockets: [], crowds: [], places: [] });
   });
 
   it("drops unreadable stored subqueues of a user place", async () => {

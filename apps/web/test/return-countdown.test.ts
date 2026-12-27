@@ -67,7 +67,7 @@ describe("building popup rows", () => {
     at: new Date(now.getTime() - device * 60_000).toISOString(),
   });
   const rows = (power: PowerReport[]) => {
-    const feed: ReportFeed = { power, sockets: [], places: [] };
+    const feed: ReportFeed = { power, sockets: [], crowds: [], places: [] };
     return buildingRows(building, groups, feed, now);
   };
 

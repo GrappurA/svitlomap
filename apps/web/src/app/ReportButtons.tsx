@@ -48,7 +48,7 @@ export function ReportButtons(props: {
       {sending.busy && <div className="report-message" role="status">Надсилаємо…</div>}
       {sending.text && (
         <div
-          className={`report-message${sending.sent ? "" : " problem"}`}
+          className={`report-message ${sending.sent ? "sent" : "problem"}`}
           role={sending.sent ? "status" : "alert"}
         >
           {sending.text}

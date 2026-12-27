@@ -8,6 +8,7 @@ export const REPORT_RULES = {
   quorum: 2,
   unknownQuorum: 5,           // for a building with no subqueue
   socketMaxAgeMs: 180 * MINUTE,
+  crowdMaxAgeMs: 45 * MINUTE,  // seats change faster than sockets
   houseMatchM: 100,           // a tapped building's subqueue needs a listed house this near
   placeSubqueueM: 30,         // an added place takes subqueues of houses this near
   placeNameMax: 60,

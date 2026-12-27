@@ -16,7 +16,7 @@ const groups = Object.fromEntries(SUBQUEUES.map((key) => [key, []])) as unknown 
 groups["3.1"] = [{ from: "11:00", to: "15:00" }];
 
 const here = { lat: 49.8, lon: 24 };
-const EMPTY: ReportFeed = { power: [], sockets: [], places: [] };
+const EMPTY: ReportFeed = { power: [], sockets: [], crowds: [], places: [] };
 
 const place = (id: string, lat: number, extra: Partial<MapPlace> = {}): MapPlace => ({
   id, name: id, category: "cafe", lat, lon: 24, openingHours: null, source: "osm",

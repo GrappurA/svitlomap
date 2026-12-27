@@ -89,7 +89,7 @@ export function computeOverrides(
         mask |= STATUS_BITS[statuses[subqueue] ?? "grey"];
         continue;
       }
-      const feed: ReportFeed = { power: reports, sockets: [], places: [] };
+      const feed: ReportFeed = { power: reports, sockets: [], crowds: [], places: [] };
       const state = reportedState(building, subqueue, groups, feed, now);
       mask |= STATUS_BITS[state.status];
       if (state.verdict.kind === "confirmed") {
@@ -100,7 +100,7 @@ export function computeOverrides(
     if (changed && mask !== buildingMask(building.q, statuses)) masks.set(building.id, mask);
   }
 
-  const unknownFeed: ReportFeed = { power: active.unknown, sockets: [], places: [] };
+  const unknownFeed: ReportFeed = { power: active.unknown, sockets: [], crowds: [], places: [] };
   // A report that calls a building unknown cannot recolour one that has subqueues.
   const known = new Set<number>();
   for (const building of sampled) if (building.q.length) known.add(building.id);

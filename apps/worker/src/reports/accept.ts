@@ -5,7 +5,7 @@ import {
 } from "@svitlomap/shared";
 import { countHits, hitStatement } from "../db/rate.ts";
 import { countTry } from "../db/rate-tries.ts";
-import { powerStatement, recentPowerReports, socketStatement } from "../db/reports.ts";
+import { placeStatement, powerStatement, recentPowerReports } from "../db/reports.ts";
 import { findHousesNear, findPlacePoint } from "../db/targets.ts";
 import type { Keys } from "./keys.ts";
 import { buildingSpots, lineSpots, onCooldown, type PowerSpot } from "./placement.ts";
@@ -39,7 +39,7 @@ async function powerSpots(
   throw new Error("not a power target");
 }
 
-/** The power spots stored (none for a socket report), or why the report was refused. */
+/** The power spots stored (none for a report on a place), or why the report was refused. */
 export async function acceptReport(
   db: D1Database, request: ReportRequest, keys: Keys, now: Date,
 ): Promise<ReportError | PowerSpot[]> {
@@ -54,11 +54,14 @@ export async function acceptReport(
   let rows: D1PreparedStatement[];
   let stored: PowerSpot[] = [];
 
-  if (request.target.type === "place") {
+  if (request.target.type === "place" || request.target.type === "crowd") {
     const place = await findPlacePoint(db, request.target.placeId);
     if (!place) return "not_found";
     if (!near(request.phone, place)) return "too_far";
-    rows = [socketStatement(db, request.target.placeId, place, request.value, deviceHash, at)];
+    const kind = request.target.type === "crowd" ? "crowd" : "socket";
+    rows = [
+      placeStatement(db, kind, request.target.placeId, place, request.value, deviceHash, at),
+    ];
   } else {
     const spots = await powerSpots(db, request);
     if (typeof spots === "string") return spots;
