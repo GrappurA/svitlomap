@@ -36,12 +36,17 @@ it: on 2026-12-26 at 20:20 VOE listed 11 emergency outages begun that day while 
 ## Where the fetcher runs: still open
 - **GitHub Actions: no.** Its runner got `emergency/2026/12/23: HTTP 403` (run 52000147459, 2026-12-26); the workflow is deleted. The live Worker got the same.
 - **A home connection: yes** (this PC, 200 every time). So: an always-on device at home, or the user's own Android phone (Termux; not tried).
-- The user does not want it on the PC, nor a paid server. No proxies, rotating addresses or browser disguise.
+- The user does not want it on the PC for good (only until the phone), nor a paid server. No proxies, rotating addresses or browser disguise.
 
-## Deploy of the fetcher's side (needs a separate yes), in `apps/worker`
-1. `npx wrangler secret put OUTAGES_KEY` with the value from `scripts/outages/.env`.
-2. Build the web app (map data must equal the live files), then `npx wrangler deploy`.
-3. `npm run outages` once, then `/api/outages?city=vinnytsia` and the CPU of the POST.
+## Deploy of the fetcher's side: done 2026-12-26 22:26, version `cca077d7-b376-46b1-87a6-988c6d8c6da6`
+`OUTAGES_KEY` is set, the web app and Worker are live, and one round was sent from the user's PC: 17 open notices, 4 with houses on the map
+(all planned, 28-29 December), 112 houses. The app hides the lists an hour after the last round, so a fetcher must keep running.
+The user expects a phone in about a week. Until then (user's yes, 2026-12-26) the PC runs the hidden Windows task «Vinnytsia outages» (starts at sign-in, runs `scripts/outages/pc-task.cmd` in the worktree, log `scripts/outages/fetch.log`).
+It stops when VOE refuses, until the next sign-in. Do not delete the worktree while it runs. Remove the task once the phone works, in PowerShell:
+`Stop-ScheduledTask "Vinnytsia outages"; Unregister-ScheduledTask "Vinnytsia outages" -Confirm:$false`, then check that no `fetch.ts --loop` process is left.
+
+**Why 112 of 1732 houses:** about 1450 are one notice for all of Стрижавка (29 December), whose 46 streets are in our database with no houses.
+The rest are city streets we lack (Могильчака, Нагірна, 1-й and 4-й Нечая lanes, Грохольських) and single houses. Other villages are not counted.
 
 **Rollback:** `npx wrangler rollback efa5be31-0201-42cd-aa28-e486027aaa52`. The table can stay.
 

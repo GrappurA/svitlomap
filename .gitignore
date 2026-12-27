@@ -9,3 +9,4 @@ __pycache__/
 *.pyc
 docs/install-screenshots/
 docs/location-screenshots/
+scripts/outages/*.log
