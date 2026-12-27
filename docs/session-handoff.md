@@ -1,7 +1,12 @@
 # Session handoff
 
-## Yellow spinner for updates, 2026-12-27 (LIVE, newest, read first)
-**Live: Worker version `85e2efc2-d8bc-4904-9c19-94b6cc2d0c83`** = `311837e` on `claude/gav-warning-da8dce`: the spinner (`8502bf8`) plus all of `claude/full-places-e0e93e`.
+## Two questions in the place popup, 2026-12-27 (LIVE, newest, read first)
+**Live: Worker version `7c222a4b-153f-47ed-80f0-2438285d6a7f`** = `90fca80` on `claude/gav-warning-da8dce`, merged into `ux-fixes`: [place-zones-plan.md](place-zones-plan.md). No server, database or map data change.
+**Any later deploy must start from `claude/gav-warning-da8dce`**, after `npx wrangler deployments list` shows this version. **Rollback**, in `apps/worker`: `npx wrangler rollback 85e2efc2-d8bc-4904-9c19-94b6cc2d0c83`.
+Not checked: a real phone. **Next:** the user tries it on a phone.
+
+## Yellow spinner for updates, 2026-12-27 (LIVE)
+**Was live: Worker version `85e2efc2-d8bc-4904-9c19-94b6cc2d0c83`** = `311837e` on `claude/gav-warning-da8dce`: the spinner (`8502bf8`) plus all of `claude/full-places-e0e93e`.
 **Any later deploy must start from `claude/gav-warning-da8dce`.** Two sessions deployed on the same day: run `npx wrangler deployments list` right before every deploy.
 **Rollback**, in `apps/worker`: `npx wrangler rollback f30febe4-13ac-4112-83a4-8d12e35a771b` (keeps full places). App code only. Details: the end of [update-button-plan.md](update-button-plan.md).
 Both the spinner and full places are merged into `ux-fixes`. Pushed to GitHub: `ux-fixes` and `claude/full-places-e0e93e`; the live `claude/gav-warning-da8dce` has newer local commits that are not pushed. Not checked: a real phone.

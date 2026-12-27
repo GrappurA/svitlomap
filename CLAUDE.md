@@ -69,4 +69,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/hidden-outages-check.md](docs/hidden-outages-check.md): outages outside the hourly schedule, checklist and result per city (2026-12-26)
 - [docs/hidden-outages-found.md](docs/hidden-outages-found.md): real hidden outages in Львів, Полтава, Хмельницький and where to read them
 - [docs/full-places-plan.md](docs/full-places-plan.md): «немає місць» reports for charging places (live)
+- [docs/place-zones-plan.md](docs/place-zones-plan.md): two question zones in the place popup (live)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps
