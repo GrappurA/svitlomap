@@ -1,18 +1,29 @@
 # Session handoff
 
-## Full places, 2026-12-27 (plan APPROVED; being built in its own session, not live)
-[full-places-plan.md](full-places-plan.md): one small «немає місць» button on charging places, built on the socket reports. One report is enough, lasts 45 minutes, lowers the place in «Де зарядитись».
-Google Maps crowd data was ruled out (no API field, terms). **Next:** the build, on a branch from `claude/gav-warning-da8dce`; the deploy needs a separate yes.
-The live state is in the next section.
+## Yellow spinner for updates, 2026-12-27 (LIVE, newest, read first)
+**Live: Worker version `85e2efc2-d8bc-4904-9c19-94b6cc2d0c83`** = `311837e` on `claude/gav-warning-da8dce`: the spinner (`8502bf8`) plus all of `claude/full-places-e0e93e`.
+**Any later deploy must start from `claude/gav-warning-da8dce`.** Two sessions deployed on the same day: run `npx wrangler deployments list` right before every deploy.
+**Rollback**, in `apps/worker`: `npx wrangler rollback f30febe4-13ac-4112-83a4-8d12e35a771b` (keeps full places). App code only. Details: the end of [update-button-plan.md](update-button-plan.md).
+The spinner alone is merged into `ux-fixes`; full places is not (waits for the user's yes). Neither is pushed. Not checked: a real phone.
 
-## Lviv outages by house, Хмельницький public, backup, 2026-12-27 (newest, read first)
-**Live: Worker version `921f810b-cedf-479a-8a12-9b38d4d8b336`** (about 11:05) = `fde1a56` on `claude/gav-warning-da8dce`. Two deploys on the user's word:
+## Full places, 2026-12-27 (LIVE, read second)
+[full-places-plan.md](full-places-plan.md): one small «немає місць» button on charging places, built on the socket reports. One report is enough, lasts 45 minutes, lowers the place in «Де зарядитись».
+Google Maps crowd data was ruled out (no API field, terms). 
+**Was live: Worker version `f30febe4-13ac-4112-83a4-8d12e35a771b`** = `a7c93e6` on `claude/full-places-e0e93e` (worktree `.claude/worktrees/full-places-e0e93e`), which holds everything live before it.
+**Any later deploy must include this branch.** No migration; all 5 cities' map files equal the live ones. 1,240 tests and the type check pass.
+**Rollback**, in `apps/worker`: `npx wrangler rollback 921f810b-cedf-479a-8a12-9b38d4d8b336`.
+Checked live: the `crowds` list in `/api/reports`, the new report type is accepted by the parser, the button in a Lviv popup at 375 px. No test report was sent to the live site.
+Not checked: a real phone, a real report on the live site.
+**Next:** the user tries it on a phone; then, on the user's yes, merge into `ux-fixes` (this folder's uncommitted `full-places-plan.md`, handoff and `CLAUDE.md` edits overlap with the branch's) and push. Not pushed yet.
+
+## Lviv outages by house, Хмельницький public, backup, 2026-12-27 (older than the section above)
+**Was live: Worker version `921f810b-cedf-479a-8a12-9b38d4d8b336`** (about 11:05) = `fde1a56` on `claude/gav-warning-da8dce`. Two deploys on the user's word:
 1. `bafd4800-a77c-4799-b3f9-c7d207ccc7e6` (`58297c0`): Lviv outages by house. A real emergency outage was in `/api/outages?city=lviv` right after it.
 2. `921f810b`: **Хмельницький is public** (81.4% of addressed buildings coloured). **Полтава stays hidden until it passes 75%** (user, 2026-12-27); now 73.7%, about 90 more buildings needed.
 **Rollback**, in `apps/worker`: `npx wrangler rollback bafd4800-a77c-4799-b3f9-c7d207ccc7e6` hides Хмельницький again; `bec1d61b-dd4b-46d7-964b-69b86522946a` also drops the Lviv outages.
 No migration, map files unchanged. Not checked: a real phone, a real ГАВ banner (none was announced since the deploy).
 **Merged:** the live branch is now inside `ux-fixes`, with Чернівці (hidden, on hold). **Do not deploy `ux-fixes`:** its Чернівці rows are not in the live database.
-Deploy small fixes from `claude/gav-warning-da8dce`, then merge them here. `ux-fixes`, `claude/gav-warning-da8dce` and `claude/vinnytsia-outages` are on GitHub; `main` there is still old.
+Deploy small fixes from `claude/gav-warning-da8dce` (it holds `claude/full-places-e0e93e`), then merge them here. `ux-fixes`, `claude/gav-warning-da8dce` and `claude/vinnytsia-outages` are on GitHub; `main` there is still old.
 `data/` (map files, seeds, rollbacks) is gitignored: it is only on this PC.
 **Next:** Вінниця round 9 on a day with cuts in 4.1 and 4.2; read both hidden outages logs, then delete the Worker `outage-source-check`; the phone (the seller was asked, no answer yet);
 «Понад половина будинків поки сірі» in Вінниця's «Про застосунок» is out of date (74.8% are coloured).
