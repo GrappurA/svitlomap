@@ -1,9 +1,14 @@
 # Session handoff
 
+## Full places, 2026-12-27 (plan APPROVED; being built in its own session, not live)
+[full-places-plan.md](full-places-plan.md): one small «немає місць» button on charging places, built on the socket reports. One report is enough, lasts 45 minutes, lowers the place in «Де зарядитись».
+Google Maps crowd data was ruled out (no API field, terms). **Next:** the build, on a branch from `claude/gav-warning-da8dce`; the deploy needs a separate yes.
+The live state is in the next section.
+
 ## Lviv outages by house, Хмельницький public, backup, 2026-12-27 (newest, read first)
 **Live: Worker version `921f810b-cedf-479a-8a12-9b38d4d8b336`** (about 11:05) = `fde1a56` on `claude/gav-warning-da8dce`. Two deploys on the user's word:
 1. `bafd4800-a77c-4799-b3f9-c7d207ccc7e6` (`58297c0`): Lviv outages by house. A real emergency outage was in `/api/outages?city=lviv` right after it.
-2. `921f810b`: **Хмельницький is public** (81.4% of addressed buildings coloured). **Полтава stays hidden:** 73.7%, the user's bar is 75-80%.
+2. `921f810b`: **Хмельницький is public** (81.4% of addressed buildings coloured). **Полтава stays hidden until it passes 75%** (user, 2026-12-27); now 73.7%, about 90 more buildings needed.
 **Rollback**, in `apps/worker`: `npx wrangler rollback bafd4800-a77c-4799-b3f9-c7d207ccc7e6` hides Хмельницький again; `bec1d61b-dd4b-46d7-964b-69b86522946a` also drops the Lviv outages.
 No migration, map files unchanged. Not checked: a real phone, a real ГАВ banner (none was announced since the deploy).
 **Merged:** the live branch is now inside `ux-fixes`, with Чернівці (hidden, on hold). **Do not deploy `ux-fixes`:** its Чернівці rows are not in the live database.
