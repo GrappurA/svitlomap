@@ -13,7 +13,7 @@ export function ReportButtons(props: {
   question: string;
   onText: string;
   offText: string;
-  stacked?: boolean;          // long labels go under one another
+  zone?: boolean;             // a grey line above, when a popup asks several questions
   notFound?: string;          // said instead of the usual «not_found» text
   onSend(value: ReportValue): Promise<SendOutcome>;
 }) {
@@ -31,11 +31,11 @@ export function ReportButtons(props: {
   if (voted && !sending.text) return null;
 
   return (
-    <div className="report">
+    <div className={props.zone ? "report zone" : "report"} role="group" aria-label={props.question}>
       {!voted && (
         <>
           <div className="report-ask">{props.question}</div>
-          <div className={props.stacked ? "report-buttons stacked" : "report-buttons"}>
+          <div className="report-buttons">
             <button className="report-on" disabled={sending.busy} onClick={() => void report("on")}>
               {props.onText}
             </button>

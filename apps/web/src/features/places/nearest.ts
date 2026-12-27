@@ -59,7 +59,7 @@ export function rankNearest(
     .slice(0, limit)
     // After the cut, so a full place is never pushed off the list. The sort keeps distance order.
     .sort((a, b) => ORDER[a.state.status] - ORDER[b.state.status]
-      || Number(a.state.full !== null) - Number(b.state.full !== null));
+      || Number(a.state.seats?.value === "off") - Number(b.state.seats?.value === "off"));
 }
 
 export function routeUrl({ lat, lon }: Coordinates): string {

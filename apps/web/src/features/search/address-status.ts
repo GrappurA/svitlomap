@@ -9,7 +9,7 @@ export function addressState(
   point: Point | null, subqueues: readonly Subqueue[], groups: ScheduleGroups | null,
   feed: ReportFeed, now: Date,
 ): ReportedPlace {
-  if (!point) return { ...placeState(subqueues, false, groups, now), socket: null, verdicts: [], full: null };
+  if (!point) return { ...placeState(subqueues, false, groups, now), socket: null, verdicts: [], seats: null };
   // An address is not a place: with no id, no socket report can belong to it.
   const address = { ...point, id: "", subqueues, generator: false };
   return placeReportState(address, groups, feed, now);

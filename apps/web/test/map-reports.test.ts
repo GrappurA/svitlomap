@@ -118,6 +118,12 @@ describe("loneReports", () => {
 });
 
 describe("anchorTarget", () => {
+  it("hangs a popup too tall for the space from the top, not off the bottom", () => {
+    expect(anchorTarget(640, 420, 10, 249, 650)).toBe(249);
+    expect(anchorTarget(249, 420, 10, 249, 650)).toBeNull(); // already there: no endless moving
+    expect(anchorTarget(400, 391, 10, 249, 650)).toBe(650); // just fits above
+  });
+
   // Visible band from 150 to 720; the popup is 300 tall with a 10 px offset.
   it("leaves a popup that fits above or below alone", () => {
     expect(anchorTarget(500, 300, 10, 150, 720)).toBeNull();
@@ -129,7 +135,7 @@ describe("anchorTarget", () => {
   });
 
   it("never moves the point below the visible band", () => {
-    expect(anchorTarget(300, 700, 10, 150, 720)).toBe(720);
+    expect(anchorTarget(300, 555, 10, 150, 720)).toBe(720);
   });
 });
 

@@ -16,6 +16,9 @@ export function anchorTarget(
   const fitsAbove = y - offset - height >= top;
   const fitsBelow = y + offset + height <= bottom;
   if (fitsAbove || fitsBelow) return null;
+  // Too tall for the free space: hang it below the point, from the top. At the bottom MapLibre
+  // would flip it below too, off the screen.
+  if (top + height + offset > bottom) return y === top ? null : top;
   // Room above the point: the popup then hangs above it, as MapLibre prefers.
   return Math.min(top + height + offset + MARGIN, bottom);
 }

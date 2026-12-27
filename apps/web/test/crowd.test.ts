@@ -3,7 +3,7 @@ import {
   type MapPlace, placeReportState, type ReportFeed, type ScheduleGroups, SUBQUEUES,
 } from "@svitlomap/shared";
 import { describe, expect, it } from "vitest";
-import { fullNote, placeStatusLabel } from "../src/app/report-text.ts";
+import { seatsNote, placeStatusLabel } from "../src/app/report-text.ts";
 import { rankNearest } from "../src/features/places/nearest.ts";
 import { parseFeed } from "../src/state/report-feed.ts";
 
@@ -20,6 +20,7 @@ const place = (id: string, lat: number, extra: Partial<MapPlace> = {}): MapPlace
 const EMPTY: ReportFeed = { power: [], sockets: [], crowds: [], places: [] };
 const full = (...ids: string[]): ReportFeed =>
   ({ ...EMPTY, crowds: ids.map((placeId) => ({ placeId, value: "off" as const, at })) });
+const free1: ReportFeed = { ...EMPTY, crowds: [{ placeId: "a", value: "on", at }] };
 
 describe("parseFeed: crowds", () => {
   it("reads them and drops damaged ones", () => {
@@ -33,13 +34,15 @@ describe("parseFeed: crowds", () => {
   });
 });
 
-describe("fullNote", () => {
-  it("adds words only while a place is full, and leaves the status words alone", () => {
+describe("seatsNote", () => {
+  it("adds words only while a report lasts, and leaves the status words alone", () => {
     const plain = placeReportState(place("a", 49.8), groups, EMPTY, now);
     const marked = placeReportState(place("a", 49.8), groups, full("a"), now);
-    expect(fullNote(plain, now)).toBeNull();
-    expect(fullNote(marked, now)).toBe("немає місць, 12 хв тому");
-    expect(placeStatusLabel(marked)).toBe(placeStatusLabel(plain));
+    expect(seatsNote(plain, now)).toBeNull();
+    expect(seatsNote(marked, now)).toBe("немає місць, 12 хв тому");
+    const free = placeReportState(place("a", 49.8), groups, free1, now);
+    expect(seatsNote(free, now)).toBe("є місця, 12 хв тому");
+    for (const one of [marked, free]) expect(placeStatusLabel(one)).toBe(placeStatusLabel(plain));
   });
 });
 
@@ -54,6 +57,8 @@ describe("rankNearest with full places", () => {
   it("puts a full place below the others of its colour, not below other colours", () => {
     expect(ids(EMPTY)).toEqual(["near", "middle", "far", "red"]);
     expect(ids(full("near"))).toEqual(["middle", "far", "near", "red"]);
+    const free = { ...EMPTY, crowds: [{ placeId: "far", value: "on" as const, at }] };
+    expect(ids(free)).toEqual(ids(EMPTY)); // «є місця» does not move a place up
   });
 
   it("keeps full places in distance order among themselves", () => {

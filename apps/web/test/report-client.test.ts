@@ -143,14 +143,14 @@ describe("report texts", () => {
   });
 
   it("explains a place's colour, sockets first", () => {
-    const base: ReportedPlace = { status: "red", until: null, socket: null, verdicts: [], full: null };
+    const base: ReportedPlace = { status: "red", until: null, socket: null, verdicts: [], seats: null };
     const off: ReportedPlace = { ...base, socket: { value: "off", at: minutesAgo(10) } };
     expect(placeStatusLabel(off)).toBe("розетки не працюють");
     expect(placeReason(off, NOW)).toBe("За повідомленням відвідувача, 10 хв тому");
     const confirmed = { kind: "confirmed", value: "off", newestAt: minutesAgo(2), until: 0 } as const;
     const reported: ReportedPlace = { ...base, verdicts: [confirmed] };
     expect(placeStatusLabel(reported)).toBe("світла немає");
-    const scheduled: ReportedPlace = { status: "green", until: "18:00", socket: null, verdicts: [], full: null };
+    const scheduled: ReportedPlace = { status: "green", until: "18:00", socket: null, verdicts: [], seats: null };
     expect(placeStatusLabel(scheduled)).toBe("світло є до 18:00");
     expect(placeReason(scheduled, NOW)).toBeNull();
   });

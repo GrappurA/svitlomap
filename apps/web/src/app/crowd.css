@@ -1,9 +1,0 @@
-/* Free seats at a place: quiet words and a text button, with no change to the status colour. */
-.place-full { color: var(--muted); }
-.crowd { text-align: center; }
-button.crowd-button {
-  min-height: 36px; padding: 6px 12px; border: 0; background: none;
-  color: var(--muted); font-size: 13px; text-decoration: underline;
-}
-/* One «Дякуємо!» is enough when both kinds of report were sent from one popup. */
-.report:has(.report-message.sent) + .crowd .report-message.sent { display: none; }
