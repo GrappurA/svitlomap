@@ -73,9 +73,60 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Мапа центру Львова з кольоровими будинками. Де зарядитись, коли немає світла" />
     <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* The update screen: here, so it is drawn before the app's own styles load. */
+      #update-screen {
+        position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 26px; background: #232f63; color: #fff;
+        font: 700 18px/1.4 system-ui, sans-serif; transition: opacity .4s;
+      }
+      #update-screen[hidden] { display: none; }
+      #update-screen.leaving { opacity: 0; pointer-events: none; }
+      #update-screen div {
+        position: relative; display: grid; place-items: center; width: 148px; height: 148px;
+        font-size: 36px; font-variant-numeric: tabular-nums;
+      }
+      #update-screen div::before {
+        content: ""; position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%;
+        border: 9px solid rgb(250 199 72 / 20%); border-top-color: #fac748;
+        animation: update-turn 1s linear infinite;
+      }
+      #update-screen p { margin: 0; }
+      @keyframes update-turn { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        #update-screen { transition: none; }
+        #update-screen div::before { animation: none; }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Shown from the tap on «Оновити застосунок» until the new version's map is drawn: src/app/update-screen.ts. -->
+    <div id="update-screen" hidden>
+      <div aria-hidden="true"><span data-percent>25%</span></div>
+      <p role="status">Встановлюю оновлення…</p>
+    </div>
+    <script id="update-guard">
+      // This page was opened by an update: the screen goes on at once, and never stays over 15 s.
+      (function () {
+        var KEY = "svitlomap.updating";
+        var mark;
+        try {
+          mark = sessionStorage.getItem(KEY);
+          var age = Date.now() - Number(mark || 0);
+          if (!(age >= 0 && age < 30000)) return sessionStorage.removeItem(KEY);
+        } catch (blocked) {
+          return;
+        }
+        var screen = document.getElementById("update-screen");
+        screen.hidden = false;
+        setTimeout(function () {
+          if (sessionStorage.getItem(KEY) !== mark) return; // done already, or a new tap
+          screen.hidden = true;
+          sessionStorage.removeItem(KEY);
+        }, 15000);
+      })();
+    </script>
     <!-- Styled here: the app's own styles may be what is missing. -->
     <div id="load-failed" role="alert" hidden>
       <div style="position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; background: #f4f0f4; color: #1d2f6f; font: 500 17px/1.4 system-ui, sans-serif; text-align: center">

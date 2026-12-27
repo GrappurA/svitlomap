@@ -49,7 +49,6 @@
   align-self: center; margin-top: 8px; padding: 6px 18px; border-radius: 22px; font-size: 14px;
   box-shadow: 0 4px 14px rgb(17 26 61 / 25%);
 }
-.update-button:disabled { opacity: 1; }
 /* A new version is downloading: the update button's size and spot, not a button. */
 .update-download {
   align-self: center; display: flex; align-items: center; min-height: 44px; margin: 8px 0 0;
@@ -57,13 +56,12 @@
   font-size: 14px; font-weight: 700; white-space: nowrap;
   box-shadow: 0 4px 14px rgb(17 26 61 / 25%); pointer-events: none;
 }
-/* A turning ring: yellow on navy, navy on the yellow button. */
+/* A turning yellow ring. */
 .spinner {
   display: inline-block; box-sizing: border-box; flex: none; width: 16px; height: 16px;
   margin-right: 8px; border: 2.5px solid rgb(250 199 72 / 30%); border-top-color: var(--yellow);
   border-radius: 50%; vertical-align: -3px; animation: spinner-turn .8s linear infinite;
 }
-.update-button .spinner { border-color: rgb(35 47 99 / 25%); border-top-color: var(--navy); }
 @keyframes spinner-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 /* Map download progress: the update pill's size and spot, calm grey-blue, not a button. */
