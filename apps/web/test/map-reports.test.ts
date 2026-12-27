@@ -16,7 +16,7 @@ const groups = Object.fromEntries(SUBQUEUES.map((s) => [s, []])) as unknown as S
 function report(device: number, value: "on" | "off", part: Partial<PowerReport> = {}): PowerReport {
   return { subqueue: "1.1", buildingId: 1, ...HERE, value, device, at: ago(5), ...part };
 }
-const feed = (power: PowerReport[]): ReportFeed => ({ power, sockets: [], places: [] });
+const feed = (power: PowerReport[]): ReportFeed => ({ power, sockets: [], crowds: [], places: [] });
 
 describe("tappedBuilding", () => {
   const square = (lon: number, lat: number, size: number) => [[

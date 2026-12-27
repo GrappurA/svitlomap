@@ -60,4 +60,5 @@ Ukrainian-language PWA for Lviv: which buildings have power, and where to charge
 - [docs/places-by-city-plan.md](docs/places-by-city-plan.md): «Мої місця» grouped by city (live)
 - [docs/vinnytsia-outages-plan.md](docs/vinnytsia-outages-plan.md): emergency and planned outages by address from VOE (built, not deployed)
 - [docs/gav-warning-plan.md](docs/gav-warning-plan.md): ГАВ warning (Львів, Полтава), Хмельницький outages by house (built, not deployed)
+- [docs/full-places-plan.md](docs/full-places-plan.md): «немає місць» on charging places (built, not deployed)
 - [docs/session-handoff.md](docs/session-handoff.md): current state and next steps

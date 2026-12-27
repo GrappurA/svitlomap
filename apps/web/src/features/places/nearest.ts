@@ -34,7 +34,7 @@ export function formatDistance(meters: number): string {
 
 /**
  * Places not known to be closed and without broken sockets, ordered green, grey, yellow, red
- * (reports included), then by distance.
+ * (reports included), then by distance. Among the places kept, full ones go last in their colour.
  */
 export function rankNearest(
   places: readonly MapPlace[], origin: Coordinates, groups: ScheduleGroups | null,
@@ -56,7 +56,10 @@ export function rankNearest(
   }
   return found
     .sort((a, b) => ORDER[a.state.status] - ORDER[b.state.status] || a.meters - b.meters)
-    .slice(0, limit);
+    .slice(0, limit)
+    // After the cut, so a full place is never pushed off the list. The sort keeps distance order.
+    .sort((a, b) => ORDER[a.state.status] - ORDER[b.state.status]
+      || Number(a.state.full !== null) - Number(b.state.full !== null));
 }
 
 export function routeUrl({ lat, lon }: Coordinates): string {

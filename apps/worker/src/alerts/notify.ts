@@ -65,7 +65,7 @@ async function run(
     sentIn(db, alertBox),
     currentGroups(db, fresh[0]!, now),
   ]);
-  const reports = buildFeed({ power: rows, sockets: [], places: [] }).power;
+  const reports = buildFeed({ power: rows, sockets: [], crowds: [], places: [] }).power;
   const claimed = await claimAll(db, dueReturns(alerts, fresh, reports, groups, sent, now), now);
 
   await dispatchPushes(env, fetcher, claimed.map(({ alert, message, claim }): PushJob => ({

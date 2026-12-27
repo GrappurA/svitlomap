@@ -70,13 +70,13 @@ CREATE INDEX IF NOT EXISTS houses_strip
 -- Times are ISO 8601 UTC, so text order is time order. The cron job deletes rows after 24 hours.
 CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY,
-  kind TEXT NOT NULL,       -- "power" or "socket"
+  kind TEXT NOT NULL,       -- "power", "socket" or "crowd"
   value TEXT NOT NULL,      -- "on" or "off"
   subqueue TEXT,            -- power: NULL for a building with no subqueue
   building_id INTEGER,      -- power: NULL when sent from a saved line
   lat REAL NOT NULL,        -- the building's or place's position, never the phone's
   lon REAL NOT NULL,
-  place_id TEXT,            -- socket only
+  place_id TEXT,            -- socket and crowd only
   device_hash TEXT NOT NULL,
   created_at TEXT NOT NULL
 );

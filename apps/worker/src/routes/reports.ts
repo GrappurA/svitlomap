@@ -15,7 +15,8 @@ const ago = (now: Date, ms: number) => new Date(now.getTime() - ms).toISOString(
 /** GET /api/reports: the reports that can still count, and user places. */
 export async function getReports(_params: URLSearchParams, env: Env, now: Date) {
   const rows = await loadFeedRows(
-    env.DB, ago(now, REPORT_RULES.maxAgeMs), ago(now, REPORT_RULES.socketMaxAgeMs));
+    env.DB, ago(now, REPORT_RULES.maxAgeMs), ago(now, REPORT_RULES.socketMaxAgeMs),
+    ago(now, REPORT_RULES.crowdMaxAgeMs));
   return json(buildFeed(rows), 200, cacheFor(REPORTS_MAX_AGE_S));
 }
 

@@ -1,8 +1,8 @@
 // Pure rules that turn reports into a verdict.
 import { distanceM, type Point } from "./geo.ts";
-import { reportsOfSubqueue, socketsOfPlace } from "./report-index.ts";
+import { crowdsOfPlace, reportsOfSubqueue, socketsOfPlace } from "./report-index.ts";
 import { REPORT_RULES } from "./report-settings.ts";
-import type { PowerReport, ReportValue, SocketReport } from "./report-types.ts";
+import type { CrowdReport, PowerReport, ReportValue, SocketReport } from "./report-types.ts";
 import { kyivMinutes } from "./status.ts";
 import type { Outage, Subqueue } from "./types.ts";
 
@@ -109,16 +109,30 @@ export function unknownVerdict(
   return decide(own, null, REPORT_RULES.unknownQuorum, now);
 }
 
-/** The newest socket report of a place, while it lasts. */
-export function socketState(
-  sockets: readonly SocketReport[], placeId: string, now: Date,
+/** The newest of one place's reports, while it lasts. */
+function newestOf(
+  reports: readonly SocketReport[], maxAgeMs: number, now: Date,
 ): { value: ReportValue; at: number } | null {
-  const oldest = now.getTime() - REPORT_RULES.socketMaxAgeMs;
+  const oldest = now.getTime() - maxAgeMs;
   let found: { value: ReportValue; at: number } | null = null;
-  for (const report of socketsOfPlace(sockets, placeId)) {
+  for (const report of reports) {
     const at = Date.parse(report.at);
     if (!(at >= oldest)) continue;
     if (!found || at > found.at) found = { value: report.value, at };
   }
   return found;
+}
+
+/** The newest socket report of a place, while it lasts. */
+export function socketState(
+  sockets: readonly SocketReport[], placeId: string, now: Date,
+): { value: ReportValue; at: number } | null {
+  return newestOf(socketsOfPlace(sockets, placeId), REPORT_RULES.socketMaxAgeMs, now);
+}
+
+/** The newest free-seats report of a place, while it lasts. One is enough; "off" means full. */
+export function crowdState(
+  crowds: readonly CrowdReport[], placeId: string, now: Date,
+): { value: ReportValue; at: number } | null {
+  return newestOf(crowdsOfPlace(crowds, placeId), REPORT_RULES.crowdMaxAgeMs, now);
 }

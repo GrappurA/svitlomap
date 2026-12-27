@@ -1,5 +1,13 @@
 # Session handoff
 
+## Full places, 2026-12-27 (BUILT, not deployed; read first)
+[full-places-plan.md](full-places-plan.md): one small «немає місць» / «вже є місце» button on charging places.
+One report is enough, lasts 45 minutes, lowers the place among others of its colour. No migration.
+Branch `claude/full-places-e0e93e` (worktree `.claude/worktrees/full-places-e0e93e`), from the live `fde1a56`;
+committed, not pushed or merged. 1,240 tests and the type check pass; checked locally at 375 px, not on a phone.
+A new worktree needs `npm ci`, or it silently uses the main folder's `packages/shared`.
+**Next:** the user's yes to deploy, the user's phone, then merge into `ux-fixes`. Result and deploy notes are in the plan.
+
 ## Outages outside the schedule, 2026-12-27
 **A and B are LIVE as `bec1d61b-dd4b-46d7-964b-69b86522946a`** (2026-12-27 10:05): ГАВ banner in Львів and Полтава, Хмельницький outages by house. Branch
 `claude/gav-warning-da8dce` (worktree `.claude/worktrees/gav-warning-da8dce`), which holds everything live before it. **Any later deploy must include this branch.**

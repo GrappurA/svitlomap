@@ -5,7 +5,7 @@ import {
   PLACE_CATEGORIES, type SocketReport, type Subqueue, SUBQUEUES,
 } from "@svitlomap/shared";
 
-export const EMPTY_FEED: ReportFeed = { power: [], sockets: [], places: [] };
+export const EMPTY_FEED: ReportFeed = { power: [], sockets: [], crowds: [], places: [] };
 
 type Json = Record<string, unknown>;
 
@@ -61,6 +61,7 @@ export function parseFeed(value: unknown): ReportFeed | null {
   return {
     power: list(value.power, power),
     sockets: list(value.sockets, socket),
+    crowds: list(value.crowds, socket),  // same shape; an older answer has none
     places: list(value.places, parsePlace),
   };
 }

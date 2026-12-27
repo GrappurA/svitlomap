@@ -16,20 +16,25 @@ export interface PowerReport {
 }
 
 export interface SocketReport { placeId: string; value: ReportValue; at: string }
+/** Free seats at a place. "on": є місце, "off": немає місць. Says nothing about power. */
+export type CrowdReport = SocketReport;
 
 /** GET /api/reports: only reports that can still count. */
 export interface ReportFeed {
   power: PowerReport[];
   sockets: SocketReport[];
+  crowds: CrowdReport[];
   places: MapPlace[];         // user places, source "user"
 }
 
 export type ReportTarget =
   | { type: "building"; buildingId: number; lat: number; lon: number; subqueues: Subqueue[] }
   | { type: "line"; subqueues: Subqueue[] }  // stored at the nearest such house to the phone
-  | { type: "place"; placeId: string };
+  | { type: "place"; placeId: string }   // sockets
+  | { type: "crowd"; placeId: string };  // free seats
 
-/** POST /api/reports, answered 201 {}. "place" targets are socket reports, others power. */
+/** POST /api/reports, answered 201 {}. "place" targets are socket reports, "crowd" ones
+ * free seats, others power. */
 export interface ReportRequest {
   device: string;             // random UUID kept on the phone
   phone: Point;               // checked, then dropped

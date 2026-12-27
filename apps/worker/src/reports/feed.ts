@@ -24,7 +24,8 @@ function userPlace(row: UserPlaceRow): MapPlace {
 }
 
 export function buildFeed(rows: {
-  power: readonly PowerRow[]; sockets: readonly SocketRow[]; places: readonly UserPlaceRow[];
+  power: readonly PowerRow[]; sockets: readonly SocketRow[]; crowds: readonly SocketRow[];
+  places: readonly UserPlaceRow[];
 }): ReportFeed {
   const devices = new Map<string, number>();
   const number = (hash: string) => {
@@ -37,6 +38,7 @@ export function buildFeed(rows: {
       buildingId, lat, lon, value, device: number(deviceHash), at,
     })),
     sockets: rows.sockets.map(({ placeId, value, at }) => ({ placeId, value, at })),
+    crowds: rows.crowds.map(({ placeId, value, at }) => ({ placeId, value, at })),
     places: rows.places.map(userPlace),
   };
 }

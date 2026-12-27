@@ -57,7 +57,7 @@ function parseTarget(value: unknown): ReportTarget | null {
     const subqueues = parseSubqueues(object(value, ["type", "subqueues"])?.subqueues, 1);
     return subqueues && { type, subqueues };
   }
-  if (type === "place") {
+  if (type === "place" || type === "crowd") {
     const placeId = object(value, ["type", "placeId"])?.placeId;
     return typeof placeId === "string" && PLACE_ID.test(placeId) ? { type, placeId } : null;
   }
