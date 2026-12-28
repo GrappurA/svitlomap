@@ -3,31 +3,18 @@
 import { kyivDate, kyivStamp, noticeState, stampMs } from "@svitlomap/shared";
 import { cityStreets, saveOutages, touchOutages } from "../db/city-outages.ts";
 import { placeListRows, sha256 } from "../outages/place-rows.ts";
+import { settlementFinders } from "../outages/settlement-finders.ts";
 import type { Fetcher } from "../schedule/loe-client.ts";
-import { type OurStreet, streetFinder } from "../voe/street-match.ts";
+import type { OurStreet } from "../voe/street-match.ts";
 import { readHoeList } from "./client.ts";
 import { HOE_FIXES, hoeStreet } from "./names.ts";
 import { CITY_NAME, type HoeRow, parseHoeList } from "./parse.ts";
 
 export const HOE_CITY = "khmelnytskyi";
-const VILLAGE = /\s*\(([^()]*)\)$/; // how our street names mark a village
 const NAMES_LOGGED = 8;
 
-/** The city's streets and each village's are told apart: many names are in more than one. */
-export function hoeFinders(streets: readonly OurStreet[]) {
-  const groups = new Map<string, OurStreet[]>([[CITY_NAME, []]]);
-  for (const street of streets) {
-    const village = VILLAGE.exec(street.name)?.[1];
-    const settlement = village ?? CITY_NAME;
-    const held = groups.get(settlement) ?? [];
-    held.push(village ? { ...street, name: street.name.replace(VILLAGE, "") } : street);
-    groups.set(settlement, held);
-  }
-  return new Map([...groups].map(([settlement, own]) => {
-    const find = streetFinder(own, HOE_FIXES);
-    return [settlement, (name: string) => find(hoeStreet(name))] as const;
-  }));
-}
+export const hoeFinders = (streets: readonly OurStreet[]) =>
+  settlementFinders(streets, CITY_NAME, HOE_FIXES, hoeStreet);
 
 /** An ended row is dropped; one still far ahead is kept, as the page may not change before it. */
 function ended(row: HoeRow, stamp: string): boolean {
