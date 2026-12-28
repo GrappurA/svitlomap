@@ -115,7 +115,7 @@ describe("the outage lists sent in", () => {
     }), env, now);
     // The fetcher's own code, its two addresses answered here.
     const run = (now: Date) => runOnce({
-      app: "https://s.test", key: "right", now,
+      city: "vinnytsia", app: "https://s.test", key: "right", now,
       fetcher: ((url: string, init: RequestInit) => url.startsWith("https://s.test")
         ? handleRequest(new Request(url, init), env, now) : fetcher(url)) as any,
     }).catch((cause: Error) => cause);
@@ -168,7 +168,7 @@ describe("the outage lists sent in", () => {
     await t.run(NOW);
     expect((await t.get(later(214))).body.notices.map((n) => n.id)).toEqual(["1", "2"]);
     expect((await t.get(later(216))).body.notices.map((n) => n.id)).toEqual(["2"]);
-    expect((await t.get(NOW, "poltava")).status).toBe(404);
+    expect((await t.get(NOW, "ivano-frankivsk")).status).toBe(404);
   });
 
   it("only with the key, and never a damaged list", async () => {
