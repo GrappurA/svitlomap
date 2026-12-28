@@ -115,6 +115,9 @@ Downloaded 2026-12-19 (user's go) into `data/vinnytsia/` (gitignored); results b
   <https://voe.com.ua/sites/default/files/2026-09/gpv-2026-2027-na-sayt.pdf> (436,332 bytes, last
   modified 2026-09-28). VOE's news posts tell people to find their address and subqueue in it.
   Answers scripts (200). Columns and whether Стрижавка is listed: not checked (not downloaded).
+  Rechecked 2026-12-28 (page sent by the user): still the only file there, same size and date.
+- **Status line on voe.com.ua (seen 2026-12-28):** the page header has «Стан енергосистеми» (block `accident-info`): a text saying whether hourly outages apply,
+  and the period («Прогнозований період: 06:00-23:59»). No hours per subqueue. It might also show ГАВ: not proven, only this one text was seen.
 - **Daily hours (the blocker):** VOE's news posts («Введення ГПВ», «Зміни по ГПВ») only announce that
   outages apply, with a stock picture, no hours. The hours are only on:
   - `disconnection.voe.com.ua` (search by address/EIC/account): Cloudflare bot check

@@ -8,6 +8,7 @@ it: on 2026-12-26 at 20:20 VOE listed 11 emergency outages begun that day while 
 ## The source
 - `https://voe.com.ua/disconnection/emergency/<year>/<month>/<district>` and `.../planned/...`. The last number is the **district**, not the day:
   23 is the city («Вінницькі МЕМ»), 25 «Замостянський р-н» (Стрижавка and the city's edge). The month is the one an outage starts in. Long lists have `?page=1`.
+  Example (noted by the user, 2026-12-28): <https://voe.com.ua/disconnection/emergency/2026/12/23> = emergency outages, December 2026, district 23 (Вінницькі МЕМ). The fetcher already reads it every round.
 - `robots.txt` allows them; no bot check. A throwaway Worker on Cloudflare got 200 and full tables (2026-12-26). `disconnection.voe.com.ua` has a bot check: not used.
 - **The deployed Worker gets HTTP 403** (queue runs of 21:15 and 21:25), while the test Worker (Vienna) still got 200 at 21:18. Cause not proven.
 - Quirks: «ї» is printed as «і»; first names are shortened («В.Порика»); some lanes have no type («* 1-й …»); a notice often stays after its promised time.
